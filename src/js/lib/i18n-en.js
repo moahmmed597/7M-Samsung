@@ -1304,4 +1304,9 @@ export const EN = {
   "Tirar todos": "Remove all",
   "Continuar assistindo está vazio.": "Continue watching is empty.",
   "Escolher fonte": "Source",
+  "Hora": "Time",
+  "Sempre visível": "Always visible",
+  "Só ao avançar ou voltar": "Only when seeking",
+  "Escondido": "Hidden",
+  "Hora e \"Termina às\"": "Clock and \"Ends at\"",
 };

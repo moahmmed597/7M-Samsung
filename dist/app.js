@@ -6193,7 +6193,12 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Tirar todos ({n}) de Continuar assistindo?": "Remove all ({n}) from Continue watching?",
     "Tirar todos": "Remove all",
     "Continuar assistindo está vazio.": "Continue watching is empty.",
-    "Escolher fonte": "Source"
+    "Escolher fonte": "Source",
+    "Hora": "Time",
+    "Sempre visível": "Always visible",
+    "Só ao avançar ou voltar": "Only when seeking",
+    "Escondido": "Hidden",
+    'Hora e "Termina às"': 'Clock and "Ends at"'
   };
 
   // src/js/lib/i18n-ar.js
@@ -7493,7 +7498,12 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Tirar todos ({n}) de Continuar assistindo?": "تشيل الكل ({n}) من كمّل المشاهدة؟",
     "Tirar todos": "شيل الكل",
     "Continuar assistindo está vazio.": "كمّل المشاهدة صار فاضي.",
-    "Escolher fonte": "المصدر"
+    "Escolher fonte": "المصدر",
+    "Hora": "الوقت",
+    "Sempre visível": "ظاهر دايماً",
+    "Só ao avançar ou voltar": "بس لما تقدّم أو ترجّع",
+    "Escondido": "مخفي",
+    'Hora e "Termina às"': "الوقت و«ينتهي الساعة»"
   };
 
   // src/js/lib/i18n-es.js
@@ -14234,6 +14244,13 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         return sleepMenu();
       }
     });
+    var clockBtn = h("div.btn", {
+      focusable: true,
+      html: '<span class="ico">◷</span>' + t("Hora"),
+      onSelect: function onSelect() {
+        return clockMenu();
+      }
+    });
     var fitBtn = h("div.btn", {
       focusable: true,
       html: '<span class="ico">⛶</span>' + t("Tela"),
@@ -14243,7 +14260,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     });
     var buttons = h("div.p-buttons", {
       "data-group": ""
-    }, [playBtn, audioBtn, subsBtn, srcBtn, chapBtn, fitBtn, sleepBtn, nextBtn]);
+    }, [playBtn, audioBtn, subsBtn, srcBtn, chapBtn, fitBtn, sleepBtn, clockBtn, nextBtn]);
     var spinner = h("div.p-center", null, h("div.spinner"));
     var msgEl = h("div.p-msg");
     var skipFill = h("i");
@@ -15243,12 +15260,45 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       } catch (e) {}
       updateClock();
     }
+    function clockMode() {
+      var m = settings().clockMode;
+      if (m === "always" || m === "controls" || m === "off") return m;
+      return settings2.playerClock === false ? "off" : "always";
+    }
+    function clockMenu() {
+      var cur = clockMode();
+      var list3 = [{
+        label: t("Sempre visível"),
+        value: "always"
+      }, {
+        label: t("Só ao avançar ou voltar"),
+        value: "controls"
+      }, {
+        label: t("Escondido"),
+        value: "off"
+      }];
+      menu(t('Hora e "Termina às"'), list3.map(function (x) {
+        return Object.assign({
+          checked: x.value === cur
+        }, x);
+      }), {
+        onPick: function onPick(v) {
+          saveSettings({
+            clockMode: v
+          });
+          updateClock();
+        }
+      });
+    }
     var clockKey = "";
     function updateClock() {
-      if (settings2.playerClock === false) {
+      var mode = clockMode();
+      clockBtn.classList.toggle("on", mode !== "off");
+      if (mode === "off" || mode === "controls" && !controlsOn) {
         clockEl.style.display = "none";
         return;
       }
+      clockEl.style.display = "";
       var now = /* @__PURE__ */new Date();
       var d = videoEl.duration;
       var end = d > 0 && isFinite(d) ? new Date(now.getTime() + Math.max(0, d - videoEl.currentTime) * 1e3) : null;
@@ -15277,6 +15327,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       controlsOn = false;
       el.classList.remove("controls-on");
       clearTimeout(hideTimer);
+      updateClock();
     }
     function scheduleHide() {
       clearTimeout(hideTimer);
@@ -29237,7 +29288,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var REPO = "moahmmed597/7M-Samsung";
   var REPO_URL = "https://github.com/" + REPO;
   var VERSION = "1.2.0";
-  var BUILD = "2026-11-17T23:55:06.801Z";
+  var BUILD = "2026-11-27T23:35:40.327Z";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
   var PURGE = "https://purge.jsdelivr.net/gh/" + REPO + "/";
   var FILES = ["package.json", "dist/index.html", "dist/loader.js", "dist/app.js", "dist/app.css", "dist/remote-service.js", "dist/build.json"];

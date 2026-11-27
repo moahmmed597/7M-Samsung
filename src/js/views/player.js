@@ -99,7 +99,7 @@ function PlayerView(opts) {
   if (useAV) document.documentElement.classList.add('av-playing');
   const subsEl = h('div.subs');
   const titleEl = h('div.p-title');
-  const clockEl = h('div.p-clock.p-clock-fixed'); // always on, top right (Settings → Player can hide it)
+  const clockEl = h('div.p-clock.p-clock-fixed'); // top right; the Time button picks always / with the controls / off
   const posEl = h('div.pos');
   const bufEl = h('div.buf');
   const knobEl = h('div.knob');
@@ -114,8 +114,9 @@ function PlayerView(opts) {
   const nextBtn = h('div.btn', { focusable: true, html: '<span class="ico">⏭</span>' + t('Próximo'), onSelect: () => playNext() });
   const chapBtn = h('div.btn', { focusable: true, html: '<span class="ico">☰</span>' + t('Capítulos'), onSelect: () => chaptersMenu() });
   const sleepBtn = h('div.btn', { focusable: true, html: '<span class="ico">☾</span>' + t('Dormir'), onSelect: () => sleepMenu() });
+  const clockBtn = h('div.btn', { focusable: true, html: '<span class="ico">◷</span>' + t('Hora'), onSelect: () => clockMenu() });
   const fitBtn = h('div.btn', { focusable: true, html: '<span class="ico">⛶</span>' + t('Tela'), onSelect: () => fitMenu() });
-  const buttons = h('div.p-buttons', { 'data-group': '' }, [playBtn, audioBtn, subsBtn, srcBtn, chapBtn, fitBtn, sleepBtn, nextBtn]);
+  const buttons = h('div.p-buttons', { 'data-group': '' }, [playBtn, audioBtn, subsBtn, srcBtn, chapBtn, fitBtn, sleepBtn, clockBtn, nextBtn]);
   const spinner = h('div.p-center', null, h('div.spinner'));
   const msgEl = h('div.p-msg');
   const skipFill = h('i');
@@ -1011,12 +1012,35 @@ function PlayerView(opts) {
   }
 
   // Clock + end time (player-clock-eta of Kai); drawn only when the minute changes.
+  // clockMode: always | controls (only while the controls/seek bar are up) | off.
+  function clockMode() {
+    const m = store.settings().clockMode;
+    if (m === 'always' || m === 'controls' || m === 'off') return m;
+    return settings.playerClock === false ? 'off' : 'always';
+  }
+  function clockMenu() {
+    const cur = clockMode();
+    const list = [
+      { label: t('Sempre visível'), value: 'always' },
+      { label: t('Só ao avançar ou voltar'), value: 'controls' },
+      { label: t('Escondido'), value: 'off' },
+    ];
+    menu(t('Hora e "Termina às"'), list.map((x) => Object.assign({ checked: x.value === cur }, x)), {
+      onPick: (v) => {
+        store.saveSettings({ clockMode: v });
+        updateClock();
+      },
+    });
+  }
   let clockKey = '';
   function updateClock() {
-    if (settings.playerClock === false) {
+    const mode = clockMode();
+    clockBtn.classList.toggle('on', mode !== 'off');
+    if (mode === 'off' || (mode === 'controls' && !controlsOn)) {
       clockEl.style.display = 'none';
       return;
     }
+    clockEl.style.display = '';
     const now = new Date();
     const d = videoEl.duration;
     const end = d > 0 && isFinite(d) ? new Date(now.getTime() + Math.max(0, d - videoEl.currentTime) * 1000) : null;
@@ -1043,6 +1067,7 @@ function PlayerView(opts) {
     controlsOn = false;
     el.classList.remove('controls-on');
     clearTimeout(hideTimer);
+    updateClock();
   }
 
   function scheduleHide() {

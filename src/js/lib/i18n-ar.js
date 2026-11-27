@@ -1304,4 +1304,9 @@ export const AR = {
   "Tirar todos": "شيل الكل",
   "Continuar assistindo está vazio.": "كمّل المشاهدة صار فاضي.",
   "Escolher fonte": "المصدر",
+  "Hora": "الوقت",
+  "Sempre visível": "ظاهر دايماً",
+  "Só ao avançar ou voltar": "بس لما تقدّم أو ترجّع",
+  "Escondido": "مخفي",
+  "Hora e \"Termina às\"": "الوقت و«ينتهي الساعة»",
 };
