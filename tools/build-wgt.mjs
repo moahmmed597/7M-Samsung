@@ -5,6 +5,8 @@
 // The app code still updates itself: loader.js loads the newest build from GitHub.
 //
 // Usage: npm run build && node tools/build-wgt.mjs   → out/Stremio7M.wgt
+// Old TVs (2017-2018, Tizen 3/4): node tools/build-wgt.mjs --legacy → out/Stremio7M-legacy.wgt
+// (no background service and only the basic privileges; phone remote and the TV-side helper proxy are off).
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -18,6 +20,7 @@ const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'))
 const PACKAGE_ID = 'St7MSmsung'; // 10 letters/digits (Tizen rule)
 const APP_ID = PACKAGE_ID + '.Stremio7M';
 const SERVICE_ID = PACKAGE_ID + '.Service';
+const LEGACY = process.argv.indexOf('--legacy') >= 0;
 const version = String(pkg.version || '1.0.0').replace(/[^0-9.].*$/, '') || '1.0.0';
 
 const config = `<?xml version="1.0" encoding="UTF-8"?>
@@ -26,22 +29,21 @@ const config = `<?xml version="1.0" encoding="UTF-8"?>
     <tizen:application id="${APP_ID}" package="${PACKAGE_ID}" required_version="3.0"/>
     <content src="index.html"/>
     <feature name="http://tizen.org/feature/screen.size.all"/>
-    <feature name="http://tizen.org/feature/web.service"/>
-    <icon src="icon.png"/>
+${LEGACY ? '' : '    <feature name="http://tizen.org/feature/web.service"/>' + String.fromCharCode(10)}    <icon src="icon.png"/>
     <name>Stremio 7M</name>
     <tizen:metadata key="http://samsung.com/tv/metadata/prelaunch.support" value="false"/>
     <tizen:privilege name="http://tizen.org/privilege/internet"/>
     <tizen:privilege name="http://tizen.org/privilege/tv.inputdevice"/>
-    <tizen:privilege name="http://tizen.org/privilege/application.launch"/>
+${LEGACY ? '' : `    <tizen:privilege name="http://tizen.org/privilege/application.launch"/>
     <tizen:privilege name="http://developer.samsung.com/privilege/network.public"/>
     <tizen:privilege name="http://developer.samsung.com/privilege/productinfo"/>
-    <tizen:profile name="tv-samsung"/>
-    <tizen:service id="${SERVICE_ID}">
+`}    <tizen:profile name="tv-samsung"/>
+${LEGACY ? '' : `    <tizen:service id="${SERVICE_ID}">
         <tizen:content src="service/remote-service.js"/>
         <tizen:name>Stremio7MService</tizen:name>
         <tizen:description>Phone remote and helper requests for Stremio Kai</tizen:description>
     </tizen:service>
-    <tizen:setting screen-orientation="landscape" context-menu="disable" background-support="disable" encryption="disable" install-location="auto" hwkey-event="enable"/>
+`}    <tizen:setting screen-orientation="landscape" context-menu="disable" background-support="disable" encryption="disable" install-location="auto" hwkey-event="enable"/>
 </widget>
 `;
 
@@ -74,8 +76,8 @@ add('index.html', html);
 // remote-service.js from GitHub (pinned to the latest commit on jsDelivr, the same source the app
 // loads from) and falls back to the copy packaged here when offline.
 const service = fs.readFileSync(path.join(dist, 'remote-service.js'), 'utf8');
-add('service/bundled.js', service);
-add(
+if (!LEGACY) add('service/bundled.js', service);
+if (!LEGACY) add(
   'service/remote-service.js',
   `'use strict';
 module.exports.onStart = function () {};
@@ -170,6 +172,6 @@ end.writeUInt16LE(files.length, 10);
 end.writeUInt32LE(cd.length, 12);
 end.writeUInt32LE(offset, 16);
 fs.mkdirSync(out, { recursive: true });
-const target = path.join(out, 'Stremio7M.wgt');
+const target = path.join(out, LEGACY ? 'Stremio7M-legacy.wgt' : 'Stremio7M.wgt');
 fs.writeFileSync(target, Buffer.concat(local.concat([cd, end])));
 console.log('[wgt] ' + path.relative(root, target) + ' (' + files.length + ' files, app id ' + APP_ID + ')');
