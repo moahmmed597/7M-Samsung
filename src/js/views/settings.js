@@ -32,6 +32,7 @@ import * as badges from '../lib/badges.js';
 import * as speedtest from '../lib/speedtest.js';
 import { CW_SORTS } from './home.js';
 import { promptText } from '../ui.js';
+import * as kids from '../lib/kids.js';
 
 // Languages for automatic subtitle and audio picks (codes as add-ons and the TV report them).
 const LANGS = [
@@ -857,6 +858,76 @@ export function SettingsView() {
               if (v === s.language) return;
               store.saveSettings({ language: v });
               window.location.reload(); // recarrega para todas as telas mudarem de idioma
+            },
+          })
+        )
+      );
+
+      // ---- Modo infantil (vale para a TV inteira; PIN opcional para desligar) ----
+      body.appendChild(h('div.set-section', { text: t('Modo infantil') }));
+      const askKidsPin = (ok) => {
+        const pin = store.settings().kidsPin;
+        if (!pin) return ok();
+        pinDialog(t('PIN do modo infantil'), (v) => {
+          if (v !== pin) return false;
+          ok();
+          return true;
+        }, t('PIN errado'));
+      };
+      body.appendChild(
+        row(
+          t('Modo infantil'),
+          t('O app mostra só desenhos e títulos para família; mangás, quadrinhos, livros e TV ao vivo somem'),
+          '',
+          () => {
+            if (s.kidsMode === true) {
+              askKidsPin(() => {
+                store.saveSettings({ kidsMode: false });
+                window.location.reload();
+              });
+              return;
+            }
+            confirmDialog(t('Ligar o modo infantil? O app vai recarregar.'), t('Ligar'), () => {
+              store.saveSettings({ kidsMode: true });
+              window.location.reload();
+            });
+          },
+          toggle(s.kidsMode === true)
+        )
+      );
+      body.appendChild(
+        row(t('PIN do modo infantil'), s.kidsPin ? t('Pede o PIN para desligar o modo infantil') : t('Sem PIN: qualquer um desliga'), s.kidsPin ? '🔒 ' + t('Ligado') : t('Desligado'), () => {
+          const setNew = () =>
+            pinDialog(t('Novo PIN (4 a 8 números)'), (pin) => {
+              if (!/^\d{4,8}$/.test(pin)) return false;
+              store.saveSettings({ kidsPin: pin });
+              toast(t('PIN salvo'));
+              render();
+              return true;
+            }, t('Use de 4 a 8 números.'));
+          if (!s.kidsPin) return setNew();
+          menu(t('PIN do modo infantil'), [{ label: t('Trocar o PIN'), value: 'change' }, { label: t('Tirar o PIN'), value: 'off' }], {
+            onPick: (v) =>
+              askKidsPin(() => {
+                if (v === 'change') return setNew();
+                store.saveSettings({ kidsPin: '' });
+                toast(t('PIN removido'));
+                render();
+              }),
+          });
+        })
+      );
+      const AGE_OPTS = [7, 10, 13];
+      body.appendChild(
+        row(t('Idade máxima'), t('Usa a classificação etária do TMDB (precisa da chave TMDB)'), t('Até {n} anos', { n: kids.maxAge() }), () =>
+          menu(t('Idade máxima'), AGE_OPTS.map((n) => ({ label: t('Até {n} anos', { n: n }), value: n, checked: n === kids.maxAge() })), {
+            onPick: (v) => {
+              const apply = () => {
+                store.saveSettings({ kidsMaxAge: v });
+                render();
+              };
+              if (s.kidsMode === true) askKidsPin(apply);
+              else apply();
             },
           })
         )

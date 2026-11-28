@@ -26,6 +26,7 @@ import { openComicsFor } from './comics.js';
 import { openBookFor } from './books.js';
 import * as links2 from '../lib/crossLinks.js';
 import * as cv from '../api/comicvine.js';
+import * as kids from '../lib/kids.js';
 
 export function openDetails(type, id, opts) {
   router.push(DetailsView(type, id, opts || {}));
@@ -773,6 +774,12 @@ function DetailsView(type, id, opts) {
   addons
     .load()
     .then(() => addons.fetchMeta(type, id))
+    .then((m) =>
+      kids.allowed(m).then((ok) => {
+        if (!ok) throw new Error(t('Este título não está disponível no modo infantil.'));
+        return m;
+      })
+    )
     .then((m) => {
       if (!alive) return;
       meta = m;

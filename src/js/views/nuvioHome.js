@@ -8,6 +8,7 @@ import * as router from '../router.js';
 import * as nc from '../api/nuvioCollections.js';
 import { openDetails } from './details.js';
 import { t } from '../lib/i18n.js';
+import * as kids from '../lib/kids.js';
 
 export function openItem(m) {
   nc.idFor(m)
@@ -44,6 +45,8 @@ function folderTile(f) {
 
 // Rows of folder tiles for every collection; returns pending loaders for the caller's lazy queue.
 export function collectionRows(parent, data) {
+  // Kids mode keeps only the curated kids and family group.
+  if (kids.on()) data = data.filter((c) => /kid|family|child/i.test(c.t));
   return data.map((c) => {
     const row = h('div.row.nc-row', { 'data-anchor': '30' });
     const track = h('div.row-track', { 'data-scroll-x': '', 'data-group': '' });

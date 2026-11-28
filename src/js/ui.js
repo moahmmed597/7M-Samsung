@@ -5,6 +5,7 @@ import { smallPoster, smallBackground, ratedPoster } from './lib/img.js';
 import * as store from './lib/store.js';
 import { avatar, switchProfile, createProfile, showPicker } from './views/profiles.js';
 import { t } from './lib/i18n.js';
+import * as kids from './lib/kids.js';
 
 let toastTimer = null;
 export function toast(msg, ms) {
@@ -192,7 +193,8 @@ export function topbar(activeId, onTab) {
     setTimeout(() => {
       if (side && !side.querySelector('.focused')) side.classList.remove('open');
     }, 0);
-  const tabs = TABS.filter((tab) => (tab.id !== 'anime' || store.settings().animeTab !== false));
+  const kidsOn = kids.on();
+  const tabs = TABS.filter((tab) => (tab.id !== 'anime' || store.settings().animeTab !== false) && !(kidsOn && kids.HIDDEN_TABS.indexOf(tab.id) >= 0));
   side = h('div.sidebar', { 'data-group': '', 'data-vertical': '', 'data-scroll-stop': '' }, [
     profileButton(onTab),
     h(

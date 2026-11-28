@@ -1,4 +1,5 @@
 // Tela inicial: Hero Banner rotativo (Kai) + "Continuar assistindo" + catálogos dos addons.
+import * as kids from '../lib/kids.js';
 import { h, clear, loadVisibleImages } from '../lib/dom.js';
 import * as nav from '../lib/nav.js';
 import { KEY } from '../lib/nav.js';
@@ -99,7 +100,7 @@ export function HomeView() {
 
   function renderNew() {
     clear(neRow);
-    if (!newList.length) {
+    if (!newList.length || kids.on()) {
       neRow.style.display = 'none';
       return;
     }
@@ -169,6 +170,10 @@ export function HomeView() {
 
   function renderSagas() {
     clear(sagasRow);
+    if (kids.on()) {
+      sagasRow.style.display = 'none';
+      return;
+    }
     const active = FRANCHISES.map((f) => {
       const done = watchedCount(f);
       return { f: f, done: done, total: f.items.length };
@@ -245,7 +250,8 @@ export function HomeView() {
       .then(() => {
         clear(rows);
         // Layout (Settings → Home screen): the imported collections (Kaptain), the add-on rows, or both.
-        const layout = store.settings().homeLayout || 'collections';
+        // Kids mode also shows the add-on rows (filtered), since the collections need a TMDB key.
+        const layout = kids.on() ? 'both' : store.settings().homeLayout || 'collections';
         if (layout !== 'addons') {
           const box = h('div.nc-box');
           rows.appendChild(box);

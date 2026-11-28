@@ -5,6 +5,7 @@ import * as store from '../lib/store.js';
 import { log } from '../lib/log.js';
 import { t } from '../lib/i18n.js';
 import * as mediaserver from './mediaserver.js';
+import * as kids from '../lib/kids.js';
 
 export const CINEMETA = 'https://v3-cinemeta.strem.io/manifest.json';
 export const OPENSUBTITLES = 'https://opensubtitles-v3.strem.io/manifest.json';
@@ -123,7 +124,7 @@ export function catalogTitle(entry) {
 export function fetchCatalog(entry, extra) {
   // Timeout menor: addon lento não segura a fila de fileiras.
   return cachedJSON(url(entry.addon, 'catalog', entry.catalog.type, entry.catalog.id, extra), 15 * 60000, { timeout: 12000 }).then(
-    (r) => (r && r.metas) || []
+    (r) => kids.filter((r && r.metas) || [])
   );
 }
 

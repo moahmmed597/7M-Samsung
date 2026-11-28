@@ -4,6 +4,7 @@ import * as store from '../lib/store.js';
 import { fetchMeta } from './addons.js';
 import { hasTmdb, tmdbFind } from './extras.js';
 import { getJSONViaProxy } from './server.js';
+import * as kids from '../lib/kids.js';
 
 export const SOURCES = [
   { id: 'cinemeta', name: 'Cinemeta · Populares' },
@@ -55,7 +56,7 @@ function cinemeta(catalogId) {
   return Promise.all(
     ['movie', 'series'].map((t) =>
       cachedJSON(CINEMETA + t + '/' + catalogId + '.json', 3600000)
-        .then((r) => (r.metas || []).slice(0, 8).map(fromMeta))
+        .then((r) => kids.filter(r.metas || []).slice(0, 8).map(fromMeta))
         .catch(() => [])
     )
   ).then((r) => interleave(r[0], r[1]));
@@ -105,6 +106,7 @@ export function load() {
 function loadRaw() {
   const src = store.settings().heroSource;
   if (src === 'off') return Promise.resolve([]);
+  if (kids.on()) return cinemeta('top/genre=Animation');
   if (src === 'mdblist') {
     // Sem CORS no MDBList: se a TV bloquear, cai para o Cinemeta.
     return mdblist()

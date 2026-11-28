@@ -6198,7 +6198,19 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Sempre visível": "Always visible",
     "Só ao avançar ou voltar": "Only when seeking",
     "Escondido": "Hidden",
-    'Hora e "Termina às"': 'Clock and "Ends at"'
+    'Hora e "Termina às"': 'Clock and "Ends at"',
+    "Este título não está disponível no modo infantil.": "This title is not available in Kids mode.",
+    "Modo infantil": "Kids mode",
+    "PIN do modo infantil": "Kids mode PIN",
+    "PIN errado": "Wrong PIN",
+    "O app mostra só desenhos e títulos para família; mangás, quadrinhos, livros e TV ao vivo somem": "The app shows only cartoons and family titles; manga, comics, books and live TV are hidden",
+    "Ligar o modo infantil? O app vai recarregar.": "Turn on Kids mode? The app will reload.",
+    "Ligar": "Turn on",
+    "Pede o PIN para desligar o modo infantil": "Asks for the PIN to turn Kids mode off",
+    "Sem PIN: qualquer um desliga": "No PIN: anyone can turn it off",
+    "Idade máxima": "Maximum age",
+    "Usa a classificação etária do TMDB (precisa da chave TMDB)": "Uses TMDB age ratings (needs a TMDB key)",
+    "Até {n} anos": "Up to {n} years"
   };
 
   // src/js/lib/i18n-ar.js
@@ -7503,7 +7515,19 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Sempre visível": "ظاهر دايماً",
     "Só ao avançar ou voltar": "بس لما تقدّم أو ترجّع",
     "Escondido": "مخفي",
-    'Hora e "Termina às"': "الوقت و«ينتهي الساعة»"
+    'Hora e "Termina às"': "الوقت و«ينتهي الساعة»",
+    "Este título não está disponível no modo infantil.": "هذا العمل غير متاح في وضع الأطفال.",
+    "Modo infantil": "وضع الأطفال",
+    "PIN do modo infantil": "رمز وضع الأطفال",
+    "PIN errado": "الرمز غلط",
+    "O app mostra só desenhos e títulos para família; mangás, quadrinhos, livros e TV ao vivo somem": "التطبيق يعرض بس الكرتون وأعمال العائلة، ويخفي المانجا والقصص المصورة والكتب والبث المباشر",
+    "Ligar o modo infantil? O app vai recarregar.": "تشغّل وضع الأطفال؟ التطبيق بيعيد التحميل.",
+    "Ligar": "شغّل",
+    "Pede o PIN para desligar o modo infantil": "يطلب الرمز عشان يطفي وضع الأطفال",
+    "Sem PIN: qualquer um desliga": "بدون رمز: أي أحد يقدر يطفيه",
+    "Idade máxima": "أقصى عمر",
+    "Usa a classificação etária do TMDB (precisa da chave TMDB)": "يعتمد على تصنيف العمر من TMDB (يحتاج مفتاح TMDB)",
+    "Até {n} anos": "لين {n} سنوات"
   };
 
   // src/js/lib/i18n-es.js
@@ -8014,8 +8038,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     return Array.prototype.slice.call((root2 || document).querySelectorAll(sel));
   }
   var BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
-  function setOn(el, on) {
-    if (on && !el.__on) {
+  function setOn(el, on2) {
+    if (on2 && !el.__on) {
       el.__on = true;
       var url2 = el.getAttribute("data-lazy");
       if (/\/api\/pimg\?u=https%3A%2F%2Fuploads\.mangadex\.org/.test(url2) && url2.indexOf("&ua=") < 0) url2 += "&ua=stremio-7m-tizen";
@@ -8031,7 +8055,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           el.src = small;
         } else if (el.onerror) el.onerror();
       });
-    } else if (!on && el.__on) {
+    } else if (!on2 && el.__on) {
       el.__on = false;
       el.src = BLANK;
     }
@@ -8178,7 +8202,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   function set(key4, value) {
     rawSet(profileKey(activeProfile().id, key4), value);
   }
-  var DEVICE_KEYS = ["serverUrl", "tmdbKey", "mdblistKey", "smoothScroll", "perfMode", "devlogUrl", "lastUpdateCheck", "askProfile", "oledProtection", "wizardDone", "language", "traktClientId", "traktClientSecret", "simklClientId", "playerEngine", "animeSkipClientId", "animeSkip", "librarySource", "progressSource", "debridEnabled", "debridProvider", "realDebridKey", "torboxKey", "premiumizeKey", "mediaServer", "mediaServerEnabled", "mediaServerDeviceId", "rpdbKey", "parentalGuide", "subdlKey", "screensaver", "realDebridAuth", "appFont", "clock24", "omdbKey", "comicvineKey", "region", "mangaLangs", "readerMode", "suwayomiUrl", "suwayomiNsfw"];
+  var DEVICE_KEYS = ["serverUrl", "tmdbKey", "mdblistKey", "smoothScroll", "perfMode", "devlogUrl", "lastUpdateCheck", "askProfile", "oledProtection", "wizardDone", "language", "traktClientId", "traktClientSecret", "simklClientId", "playerEngine", "animeSkipClientId", "animeSkip", "librarySource", "progressSource", "debridEnabled", "debridProvider", "realDebridKey", "torboxKey", "premiumizeKey", "mediaServer", "mediaServerEnabled", "mediaServerDeviceId", "rpdbKey", "parentalGuide", "subdlKey", "screensaver", "realDebridAuth", "appFont", "clock24", "omdbKey", "comicvineKey", "region", "mangaLangs", "readerMode", "suwayomiUrl", "suwayomiNsfw", "kidsMode", "kidsPin", "kidsMaxAge"];
   var DEFAULT_SETTINGS = {
     // TV
     serverUrl: "",
@@ -8386,8 +8410,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var scrollHook = null;
   var pointerMode = false;
   var smooth = false;
-  function setSmooth(on) {
-    smooth = !!on;
+  function setSmooth(on2) {
+    smooth = !!on2;
   }
   function top() {
     return layers[layers.length - 1] || null;
@@ -9297,6 +9321,98 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     }
   }
 
+  // src/js/lib/kids.js
+  var HIDDEN_TABS = ["manga", "comics", "books", "live", "calendar", "collections", "discover"];
+  var FAMILY = ["family", "kids", "children", "infantil", "familia", "família"];
+  var SAFE = ["animation", "adventure", "comedy", "family", "fantasy", "musical", "music", "kids", "children", "short", "animação", "aventura", "comédia", "fantasia"];
+  var BLOCKED = ["horror", "thriller", "crime", "war", "erotic", "adult", "hentai", "ecchi", "reality-tv", "talk-show", "news", "terror", "suspense", "guerra"];
+  var ADULT_IDS = ["tt0121955",
+  // South Park
+  "tt0182576",
+  // Family Guy
+  "tt0397306",
+  // American Dad!
+  "tt2861424",
+  // Rick and Morty
+  "tt0149460",
+  // Futurama
+  "tt0096697",
+  // The Simpsons
+  "tt1561755",
+  // Bob's Burgers
+  "tt3398228",
+  // BoJack Horseman
+  "tt1486217",
+  // Archer
+  "tt5363918"
+  // Disenchantment
+  ];
+  function on() {
+    var s = settings();
+    var p = activeProfile();
+    return s.kidsMode === true || !!(p && p.isKids);
+  }
+  function maxAge() {
+    var n = parseInt(settings().kidsMaxAge, 10);
+    return isFinite(n) ? n : 10;
+  }
+  function genresOf(m) {
+    return (m.genres || m.genre || []).map(function (g) {
+      return String(g).toLowerCase();
+    });
+  }
+  function safeMeta(m) {
+    if (!m) return false;
+    var id = String(m.imdb_id || m.id || "");
+    if (ADULT_IDS.indexOf(id) >= 0) return false;
+    var g = genresOf(m);
+    if (!g.length) return false;
+    if (g.some(function (x) {
+      return BLOCKED.indexOf(x) >= 0;
+    })) return false;
+    if (g.some(function (x) {
+      return FAMILY.indexOf(x) >= 0;
+    })) return true;
+    return g.indexOf("animation") >= 0 && g.every(function (x) {
+      return SAFE.indexOf(x) >= 0;
+    });
+  }
+  function okList() {
+    var l = get("kidsOk", []);
+    return Array.isArray(l) ? l : [];
+  }
+  function markOk(id) {
+    if (!id) return;
+    var l = okList().filter(function (x) {
+      return x !== id;
+    });
+    l.unshift(id);
+    set("kidsOk", l.slice(0, 300));
+  }
+  function isOk(id) {
+    return okList().indexOf(id) >= 0;
+  }
+  function filter(list3) {
+    if (!on() || !Array.isArray(list3)) return list3;
+    return list3.filter(safeMeta);
+  }
+  function allowed(meta) {
+    if (!on()) return Promise.resolve(true);
+    if (!safeMeta(meta)) return Promise.resolve(false);
+    var imdb = (/^tt\d+/.exec(String(meta.imdb_id || meta.id || "")) || [])[0];
+    var id = meta.id || imdb;
+    var pass = function pass(ok) {
+      if (ok) markOk(id);
+      return ok;
+    };
+    if (!imdb || !hasTmdb()) return Promise.resolve(pass(true));
+    return ageRating(imdb).then(function (r) {
+      return pass(!(r && r.age != null && r.age > maxAge()));
+    }).catch(function () {
+      return pass(true);
+    });
+  }
+
   // src/js/ui.js
   var toastTimer = null;
   function toast(msg, ms) {
@@ -9575,8 +9691,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         if (side && !side.querySelector(".focused")) side.classList.remove("open");
       }, 0);
     };
+    var kidsOn = on();
     var tabs2 = TABS.filter(function (tab) {
-      return tab.id !== "anime" || settings().animeTab !== false;
+      return (tab.id !== "anime" || settings().animeTab !== false) && !(kidsOn && HIDDEN_TABS.indexOf(tab.id) >= 0);
     });
     side = h("div.sidebar", {
       "data-group": "",
@@ -11575,8 +11692,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       hint: t("No app ou site do Jellyfin: Configurações → Quick Connect, e digite o código."),
       start: function start() {
         if (!draft.address) return Promise.reject(new Error(t("Endereço inválido")));
-        return call2(draft, "GET", "/QuickConnect/Enabled").then(function (on) {
-          if (on === false) throw new Error(t("Ative o Quick Connect no painel do Jellyfin"));
+        return call2(draft, "GET", "/QuickConnect/Enabled").then(function (on2) {
+          if (on2 === false) throw new Error(t("Ative o Quick Connect no painel do Jellyfin"));
           return call2(draft, "POST", "/QuickConnect/Initiate").then(function (r) {
             if (!r || !r.Secret) throw new Error("Quick Connect");
             return {
@@ -11760,7 +11877,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     return cachedJSON(url(entry.addon, "catalog", entry.catalog.type, entry.catalog.id, extra), 15 * 6e4, {
       timeout: 12e3
     }).then(function (r) {
-      return r && r.metas || [];
+      return filter(r && r.metas || []);
     });
   }
   function fetchMeta(type, id) {
@@ -11883,7 +12000,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   function cinemeta(catalogId) {
     return Promise.all(["movie", "series"].map(function (t2) {
       return cachedJSON(CINEMETA2 + t2 + "/" + catalogId + ".json", 36e5).then(function (r) {
-        return (r.metas || []).slice(0, 8).map(fromMeta);
+        return filter(r.metas || []).slice(0, 8).map(fromMeta);
       }).catch(function () {
         return [];
       });
@@ -11930,6 +12047,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   function loadRaw() {
     var src = settings().heroSource;
     if (src === "off") return Promise.resolve([]);
+    if (on()) return cinemeta("top/genre=Animation");
     if (src === "mdblist") {
       return mdblist2().then(function (l) {
         return l.length ? l : cinemeta("top");
@@ -15335,8 +15453,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         if (!videoEl.paused && seekTarget === null && topLayer() && topLayer().root === el) hideControls();
       }, HIDE_MS);
     }
-    function showSpinner(on) {
-      spinner.style.display = on ? "" : "none";
+    function showSpinner(on2) {
+      spinner.style.display = on2 ? "" : "none";
     }
     function message(text) {
       msgEl.textContent = text;
@@ -16366,9 +16484,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     });
     return out;
   }
-  function setBadge(kind, on) {
+  function setBadge(kind, on2) {
     var cur = streamBadgeSettings();
-    cur[kind] = on;
+    cur[kind] = on2;
     saveSettings({
       streamBadges: cur
     });
@@ -17754,8 +17872,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         opts.size = px;
         flow.style.fontSize = px + "px";
       },
-      setSpread: function setSpread(on) {
-        opts.spread = !!on;
+      setSpread: function setSpread(on2) {
+        opts.spread = !!on2;
       },
       setHead: function setHead(text) {
         head.textContent = text || "";
@@ -18644,8 +18762,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     });
     function render() {
       clear(row3);
+      var kidsOn = on();
       var all3 = sortContinue(continueWatching()).filter(function (it) {
-        return !only || tabOf(it) === only;
+        return (!only || tabOf(it) === only) && (!kidsOn || isOk(it._id));
       });
       var items3 = all3.slice(0, 20);
       var clearAll = function clearAll() {
@@ -24472,12 +24591,12 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     }
     function streamBadges(s) {
       var text = (s.name || "") + " " + (s.title || s.description || "") + " " + (s.behaviorHints && s.behaviorHints.filename || "");
-      var on = streamBadgeSettings();
+      var on2 = streamBadgeSettings();
       var out = [];
       var add = function add(kind, b) {
         return out.push(Object.assign({
           kind: kind,
-          hide: on[kind] === false
+          hide: on2[kind] === false
         }, b));
       };
       if (/2160p|\b4k\b|uhd/i.test(text)) add("quality", {
@@ -24590,7 +24709,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       });
       var loadingLine = spinnerLine(t("Buscando fontes nos addons..."));
       list3.appendChild(loadingLine);
-      var filter = "all";
+      var filter2 = "all";
       var pendingCount = srcs.length;
       var all3 = [];
       var autoFocused = null;
@@ -24667,7 +24786,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         }));
         barFill.style.width = Math.round((srcs.length - pendingCount) / srcs.length * 100) + "%";
         var g = groups.find(function (x) {
-          return x.addon.transportUrl === filter;
+          return x.addon.transportUrl === filter2;
         });
         filterBtn.textContent = (g ? g.addon.manifest.name : t("Todos")) + " ▾";
       }
@@ -24678,7 +24797,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       }
       function applyFilter() {
         groups.forEach(function (g) {
-          return g.el.style.display = filter === "all" || filter === g.addon.transportUrl ? "" : "none";
+          return g.el.style.display = filter2 === "all" || filter2 === g.addon.transportUrl ? "" : "none";
         });
         list3.scrollTop = 0;
         status2();
@@ -24692,7 +24811,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
             n: all3.length
           }),
           value: "all",
-          checked: filter === "all"
+          checked: filter2 === "all"
         }].concat(groups.map(function (g) {
           return {
             label: g.addon.manifest.name || g.addon.manifest.id,
@@ -24700,12 +24819,12 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
               n: g.count
             }) : t("carregando..."),
             value: g.addon.transportUrl,
-            checked: filter === g.addon.transportUrl
+            checked: filter2 === g.addon.transportUrl
           };
         }));
         menu(t("Mostrar fontes de"), opts2, {
           onPick: function onPick(v) {
-            filter = v;
+            filter2 = v;
             applyFilter();
           }
         });
@@ -24837,6 +24956,11 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     }
     load().then(function () {
       return fetchMeta(type, id);
+    }).then(function (m) {
+      return allowed(m).then(function (ok) {
+        if (!ok) throw new Error(t("Este título não está disponível no modo infantil."));
+        return m;
+      });
     }).then(function (m) {
       if (!alive) return;
       meta = m;
@@ -26107,8 +26231,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         render("hide");
       }, hideWatched);
       btn("fav", isFav2(f.id) ? "★ " + t("Fixada no topo") : "☆ " + t("Fixar no topo"), function () {
-        var on = toggleFav2(f);
-        toast(on ? t("Fixada no topo da aba Coleções") : t("Removida das favoritas"));
+        var on2 = toggleFav2(f);
+        toast(on2 ? t("Fixada no topo da aba Coleções") : t("Removida das favoritas"));
         render("fav");
       }, isFav2(f.id));
       var rel = (f.related || []).map(findFranchise).filter(Boolean);
@@ -27450,9 +27574,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         if (e.keyCode !== KEY.GREEN) return false;
         var cur = current2();
         if (!cur || !cur.__ch || !src) return false;
-        var on = toggleFav3(src.id, cur.__ch);
-        cur.__star.textContent = on ? "★" : "";
-        toast(on ? t("Adicionado aos favoritos.") : t("Removido dos favoritos."));
+        var on2 = toggleFav3(src.id, cur.__ch);
+        cur.__star.textContent = on2 ? "★" : "";
+        toast(on2 ? t("Adicionado aos favoritos.") : t("Removido dos favoritos."));
         return true;
       },
       onShow: function onShow() {
@@ -27649,6 +27773,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     })]);
   }
   function collectionRows(parent, data) {
+    if (on()) data = data.filter(function (c) {
+      return /kid|family|child/i.test(c.t);
+    });
     return data.map(function (c) {
       var row3 = h("div.row.nc-row", {
         "data-anchor": "30"
@@ -28269,7 +28396,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     }
     function renderNew() {
       clear(neRow);
-      if (!newList.length) {
+      if (!newList.length || on()) {
         neRow.style.display = "none";
         return;
       }
@@ -28365,6 +28492,10 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     }
     function renderSagas() {
       clear(sagasRow);
+      if (on()) {
+        sagasRow.style.display = "none";
+        return;
+      }
       var active4 = FRANCHISES.map(function (f) {
         var done = watchedCount(f);
         return {
@@ -28453,7 +28584,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       rows2.appendChild(spinnerLine(t("Carregando catálogos...")));
       load().then(function () {
         clear(rows2);
-        var layout = settings().homeLayout || "collections";
+        var layout = on() ? "both" : settings().homeLayout || "collections";
         if (layout !== "addons") {
           var box = h("div.nc-box");
           rows2.appendChild(box);
@@ -29222,16 +29353,16 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     scroller.appendChild(filters);
     scroller.appendChild(grid);
     el.appendChild(scroller);
-    var filter = "all";
+    var filter2 = "all";
     function renderFilters() {
       clear(filters);
       FILTERS.forEach(function (f) {
         return filters.appendChild(h("div.chip", {
           focusable: true,
-          cls: f.id === filter ? "active" : "",
+          cls: f.id === filter2 ? "active" : "",
           text: t(f.label),
           onSelect: function onSelect() {
-            filter = f.id;
+            filter2 = f.id;
             renderFilters();
             renderGrid();
             focus(filters.children[FILTERS.indexOf(f)]);
@@ -29242,7 +29373,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     function renderGrid() {
       clear(grid);
       var items3 = cachedLibrary().filter(function (it) {
-        return !it.removed && !/^live:/.test(it._id) && (filter === "all" || it.type === filter);
+        return !it.removed && !/^live:/.test(it._id) && (filter2 === "all" || it.type === filter2);
       }).sort(function (a, b) {
         return String(b._mtime || "").localeCompare(String(a._mtime || ""));
       });
@@ -29288,7 +29419,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var REPO = "moahmmed597/7M-Samsung";
   var REPO_URL = "https://github.com/" + REPO;
   var VERSION = "1.2.0";
-  var BUILD = "2026-11-27T23:35:40.327Z";
+  var BUILD = "2026-11-28T16:39:19.341Z";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
   var PURGE = "https://purge.jsdelivr.net/gh/" + REPO + "/";
   var FILES = ["package.json", "dist/index.html", "dist/loader.js", "dist/app.js", "dist/app.css", "dist/remote-service.js", "dist/build.json"];
@@ -30077,9 +30208,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         });
       });
     }
-    function toggle(on) {
+    function toggle(on2) {
       return h("div.toggle", {
-        cls: on ? "on" : ""
+        cls: on2 ? "on" : ""
       }, h("i"));
     }
     var page3 = "c-account";
@@ -30346,13 +30477,13 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     function accountCard(p) {
       var name = p === "trakt" ? "Trakt" : "Simkl";
       var acc = account(p);
-      var on = isConnected(p);
-      var state = on ? acc && acc.user ? t("Conectado: {user}", {
+      var on2 = isConnected(p);
+      var state = on2 ? acc && acc.user ? t("Conectado: {user}", {
         user: acc.user
       }) : t("Conectado") : needsReconnect(p) ? t("Reconectar") : t("Desconectado");
       var sub = p === "trakt" ? t("Sincroniza assistidos, progresso e Continuar assistindo com o Trakt") : t("Sincroniza assistidos e progresso com o Simkl");
       var card2 = row3(name, sub, state, function () {
-        if (on) {
+        if (on2) {
           menu(name, [{
             label: t("Sincronizar agora"),
             value: "sync"
@@ -30384,7 +30515,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         });
       });
       card2.classList.add("acct-card", "acct-" + p);
-      if (on) card2.classList.add("acct-on");
+      if (on2) card2.classList.add("acct-on");
       return card2;
     }
     function renderTracking(s) {
@@ -30458,11 +30589,11 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     }
     function renderSkip(s) {
       pageHeader(t("Pular trechos"));
-      var flip = function flip(title, sub, on, apply5) {
+      var flip = function flip(title, sub, on2, apply5) {
         return body.appendChild(row3(title, sub, "", function () {
-          apply5(!on);
+          apply5(!on2);
           render();
-        }, toggle(on)));
+        }, toggle(on2)));
       };
       var skipOn = s.skipMode !== "off";
       flip(t("Pular abertura"), t("IntroDB (séries e filmes) — introdb.app"), skipOn, function (v) {
@@ -30673,10 +30804,10 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
               empty: t("Você ainda não tem listas no MDBList."),
               onPick: function onPick(l) {
                 var cur2 = rows();
-                var on = cur2.some(function (c) {
+                var on2 = cur2.some(function (c) {
                   return c.id === l.id;
                 });
-                saveRows(on ? cur2.filter(function (c) {
+                saveRows(on2 ? cur2.filter(function (c) {
                   return c.id !== l.id;
                 }) : cur2.concat([{
                   id: l.id,
@@ -30929,9 +31060,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     function renderRail() {
       var current3 = PARENT[page3] || page3;
       railItems.forEach(function (el2) {
-        var on = el2.__group === current3;
-        el2.classList.toggle("active", on);
-        if (on) rail.__last = el2;
+        var on2 = el2.__group === current3;
+        el2.classList.toggle("active", on2);
+        if (on2) rail.__last = el2;
       });
     }
     function render() {
@@ -31055,6 +31186,91 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
                 language: v
               });
               window.location.reload();
+            }
+          });
+        }));
+        body.appendChild(h("div.set-section", {
+          text: t("Modo infantil")
+        }));
+        var askKidsPin = function askKidsPin(ok) {
+          var pin = settings().kidsPin;
+          if (!pin) return ok();
+          pinDialog(t("PIN do modo infantil"), function (v) {
+            if (v !== pin) return false;
+            ok();
+            return true;
+          }, t("PIN errado"));
+        };
+        body.appendChild(row3(t("Modo infantil"), t("O app mostra só desenhos e títulos para família; mangás, quadrinhos, livros e TV ao vivo somem"), "", function () {
+          if (s.kidsMode === true) {
+            askKidsPin(function () {
+              saveSettings({
+                kidsMode: false
+              });
+              window.location.reload();
+            });
+            return;
+          }
+          confirmDialog(t("Ligar o modo infantil? O app vai recarregar."), t("Ligar"), function () {
+            saveSettings({
+              kidsMode: true
+            });
+            window.location.reload();
+          });
+        }, toggle(s.kidsMode === true)));
+        body.appendChild(row3(t("PIN do modo infantil"), s.kidsPin ? t("Pede o PIN para desligar o modo infantil") : t("Sem PIN: qualquer um desliga"), s.kidsPin ? "🔒 " + t("Ligado") : t("Desligado"), function () {
+          var setNew = function setNew() {
+            return pinDialog(t("Novo PIN (4 a 8 números)"), function (pin) {
+              if (!/^\d{4,8}$/.test(pin)) return false;
+              saveSettings({
+                kidsPin: pin
+              });
+              toast(t("PIN salvo"));
+              render();
+              return true;
+            }, t("Use de 4 a 8 números."));
+          };
+          if (!s.kidsPin) return setNew();
+          menu(t("PIN do modo infantil"), [{
+            label: t("Trocar o PIN"),
+            value: "change"
+          }, {
+            label: t("Tirar o PIN"),
+            value: "off"
+          }], {
+            onPick: function onPick(v) {
+              return askKidsPin(function () {
+                if (v === "change") return setNew();
+                saveSettings({
+                  kidsPin: ""
+                });
+                toast(t("PIN removido"));
+                render();
+              });
+            }
+          });
+        }));
+        var AGE_OPTS = [7, 10, 13];
+        body.appendChild(row3(t("Idade máxima"), t("Usa a classificação etária do TMDB (precisa da chave TMDB)"), t("Até {n} anos", {
+          n: maxAge()
+        }), function () {
+          return menu(t("Idade máxima"), AGE_OPTS.map(function (n) {
+            return {
+              label: t("Até {n} anos", {
+                n: n
+              }),
+              value: n,
+              checked: n === maxAge()
+            };
+          }), {
+            onPick: function onPick(v) {
+              var apply5 = function apply5() {
+                saveSettings({
+                  kidsMaxAge: v
+                });
+                render();
+              };
+              if (s.kidsMode === true) askKidsPin(apply5);else apply5();
             }
           });
         }));
@@ -31509,20 +31725,20 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           text: t("Desempenho")
         }));
         body.appendChild(row3(t("Modo desempenho"), t("Mais rápido na TV: sem animações, sem Novos episódios e sem sincronizar em segundo plano"), "", function () {
-          var on = settings().perfMode === false;
+          var on2 = settings().perfMode === false;
           saveSettings({
-            perfMode: on
+            perfMode: on2
           });
-          document.body.classList.toggle("perf", on);
+          document.body.classList.toggle("perf", on2);
           dropTab("home");
           render();
         }, toggle(settings().perfMode !== false)));
         body.appendChild(row3(t("Rolagem animada"), t("Mais bonita, porém mais pesada na TV"), "", function () {
-          var on = !settings().smoothScroll;
+          var on2 = !settings().smoothScroll;
           saveSettings({
-            smoothScroll: on
+            smoothScroll: on2
           });
-          setSmooth(on);
+          setSmooth(on2);
           render();
         }, toggle(s.smoothScroll)));
       }
