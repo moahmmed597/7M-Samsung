@@ -1,0 +1,47 @@
+// Stremio 7M for Android TV / Google TV (TCL and others): a WebView around the same web app.
+// Built by .github/workflows/android.yml (no Android SDK needed on the PC).
+plugins {
+    id 'com.android.application'
+}
+
+def ks = System.getenv('ANDROID_KEYSTORE_FILE')
+
+android {
+    namespace 'com.stremio7m.tv'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.stremio7m.tv'
+        minSdk 21
+        targetSdk 34
+        versionCode Integer.parseInt(System.getenv('APK_VERSION_CODE') ?: '1')
+        versionName System.getenv('APK_VERSION_NAME') ?: '1.0.0'
+    }
+
+    signingConfigs {
+        release {
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('ANDROID_KEY_ALIAS') ?: 'stremio7m'
+                keyPassword System.getenv('ANDROID_KEY_PASSWORD') ?: System.getenv('ANDROID_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig ks ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}

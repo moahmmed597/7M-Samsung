@@ -1,6 +1,6 @@
 // Chamadas ao barramento Luna do webOS via PalmServiceBridge (sem webOSTV.js).
 // On Samsung Tizen there is no Luna: hasLuna() is false and the helpers below use Tizen APIs.
-import { isTizen } from './platform.js';
+import { isTizen, isAndroid } from './platform.js';
 
 const pending = new Set();
 
@@ -33,6 +33,7 @@ export function luna(service, method, params) {
 
 export function platformBack() {
   try {
+    if (window.Stremio7MAndroid) return window.Stremio7MAndroid.exit();
     if (window.tizen && window.tizen.application) return window.tizen.application.getCurrentApplication().exit();
     if (window.webOSSystem && window.webOSSystem.platformBack) return window.webOSSystem.platformBack();
     if (window.PalmSystem && window.PalmSystem.platformBack) return window.PalmSystem.platformBack();
@@ -44,6 +45,10 @@ export function platformBack() {
 
 // IP da TV, para varrer a rede atrás do servidor do Stremio.
 export function getTvIp() {
+  if (window.Stremio7MAndroid) {
+    const ip = window.Stremio7MAndroid.ip();
+    return ip ? Promise.resolve(ip) : Promise.reject(new Error('Sem IP'));
+  }
   if (!hasLuna()) return tizenIp();
   return luna('luna://com.webos.service.connectionmanager', 'getStatus', {}).then((r) => {
     const w = (r.wired && r.wired.ipAddress) || (r.wifi && r.wifi.ipAddress);
@@ -63,6 +68,10 @@ export function deviceInfo() {
     });
   }
   if (isTizen()) return Promise.resolve({ modelName: 'Samsung', firmwareVersion: '', sdkVersion: '' });
+  if (isAndroid()) {
+    const a = window.Stremio7MAndroid;
+    return Promise.resolve({ modelName: a ? a.model() : 'Android TV', firmwareVersion: a ? 'APK ' + a.version() : '', sdkVersion: '', platform: 'Android' });
+  }
   return luna('luna://com.webos.service.tv.systemproperty', 'getSystemInfo', {
     keys: ['modelName', 'firmwareVersion', 'sdkVersion'],
   });

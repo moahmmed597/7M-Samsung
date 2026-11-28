@@ -4,6 +4,12 @@ export function isTizen() {
   return typeof window.tizen === 'object' || /Tizen/i.test(navigator.userAgent || '');
 }
 
+// Android TV / Google TV (TCL and others): the APK in android/ (a WebView around this app). It adds
+// window.Stremio7MAndroid and "Stremio7M-Android" to the user agent.
+export function isAndroid() {
+  return typeof window.Stremio7MAndroid === 'object' || /Stremio7M-Android/.test(navigator.userAgent || '');
+}
+
 // Media and colour keys on Samsung must be registered before they reach the page.
 export function registerTizenKeys() {
   const input = window.tizen && window.tizen.tvinputdevice;

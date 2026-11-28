@@ -8367,6 +8367,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   function isTizen() {
     return _typeof(window.tizen) === "object" || /Tizen/i.test(navigator.userAgent || "");
   }
+  function isAndroid() {
+    return _typeof(window.Stremio7MAndroid) === "object" || /Stremio7M-Android/.test(navigator.userAgent || "");
+  }
   function registerTizenKeys() {
     var input = window.tizen && window.tizen.tvinputdevice;
     if (!input) return;
@@ -10073,6 +10076,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   }
   function platformBack() {
     try {
+      if (window.Stremio7MAndroid) return window.Stremio7MAndroid.exit();
       if (window.tizen && window.tizen.application) return window.tizen.application.getCurrentApplication().exit();
       if (window.webOSSystem && window.webOSSystem.platformBack) return window.webOSSystem.platformBack();
       if (window.PalmSystem && window.PalmSystem.platformBack) return window.PalmSystem.platformBack();
@@ -10080,6 +10084,10 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     window.close();
   }
   function getTvIp() {
+    if (window.Stremio7MAndroid) {
+      var ip = window.Stremio7MAndroid.ip();
+      return ip ? Promise.resolve(ip) : Promise.reject(new Error("Sem IP"));
+    }
     if (!hasLuna()) return tizenIp();
     return luna("luna://com.webos.service.connectionmanager", "getStatus", {}).then(function (r) {
       var w = r.wired && r.wired.ipAddress || r.wifi && r.wifi.ipAddress;
@@ -10102,6 +10110,15 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       firmwareVersion: "",
       sdkVersion: ""
     });
+    if (isAndroid()) {
+      var a = window.Stremio7MAndroid;
+      return Promise.resolve({
+        modelName: a ? a.model() : "Android TV",
+        firmwareVersion: a ? "APK " + a.version() : "",
+        sdkVersion: "",
+        platform: "Android"
+      });
+    }
     return luna("luna://com.webos.service.tv.systemproperty", "getSystemInfo", {
       keys: ["modelName", "firmwareVersion", "sdkVersion"]
     });
@@ -29419,7 +29436,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var REPO = "moahmmed597/7M-Samsung";
   var REPO_URL = "https://github.com/" + REPO;
   var VERSION = "1.2.0";
-  var BUILD = "2026-11-28T16:39:19.341Z";
+  var BUILD = "2026-11-28T16:44:10.213Z";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
   var PURGE = "https://purge.jsdelivr.net/gh/" + REPO + "/";
   var FILES = ["package.json", "dist/index.html", "dist/loader.js", "dist/app.js", "dist/app.css", "dist/remote-service.js", "dist/build.json"];
@@ -31862,14 +31879,14 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           }) || UN[1];
           choose(t("Contagem regressiva"), t("Quanto tempo o aviso do próximo episódio espera"), UN, "upNextSeconds", unCur.id, unCur.label);
         }
-        choose(t("Player de vídeo"), t("O player da Samsung troca a faixa de áudio; o do navegador é o antigo"), [{
+        if (!isAndroid()) choose(t("Player de vídeo"), t("O player da Samsung troca a faixa de áudio; o do navegador é o antigo"), [{
           id: "auto",
           label: available() ? t("Samsung (AVPlay)") : t("Samsung (AVPlay) · indisponível nesta TV")
         }, {
           id: "html5",
           label: t("Navegador (HTML5)")
         }], "playerEngine", s.playerEngine === "html5" ? "html5" : "auto", s.playerEngine === "html5" ? t("Navegador (HTML5)") : available() ? t("Samsung (AVPlay)") : t("Samsung (AVPlay) · indisponível nesta TV"));
-        if (s.playerEngine !== "html5" && !available()) body.appendChild(h("div.hint.warn-hint", {
+        if (s.playerEngine !== "html5" && !available() && !isAndroid()) body.appendChild(h("div.hint.warn-hint", {
           text: t("O player da Samsung (AVPlay) não carregou nesta TV, então o app usa o do navegador e não consegue trocar o áudio. Feche o app e abra de novo pelo TizenBrew; se continuar, avise.")
         }));
         body.appendChild(row3(t("Sugestões no fim"), t('Ao terminar um filme, mostra "Mais como este"'), "", function () {

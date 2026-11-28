@@ -21,6 +21,7 @@ import * as backup from '../lib/backup.js';
 import * as theme from '../lib/theme.js';
 import * as tracker from '../api/tracker.js';
 import * as avvideo from '../lib/avvideo.js';
+import { isAndroid } from '../lib/platform.js';
 import * as skip from '../api/skip.js';
 import { openTrackLink } from './trackLink.js';
 import { openDeviceLink } from './deviceLink.js';
@@ -1377,19 +1378,21 @@ export function SettingsView() {
         const unCur = UN.find((x) => x.id === (+s.upNextSeconds || 10)) || UN[1];
         choose(t('Contagem regressiva'), t('Quanto tempo o aviso do próximo episódio espera'), UN, 'upNextSeconds', unCur.id, unCur.label);
       }
-      choose(
-        t('Player de vídeo'),
-        t('O player da Samsung troca a faixa de áudio; o do navegador é o antigo'),
-        [
-          { id: 'auto', label: avvideo.available() ? t('Samsung (AVPlay)') : t('Samsung (AVPlay) · indisponível nesta TV') },
-          { id: 'html5', label: t('Navegador (HTML5)') },
-        ],
-        'playerEngine',
-        s.playerEngine === 'html5' ? 'html5' : 'auto',
-        s.playerEngine === 'html5' ? t('Navegador (HTML5)') : avvideo.available() ? t('Samsung (AVPlay)') : t('Samsung (AVPlay) · indisponível nesta TV')
-      );
+      // Android TV has no Samsung player: the browser's is the only one there.
+      if (!isAndroid())
+        choose(
+          t('Player de vídeo'),
+          t('O player da Samsung troca a faixa de áudio; o do navegador é o antigo'),
+          [
+            { id: 'auto', label: avvideo.available() ? t('Samsung (AVPlay)') : t('Samsung (AVPlay) · indisponível nesta TV') },
+            { id: 'html5', label: t('Navegador (HTML5)') },
+          ],
+          'playerEngine',
+          s.playerEngine === 'html5' ? 'html5' : 'auto',
+          s.playerEngine === 'html5' ? t('Navegador (HTML5)') : avvideo.available() ? t('Samsung (AVPlay)') : t('Samsung (AVPlay) · indisponível nesta TV')
+        );
       // Tells the user plainly when the Samsung player could not be loaded (audio can't switch then).
-      if (s.playerEngine !== 'html5' && !avvideo.available())
+      if (s.playerEngine !== 'html5' && !avvideo.available() && !isAndroid())
         body.appendChild(
           h('div.hint.warn-hint', {
             text: t('O player da Samsung (AVPlay) não carregou nesta TV, então o app usa o do navegador e não consegue trocar o áudio. Feche o app e abra de novo pelo TizenBrew; se continuar, avise.'),

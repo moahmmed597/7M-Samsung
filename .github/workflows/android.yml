@@ -1,0 +1,119 @@
+# Builds the Android TV / Google TV app (android/, for TCL and other Android TVs) and tests it in an
+# Android TV emulator. Publishing is manual: Actions → android → Run workflow → "publish" ticked puts
+# the APK on the release "android" (a fixed link for the Downloader app; never marked "latest", so the
+# Samsung .wgt release stays the latest one).
+# Signing: the repository secrets ANDROID_KEYSTORE_B64 (base64 of a .jks) and ANDROID_KEYSTORE_PASSWORD
+# keep the same signature, so a new APK installs over the old one. Without them a debug key is used.
+name: android
+
+on:
+  push:
+    branches: [main, android-tv]
+    paths: ['android/**', '.github/workflows/android.yml']
+  pull_request:
+    paths: ['android/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish the APK on the "android" release'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Web app into the APK
+        run: bash android/scripts/prepare-assets.sh
+      - name: Signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "Signing with the repository key."
+          else
+            echo "::warning::No ANDROID_KEYSTORE_B64 secret: signed with a debug key (a later APK with the real key will need the old one uninstalled first)."
+          fi
+      - name: Build
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          APK_VERSION_CODE: ${{ github.run_number }}
+        run: |
+          base="$(node -p "require('./package.json').version.replace(/[^0-9.].*$/, '')")"
+          export APK_VERSION_NAME="$base.${{ github.run_number }}"
+          gradle -p android assembleRelease --no-daemon
+          mkdir -p out
+          cp android/app/build/outputs/apk/release/app-release.apk out/Stremio7M-AndroidTV.apk
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Stremio7M-AndroidTV
+          path: out/Stremio7M-AndroidTV.apk
+
+  # Installs the APK on an Android TV emulator, opens it, checks the local service and the page,
+  # presses remote keys and keeps screenshots (artifact "emulator-test").
+  emulator-test:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Stremio7M-AndroidTV
+          path: out
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: android-tv
+          arch: x86
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -skin 1920x1080
+          script: bash android/scripts/emulator-test.sh out/Stremio7M-AndroidTV.apk test-out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emulator-test
+          path: test-out
+
+  publish:
+    needs: [build, emulator-test]
+    if: github.event_name == 'workflow_dispatch' && inputs.publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Stremio7M-AndroidTV
+          path: out
+      - name: Release "android"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="Stremio 7M for Android TV / Google TV (TCL and others). Install with the Downloader app: https://github.com/${{ github.repository }}/releases/download/android/Stremio7M-AndroidTV.apk — the app itself updates from GitHub every time it opens, like the Samsung one."
+          if gh release view android >/dev/null 2>&1; then
+            gh release upload android out/Stremio7M-AndroidTV.apk --clobber
+            gh release edit android --notes "$notes" --latest=false
+          else
+            gh release create android out/Stremio7M-AndroidTV.apk --title "Stremio 7M — Android TV" --notes "$notes" --latest=false --target "${{ github.sha }}"
+          fi
