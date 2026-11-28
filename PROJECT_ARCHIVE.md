@@ -49,6 +49,16 @@ node tools/build-wgt.mjs      # → out/Stremio7M.wgt
 - التثبيت على التلفزيون: TizenBrew Installer → التثبيت من GitHub.
 - معاينة على الكمبيوتر: `.claude/launch.json` (الإعداد `dist`، المنفذ 5173). للتجربة الكاملة يشتغل نسخة من الخدمة محلياً.
 
+### نسخة أندرويد TV / Google TV (تلفزيونات TCL وغيرها)
+- المجلد `android/`: تطبيق APK صغير، WebView بملء الشاشة يفتح نفس `index.html` + `loader.js`، يعني يتحدث بروحه من GitHub مثل نسخة سامسونج. الـAPK نفسه ما يحتاج تحديث إلا لو تغير شي في الغلاف (الأيقونة، المفاتيح، الخدمة).
+- `LocalService.java`: نسخة Java من خدمة التلفزيون على نفس المنفذ 8095 (`/api/phttp`، `/api/pimg`، `/api/fetch`، `/api/subzip`، `/api/subtimeline`، النسخة الاحتياطية، ريموت الجوال، الصوت عن طريق Android). وتقدم صفحة البداية من `/app/`. **أي تغيير في `service/remote-service.js` لازم ينعكس هنا** (ورقم `SERVICE_VERSION` نفسه).
+- أزرار الريموت: Back→461، التشغيل/الإيقاف→179، الألوان 403–406، CH→33/34. ريموت الجوال يرسل أكواد سامسونج والخدمة تترجمها.
+- المشغّل: HTML5 بس (AVPlay لسامسونج)، وخيار المشغّل مخفي في الإعدادات. `isAndroid()` في `platform.js`.
+- البناء: `.github/workflows/android.yml` يبني الـAPK ويجربه على محاكي Android TV (صور في artifact اسمه `emulator-test`). النشر يدوي: Actions ← android ← Run workflow ← publish، ويحطه في release اسمه `android` (ما ينحط "latest" عشان ما يخرب تثبيت الـwgt).
+- الرابط الثابت للتحميل: `https://github.com/moahmmed597/Stremio-Kai-7M/releases/download/android/Stremio7M-AndroidTV.apk`
+- التوقيع: secrets `ANDROID_KEYSTORE_B64` و `ANDROID_KEYSTORE_PASSWORD`. بدونها يتوقع بمفتاح debug، وأي APK بمفتاح ثاني يحتاج حذف القديم قبل التثبيت.
+- التثبيت بـ Downloader: من Play Store، ثم الإعدادات ← التطبيقات ← وصول خاص ← تثبيت تطبيقات غير معروفة ← Downloader، ثم تكتب الرابط.
+
 ### بوابة الأمان (pr-safety)
 - `scripts/pr-safety.sh` + `.github/workflows/pr-safety.yml`: كل push وكل PR يتفحص. يرفض أي سطر جديد:
   - يضيف صلاحيات للتطبيق أو يوسّع سياسة الأمان (CSP).
