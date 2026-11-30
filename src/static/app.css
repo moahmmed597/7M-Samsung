@@ -1059,3 +1059,6 @@ body.oled .franchise-head .fh-shade { background: linear-gradient(to right, #000
 .card.wide .poster-glow { width: 424px; height: 246px; }
 body.glow-on .card.focused .poster-glow { display: block; }
 body.glow-on .card .poster-wrap { z-index: 1; }
+.p-stats { position: absolute; left: 48px; top: 28px; z-index: 7; max-width: 760px; padding: 16px 22px; border-radius: 14px; background: rgba(0,0,0,0.72); font-size: 19px; line-height: 1.5; pointer-events: none; font-family: monospace, sans-serif; }
+.p-stats b { color: #9fc1ff; font-weight: 700; }
+[dir="rtl"] .p-stats { left: auto; right: 48px; }

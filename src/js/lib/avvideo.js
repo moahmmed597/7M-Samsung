@@ -379,6 +379,30 @@ export function create() {
       if (opened) applyFit();
     },
     isAVPlay: true,
+    // Playback stats for the info overlay: the playing video track and the network bandwidth.
+    stats() {
+      const out = {};
+      try {
+        const cur = AV.getCurrentStreamInfo() || [];
+        for (let i = 0; i < cur.length; i++) {
+          if (cur[i].type !== 'VIDEO') continue;
+          const ex = parseExtra(cur[i].extra_info);
+          out.width = +(ex.Width || ex.width) || 0;
+          out.height = +(ex.Height || ex.height) || 0;
+          out.codec = ex.fourCC || ex.codec || '';
+          out.fps = +(ex.fps || ex.Fps || ex.framerate) || 0;
+          out.bitrate = +(ex.Bit_rate || ex.bitrate) || 0;
+        }
+      } catch (e) {
+        /* ignore */
+      }
+      try {
+        out.bandwidth = +AV.getStreamingProperty('CURRENT_BANDWIDTH') || 0;
+      } catch (e) {
+        /* not on every firmware */
+      }
+      return out;
+    },
     mediaId: '',
     preload: 'auto',
     autoplay: false,

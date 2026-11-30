@@ -116,8 +116,9 @@ function PlayerView(opts) {
   const chapBtn = h('div.btn', { focusable: true, html: '<span class="ico">☰</span>' + t('Capítulos'), onSelect: () => chaptersMenu() });
   const sleepBtn = h('div.btn', { focusable: true, html: '<span class="ico">☾</span>' + t('Dormir'), onSelect: () => sleepMenu() });
   const clockBtn = h('div.btn', { focusable: true, html: '<span class="ico">◷</span>' + t('Hora'), onSelect: () => clockMenu() });
+  const statsBtn = h('div.btn', { focusable: true, html: '<span class="ico">ℹ</span>' + t('Info'), onSelect: () => toggleStats() });
   const fitBtn = h('div.btn', { focusable: true, html: '<span class="ico">⛶</span>' + t('Tela'), onSelect: () => fitMenu() });
-  const buttons = h('div.p-buttons', { 'data-group': '' }, [playBtn, audioBtn, subsBtn, srcBtn, chapBtn, fitBtn, sleepBtn, clockBtn, nextBtn]);
+  const buttons = h('div.p-buttons', { 'data-group': '' }, [playBtn, audioBtn, subsBtn, srcBtn, chapBtn, fitBtn, sleepBtn, clockBtn, statsBtn, nextBtn]);
   const spinner = h('div.p-center', null, h('div.spinner'));
   const msgEl = h('div.p-msg');
   const skipFill = h('i');
@@ -153,7 +154,9 @@ function PlayerView(opts) {
     const a = (+settings.nightStrength || 30) / 100;
     nightEl.style.backgroundColor = nf === 'warm' ? 'rgba(255,140,30,' + a * 0.6 + ')' : nf === 'both' ? 'rgba(90,40,0,' + a + ')' : 'rgba(0,0,0,' + a + ')';
   })();
-  const el = h('div.view.player', null, [videoNode, nightEl, subsEl, overlay, clockEl, skipBox, upNextBox, postBox, spinner, msgEl, ageEl]);
+  const statsEl = h('div.p-stats');
+  statsEl.style.display = 'none';
+  const el = h('div.view.player', null, [videoNode, nightEl, subsEl, statsEl, overlay, clockEl, skipBox, upNextBox, postBox, spinner, msgEl, ageEl]);
 
   const renderer = subs.Renderer(subsEl);
   substyle.apply(subsEl, settings);
@@ -506,6 +509,82 @@ function PlayerView(opts) {
         nav.focus(postTrack.firstChild, { noScroll: true });
       })
       .catch(() => alive && router.pop());
+  }
+
+  // ---------- Playback stats ("Stats for nerds", idea from NuvioCodeineXO) ----------
+  let statsTimer = null;
+  let lastBuf = { t: 0, end: 0 };
+  function toggleStats() {
+    if (statsTimer) {
+      clearInterval(statsTimer);
+      statsTimer = null;
+      statsEl.style.display = 'none';
+      statsBtn.classList.remove('on');
+      return;
+    }
+    statsBtn.classList.add('on');
+    statsEl.style.display = '';
+    drawStats();
+    statsTimer = setInterval(drawStats, 1000);
+  }
+  function fmtRate(bps) {
+    if (!(bps > 0)) return '';
+    return bps >= 1e6 ? (bps / 1e6).toFixed(1) + ' Mb/s' : Math.round(bps / 1e3) + ' kb/s';
+  }
+  function drawStats() {
+    if (!alive) return;
+    const lines = [];
+    const add = (k, v) => v && lines.push([k, String(v)]);
+    let st = {};
+    if (videoEl.isAVPlay && videoEl.stats) st = videoEl.stats();
+    const w = st.width || videoEl.videoWidth;
+    const hh = st.height || videoEl.videoHeight;
+    add(t('Player'), videoEl.isAVPlay ? 'Samsung AVPlay' : 'HTML5');
+    add(t('Resolução'), w && hh ? w + '×' + hh + (hh >= 2000 ? ' (4K)' : hh >= 1000 ? ' (1080p)' : hh >= 700 ? ' (720p)' : '') : '');
+    add(t('Codec'), st.codec);
+    add('FPS', st.fps ? Math.round(st.fps * 100) / 100 : '');
+    add(t('Taxa do vídeo'), fmtRate(st.bitrate));
+    add(t('Banda da rede'), fmtRate(st.bandwidth));
+    // Buffer ahead and download speed from the buffered ranges (HTML5 player).
+    try {
+      const b = videoEl.buffered;
+      for (let i = 0; i < b.length; i++) {
+        if (b.start(i) <= videoEl.currentTime + 1 && b.end(i) >= videoEl.currentTime) {
+          const ahead = b.end(i) - videoEl.currentTime;
+          add(t('Carregado à frente'), Math.round(ahead) + ' s');
+          const now = Date.now();
+          if (lastBuf.t && b.end(i) > lastBuf.end) add(t('Carregando'), ((b.end(i) - lastBuf.end) / ((now - lastBuf.t) / 1000)).toFixed(1) + '× ' + t('a velocidade do vídeo'));
+          lastBuf = { t: now, end: b.end(i) };
+        }
+      }
+    } catch (e) {
+      /* ignore */
+    }
+    try {
+      const q = videoEl.getVideoPlaybackQuality && videoEl.getVideoPlaybackQuality();
+      if (q && q.totalVideoFrames) add(t('Quadros perdidos'), q.droppedVideoFrames + ' / ' + q.totalVideoFrames);
+    } catch (e) {
+      /* ignore */
+    }
+    add(t('Fonte'), viaServer ? t('Torrent pelo PC') : t('Direto'));
+    add(t('Arquivo'), String((stream && (stream.title || stream.name)) || '').split(String.fromCharCode(10))[0].slice(0, 70));
+    clear(statsEl);
+    lines.forEach((l) => statsEl.appendChild(h('div', null, [h('b', { text: l[0] + ': ' }), l[1]])));
+    // Torrent through the PC server: peers and download speed.
+    if (viaServer) {
+      const m = String(mediaUrl || '').match(/\/([a-f0-9]{40})\/(\d+)/i);
+      if (m && server.baseUrl())
+        getJSON(server.baseUrl() + m[1] + '/' + m[2] + '/stats.json', { timeout: 3000, quiet: true })
+          .then((r) => {
+            if (!r || !statsTimer) return;
+            const extra = [];
+            if (r.downloadSpeed) extra.push([t('Download'), fmtRate(r.downloadSpeed * 8)]);
+            if (r.peers != null) extra.push([t('Peers'), r.peers + (r.unchoked != null ? ' (' + r.unchoked + ' ' + t('ativos') + ')' : '')]);
+            if (typeof r.streamProgress === 'number') extra.push([t('Baixado'), Math.round(r.streamProgress * 100) + '%']);
+            extra.forEach((l) => statsEl.appendChild(h('div', null, [h('b', { text: l[0] + ': ' }), l[1]])));
+          })
+          .catch(() => {});
+    }
   }
 
   // ---------- Sleep timer ----------
@@ -1776,6 +1855,7 @@ function PlayerView(opts) {
     destroy: () => {
       alive = false;
       clearTimeout(sleepTimer);
+      clearInterval(statsTimer);
       clearInterval(nowTimer);
       phone.onSeek(null);
       phone.nowPlaying(null);

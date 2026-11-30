@@ -6240,7 +6240,22 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Quente e escuro": "Warm and dim",
     "Filtro noturno": "Night filter",
     "Uma camada escura ou quente por cima do vídeo, para assistir à noite": "A dark or warm layer over the video for watching at night",
-    "Força do filtro": "Filter strength"
+    "Força do filtro": "Filter strength",
+    "Info": "Info",
+    "Resolução": "Resolution",
+    "Codec": "Codec",
+    "Taxa do vídeo": "Video bitrate",
+    "Banda da rede": "Network bandwidth",
+    "Carregado à frente": "Buffered ahead",
+    "Carregando": "Loading",
+    "a velocidade do vídeo": "the video's speed",
+    "Quadros perdidos": "Dropped frames",
+    "Torrent pelo PC": "Torrent via PC",
+    "Arquivo": "File",
+    "Download": "Download",
+    "Peers": "Peers",
+    "ativos": "active",
+    "Baixado": "Downloaded"
   };
 
   // src/js/lib/i18n-ar.js
@@ -7587,7 +7602,22 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Quente e escuro": "دافي ومعتّم",
     "Filtro noturno": "الفلتر الليلي",
     "Uma camada escura ou quente por cima do vídeo, para assistir à noite": "طبقة معتّمة أو دافية فوق الفيديو للمشاهدة بالليل",
-    "Força do filtro": "قوة الفلتر"
+    "Força do filtro": "قوة الفلتر",
+    "Info": "معلومات",
+    "Resolução": "الدقة",
+    "Codec": "الترميز",
+    "Taxa do vídeo": "معدل الفيديو",
+    "Banda da rede": "سرعة الشبكة",
+    "Carregado à frente": "المخزّن قدّام",
+    "Carregando": "التحميل",
+    "a velocidade do vídeo": "من سرعة الفيديو",
+    "Quadros perdidos": "الفريمات الضايعة",
+    "Torrent pelo PC": "تورنت عن طريق الكمبيوتر",
+    "Arquivo": "الملف",
+    "Download": "التحميل",
+    "Peers": "المصادر",
+    "ativos": "شغّالين",
+    "Baixado": "المحمّل"
   };
 
   // src/js/lib/i18n-es.js
@@ -13374,6 +13404,26 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         if (opened) applyFit();
       },
       isAVPlay: true,
+      // Playback stats for the info overlay: the playing video track and the network bandwidth.
+      stats: function stats() {
+        var out = {};
+        try {
+          var cur = AV.getCurrentStreamInfo() || [];
+          for (var i = 0; i < cur.length; i++) {
+            if (cur[i].type !== "VIDEO") continue;
+            var ex = parseExtra(cur[i].extra_info);
+            out.width = +(ex.Width || ex.width) || 0;
+            out.height = +(ex.Height || ex.height) || 0;
+            out.codec = ex.fourCC || ex.codec || "";
+            out.fps = +(ex.fps || ex.Fps || ex.framerate) || 0;
+            out.bitrate = +(ex.Bit_rate || ex.bitrate) || 0;
+          }
+        } catch (e) {}
+        try {
+          out.bandwidth = +AV.getStreamingProperty("CURRENT_BANDWIDTH") || 0;
+        } catch (e) {}
+        return out;
+      },
       mediaId: "",
       preload: "auto",
       autoplay: false,
@@ -14678,6 +14728,13 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         return clockMenu();
       }
     });
+    var statsBtn = h("div.btn", {
+      focusable: true,
+      html: '<span class="ico">ℹ</span>' + t("Info"),
+      onSelect: function onSelect() {
+        return toggleStats();
+      }
+    });
     var fitBtn = h("div.btn", {
       focusable: true,
       html: '<span class="ico">⛶</span>' + t("Tela"),
@@ -14687,7 +14744,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     });
     var buttons = h("div.p-buttons", {
       "data-group": ""
-    }, [playBtn, audioBtn, subsBtn, srcBtn, chapBtn, fitBtn, sleepBtn, clockBtn, nextBtn]);
+    }, [playBtn, audioBtn, subsBtn, srcBtn, chapBtn, fitBtn, sleepBtn, clockBtn, statsBtn, nextBtn]);
     var spinner = h("div.p-center", null, h("div.spinner"));
     var msgEl = h("div.p-msg");
     var skipFill = h("i");
@@ -14744,7 +14801,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       var a = (+settings2.nightStrength || 30) / 100;
       nightEl.style.backgroundColor = nf === "warm" ? "rgba(255,140,30," + a * 0.6 + ")" : nf === "both" ? "rgba(90,40,0," + a + ")" : "rgba(0,0,0," + a + ")";
     })();
-    var el = h("div.view.player", null, [videoNode, nightEl, subsEl, overlay2, clockEl, skipBox, upNextBox, postBox, spinner, msgEl, ageEl]);
+    var statsEl = h("div.p-stats");
+    statsEl.style.display = "none";
+    var el = h("div.view.player", null, [videoNode, nightEl, subsEl, statsEl, overlay2, clockEl, skipBox, upNextBox, postBox, spinner, msgEl, ageEl]);
     var renderer = Renderer(subsEl);
     apply2(subsEl, settings2);
     var FITS = [{
@@ -15155,6 +15214,90 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       }).catch(function () {
         return alive && pop();
       });
+    }
+    var statsTimer = null;
+    var lastBuf = {
+      t: 0,
+      end: 0
+    };
+    function toggleStats() {
+      if (statsTimer) {
+        clearInterval(statsTimer);
+        statsTimer = null;
+        statsEl.style.display = "none";
+        statsBtn.classList.remove("on");
+        return;
+      }
+      statsBtn.classList.add("on");
+      statsEl.style.display = "";
+      drawStats();
+      statsTimer = setInterval(drawStats, 1e3);
+    }
+    function fmtRate(bps) {
+      if (!(bps > 0)) return "";
+      return bps >= 1e6 ? (bps / 1e6).toFixed(1) + " Mb/s" : Math.round(bps / 1e3) + " kb/s";
+    }
+    function drawStats() {
+      if (!alive) return;
+      var lines = [];
+      var add = function add(k, v) {
+        return v && lines.push([k, String(v)]);
+      };
+      var st = {};
+      if (videoEl.isAVPlay && videoEl.stats) st = videoEl.stats();
+      var w = st.width || videoEl.videoWidth;
+      var hh = st.height || videoEl.videoHeight;
+      add(t("Player"), videoEl.isAVPlay ? "Samsung AVPlay" : "HTML5");
+      add(t("Resolução"), w && hh ? w + "×" + hh + (hh >= 2e3 ? " (4K)" : hh >= 1e3 ? " (1080p)" : hh >= 700 ? " (720p)" : "") : "");
+      add(t("Codec"), st.codec);
+      add("FPS", st.fps ? Math.round(st.fps * 100) / 100 : "");
+      add(t("Taxa do vídeo"), fmtRate(st.bitrate));
+      add(t("Banda da rede"), fmtRate(st.bandwidth));
+      try {
+        var b = videoEl.buffered;
+        for (var i = 0; i < b.length; i++) {
+          if (b.start(i) <= videoEl.currentTime + 1 && b.end(i) >= videoEl.currentTime) {
+            var ahead = b.end(i) - videoEl.currentTime;
+            add(t("Carregado à frente"), Math.round(ahead) + " s");
+            var now = Date.now();
+            if (lastBuf.t && b.end(i) > lastBuf.end) add(t("Carregando"), ((b.end(i) - lastBuf.end) / ((now - lastBuf.t) / 1e3)).toFixed(1) + "× " + t("a velocidade do vídeo"));
+            lastBuf = {
+              t: now,
+              end: b.end(i)
+            };
+          }
+        }
+      } catch (e) {}
+      try {
+        var q2 = videoEl.getVideoPlaybackQuality && videoEl.getVideoPlaybackQuality();
+        if (q2 && q2.totalVideoFrames) add(t("Quadros perdidos"), q2.droppedVideoFrames + " / " + q2.totalVideoFrames);
+      } catch (e) {}
+      add(t("Fonte"), viaServer ? t("Torrent pelo PC") : t("Direto"));
+      add(t("Arquivo"), String(stream && (stream.title || stream.name) || "").split(String.fromCharCode(10))[0].slice(0, 70));
+      clear(statsEl);
+      lines.forEach(function (l) {
+        return statsEl.appendChild(h("div", null, [h("b", {
+          text: l[0] + ": "
+        }), l[1]]));
+      });
+      if (viaServer) {
+        var m = String(mediaUrl || "").match(/\/([a-f0-9]{40})\/(\d+)/i);
+        if (m && baseUrl()) getJSON(baseUrl() + m[1] + "/" + m[2] + "/stats.json", {
+          timeout: 3e3,
+          quiet: true
+        }).then(function (r) {
+          if (!r || !statsTimer) return;
+          var extra = [];
+          if (r.downloadSpeed) extra.push([t("Download"), fmtRate(r.downloadSpeed * 8)]);
+          if (r.peers != null) extra.push([t("Peers"), r.peers + (r.unchoked != null ? " (" + r.unchoked + " " + t("ativos") + ")" : "")]);
+          if (typeof r.streamProgress === "number") extra.push([t("Baixado"), Math.round(r.streamProgress * 100) + "%"]);
+          extra.forEach(function (l) {
+            return statsEl.appendChild(h("div", null, [h("b", {
+              text: l[0] + ": "
+            }), l[1]]));
+          });
+        }).catch(function () {});
+      }
     }
     var sleepTimer = null;
     var sleepAt = 0;
@@ -16538,6 +16681,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       destroy: function destroy() {
         alive = false;
         clearTimeout(sleepTimer);
+        clearInterval(statsTimer);
         clearInterval(nowTimer);
         onSeek(null);
         nowPlaying(null);
@@ -29831,7 +29975,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var REPO = "moahmmed597/7M-Samsung";
   var REPO_URL = "https://github.com/" + REPO;
   var VERSION = "1.2.0";
-  var BUILD = "2026-11-30T08:00:18.036Z";
+  var BUILD = "2026-11-30T08:07:55.382Z";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
   var PURGE = "https://purge.jsdelivr.net/gh/" + REPO + "/";
   var FILES = ["package.json", "dist/index.html", "dist/loader.js", "dist/app.js", "dist/app.css", "dist/remote-service.js", "dist/build.json"];
