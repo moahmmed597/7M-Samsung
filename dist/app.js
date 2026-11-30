@@ -9493,6 +9493,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     return settings().askProfile !== false || !!activeProfile().pin;
   }
   function showPicker(onPicked) {
+    closeMenus();
     var list4 = profiles();
     var active3 = activeProfile();
     var cards = list4.map(function (p) {
@@ -9651,6 +9652,12 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       return el.classList.remove("show");
     }, ms || 3500);
   }
+  var openMenus = [];
+  function closeMenus() {
+    openMenus.slice().forEach(function (m) {
+      return m.close();
+    });
+  }
   function menu(title, options, opts) {
     var o = opts || {};
     var list4 = h("div.modal-list", {
@@ -9692,14 +9699,18 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     function close2() {
       if (closed) return;
       closed = true;
+      var i = openMenus.indexOf(handle2);
+      if (i >= 0) openMenus.splice(i, 1);
       popLayer(layer);
       if (modal.parentNode) modal.parentNode.removeChild(modal);
       if (o.onClose) o.onClose();
     }
-    return {
+    var handle2 = {
       close: close2,
       el: modal
     };
+    openMenus.push(handle2);
+    return handle2;
   }
   function confirmDialog(text, okLabel, onOk) {
     var box2 = h("div.modal-box.center", null, [h("h3", {
@@ -11720,6 +11731,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     unloadImages(view.el);
   }
   function push(view) {
+    closeMenus();
     var prev = stack[stack.length - 1];
     if (prev) hide(prev);
     if (!view.el.parentNode) app().appendChild(view.el);
@@ -11727,6 +11739,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     show(view);
   }
   function pop() {
+    closeMenus();
     if (stack.length <= 1) return false;
     var view = stack.pop();
     hide(view);
@@ -11753,6 +11766,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     });
   }
   function goTab(id) {
+    closeMenus();
     while (stack.length > 1) pop();
     var cur = stack[0];
     if (cur && cur.tabId === id) return;
@@ -16085,9 +16099,27 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         if (p && p.catch) p.catch(function () {});
       }
     });
+    var errMenu = null;
+    var pendingErr = null;
+    function playerMenu(title, items3, cfg) {
+      if (!alive) return;
+      var top2 = topLayer();
+      if (!top2 || top2.root !== el) {
+        pendingErr = function pendingErr() {
+          return playerMenu(title, items3, cfg);
+        };
+        return;
+      }
+      if (errMenu) errMenu.close();
+      errMenu = menu(title, items3, Object.assign({}, cfg, {
+        onClose: function onClose() {
+          return errMenu = null;
+        }
+      }));
+    }
     function stuckMenu(pos) {
       showSpinner(false);
-      menu(t("O vídeo parou de carregar"), [{
+      playerMenu(t("O vídeo parou de carregar"), [{
         label: t("Tentar de novo"),
         sub: t("Reabre o vídeo em {time}", {
           time: fmtTime(pos)
@@ -16196,7 +16228,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         label: t("Voltar"),
         value: "back"
       });
-      menu(t("Problema na reprodução"), opts2, {
+      playerMenu(t("Problema na reprodução"), opts2, {
         center: true,
         onPick: function onPick(v) {
           if (v === "hls") transcode();else if (v === "src") sourcesMenu();else pop();
@@ -17085,6 +17117,11 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         }
         showControls(bar);
         if (!lockShown && kidsLimitReached()) setTimeout(kidsLock, 300);
+        if (pendingErr) {
+          var f = pendingErr;
+          pendingErr = null;
+          setTimeout(f, 0);
+        }
       },
       onBack: function onBack() {
         close2();
@@ -17092,6 +17129,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       },
       destroy: function destroy() {
         alive = false;
+        pendingErr = null;
+        if (errMenu) errMenu.close();
         clearInterval(timeTimer);
         try {
           var d = videoEl.duration;
@@ -30688,7 +30727,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var REPO = "moahmmed597/7M-Samsung";
   var REPO_URL = "https://github.com/" + REPO;
   var VERSION = "1.2.0";
-  var BUILD = "2026-11-30T20:25:00.216Z";
+  var BUILD = "2026-11-30T21:34:24.886Z";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
   var PURGE = "https://purge.jsdelivr.net/gh/" + REPO + "/";
   var FILES = ["package.json", "dist/index.html", "dist/loader.js", "dist/app.js", "dist/app.css", "dist/remote-service.js", "dist/build.json"];
