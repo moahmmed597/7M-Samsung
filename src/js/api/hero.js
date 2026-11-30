@@ -1,4 +1,5 @@
 // Fontes do Hero Banner (como no Kai): Cinemeta Popular ou listas do MDBList (Snoak).
+import * as blocked from '../lib/blocked.js';
 import { cachedJSON } from '../lib/http.js';
 import * as store from '../lib/store.js';
 import { fetchMeta } from './addons.js';
@@ -56,7 +57,7 @@ function cinemeta(catalogId) {
   return Promise.all(
     ['movie', 'series'].map((t) =>
       cachedJSON(CINEMETA + t + '/' + catalogId + '.json', 3600000)
-        .then((r) => kids.filter(r.metas || []).slice(0, 8).map(fromMeta))
+        .then((r) => blocked.filter(kids.filter(r.metas || [])).slice(0, 8).map(fromMeta))
         .catch(() => [])
     )
   ).then((r) => interleave(r[0], r[1]));

@@ -1,5 +1,6 @@
 // "Continue watching" as one row, used by Home (everything) and by the Movies, Series and Anime tabs
 // (only their own titles). Hold OK on a card: a menu to open it or to remove it from the row.
+import * as blocked from '../lib/blocked.js';
 import * as kids from '../lib/kids.js';
 import { h, clear, loadVisibleImages } from '../lib/dom.js';
 import * as stremio from '../api/stremio.js';
@@ -46,7 +47,7 @@ export function ContinueRow(only) {
   function render() {
     clear(row);
     const kidsOn = kids.on();
-    const all = sortContinue(stremio.continueWatching()).filter((it) => (!only || tabOf(it) === only) && (!kidsOn || kids.isOk(it._id)));
+    const all = sortContinue(stremio.continueWatching()).filter((it) => (!only || tabOf(it) === only) && (!kidsOn || kids.isOk(it._id)) && !blocked.isBlocked(it._id));
     const items = all.slice(0, 20);
     // Hold OK → "Remove all": empties the row in one go (asks first).
     const clearAll = () =>

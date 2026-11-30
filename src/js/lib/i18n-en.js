@@ -1422,4 +1422,13 @@ export const EN = {
   "Rir": "Laugh",
   "Família": "Family",
   "Me surpreenda": "Surprise me",
+  "Esconder {name} de todas as listas?": "Hide {name} from every list?",
+  "Escondido. Dá para mostrar de novo em Ajustes → Modo infantil.": "Hidden. You can show it again in Settings → Kids mode.",
+  "Títulos escondidos": "Hidden titles",
+  "Nada escondido. Use o botão Esconder na página de um título.": "Nothing hidden. Use the Hide button on a title's page.",
+  "{name} voltou para as listas": "{name} is back in the lists",
+  "Os que você escondeu pelo botão Esconder": "The ones you hid with the Hide button",
+  "Perguntar se quer continuar": "Ask to continue",
+  "Ao abrir o app, um cartão no canto pergunta se quer voltar ao último título (some em 12 s)": "When the app opens, a corner card asks whether to resume the last title (gone after 12 s)",
+  "Mostrar de novo": "Unhide",
 };

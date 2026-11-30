@@ -1,0 +1,72 @@
+// "Continue?" card when the app opens (Settings → Appearance, on by default): the last title in
+// Continue watching, bottom right, for 12 seconds. OK resumes it, Back or any wait closes it.
+import { h } from '../lib/dom.js';
+import * as nav from '../lib/nav.js';
+import * as store from '../lib/store.js';
+import * as stremio from '../api/stremio.js';
+import * as hero from '../api/hero.js';
+import { smallBackground } from '../lib/img.js';
+import { t, epLabel } from '../lib/i18n.js';
+import { fmtTime } from '../ui.js';
+import { openDetails } from './details.js';
+import * as kids from '../lib/kids.js';
+import * as blocked from '../lib/blocked.js';
+
+const SHOW_MS = 12000;
+let shownThisLaunch = false;
+let box = null;
+let timer = null;
+let before = null;
+
+export function isOpen() {
+  return !!box;
+}
+
+export function close() {
+  clearTimeout(timer);
+  if (!box) return;
+  const wasFocused = box.contains(nav.current());
+  if (box.parentNode) box.parentNode.removeChild(box);
+  box = null;
+  if (wasFocused && before && document.body.contains(before)) nav.focus(before, { noScroll: true });
+}
+
+export function maybeShow() {
+  if (shownThisLaunch || store.settings().resumePrompt === false) return;
+  shownThisLaunch = true;
+  const kidsOn = kids.on();
+  const it = stremio
+    .continueWatching()
+    .filter((x) => !blocked.isBlocked(x._id) && (!kidsOn || kids.isOk(x._id)))[0];
+  if (!it || !it.state) return;
+  const s = it.state;
+  const m = String(s.video_id || '').match(/:(\d+):(\d+)$/);
+  const ep = s.video_id && s.video_id !== it._id && m ? epLabel(m[1], m[2]) : '';
+  const img = /^tt\d+/.test(it._id) ? hero.background(it._id) : it.poster;
+  const go = () => {
+    close();
+    openDetails(it.type, it._id, { videoId: s.video_id, autoStreams: true });
+  };
+  const btn = h('div.btn.primary', { focusable: true, onSelect: go }, [h('span.ico', { text: '▶' }), t('Continuar')]);
+  const fill = h('i');
+  box = h('div.resume-card', { 'data-group': '' }, [
+    h('div.resume-img', null, img ? h('img', { src: smallBackground(img) || img, alt: '' }) : null),
+    h('div.resume-info', null, [
+      h('div.resume-q', { text: t('Continuar de onde parou?') }),
+      h('div.resume-title', { text: it.name + (ep ? ' · ' + ep : '') }),
+      h('div.resume-time', { text: s.timeOffset ? t('parou em {time}', { time: fmtTime(s.timeOffset / 1000) }) : '' }),
+      btn,
+    ]),
+    h('div.resume-bar', null, fill),
+  ]);
+  document.body.appendChild(box);
+  before = nav.current();
+  nav.focus(btn, { noScroll: true });
+  // The bar empties while the card waits.
+  setTimeout(() => {
+    fill.style.transition = 'width ' + SHOW_MS / 1000 + 's linear';
+    fill.style.webkitTransition = 'width ' + SHOW_MS / 1000 + 's linear';
+    fill.style.width = '0%';
+  }, 50);
+  timer = setTimeout(close, SHOW_MS);
+}

@@ -1,4 +1,5 @@
 // Detalhes: informações à esquerda; à direita, episódios (séries) ou fontes (streams).
+import * as blocked from '../lib/blocked.js';
 import { h, clear, loadVisibleImages } from '../lib/dom.js';
 import * as nav from '../lib/nav.js';
 import * as addons from '../api/addons.js';
@@ -6,7 +7,7 @@ import * as stremio from '../api/stremio.js';
 import * as store from '../lib/store.js';
 import * as server from '../api/server.js';
 import * as hero from '../api/hero.js';
-import { toast, spinnerLine, menu, fmtTime, timeHM } from '../ui.js';
+import { toast, spinnerLine, menu, fmtTime, timeHM, confirmDialog } from '../ui.js';
 import * as router from '../router.js';
 import { openPlayer } from './player.js';
 import { PersonView } from './person.js';
@@ -234,7 +235,18 @@ function DetailsView(type, id, opts) {
       linkBtn.lastChild.textContent = t('Ligado ({n})', { n: l.length });
       linkBtn.style.display = '';
     };
-    info.appendChild(h('div.details-buttons', { 'data-group': '' }, [watchBtn, sourcesBtn, epPickBtn, trailerBtn, mangaBtn, comicBtn, bookBtn, linkBtn, collBtn, libBtn]));
+    // Hide this title for good (Settings → Kids mode → Hidden titles undoes it).
+    const hideBtn = h('div.btn', {
+      focusable: true,
+      onSelect: () =>
+        confirmDialog(t('Esconder {name} de todas as listas?', { name: meta.name || '' }), t('Esconder'), () => {
+          blocked.block(meta);
+          router.dropTab('home');
+          toast(t('Escondido. Dá para mostrar de novo em Ajustes → Modo infantil.'), 5000);
+          router.pop();
+        }),
+    }, [h('span.ico', { text: '🚫' }), t('Esconder')]);
+    info.appendChild(h('div.details-buttons', { 'data-group': '' }, [watchBtn, sourcesBtn, epPickBtn, trailerBtn, mangaBtn, comicBtn, bookBtn, linkBtn, collBtn, libBtn, hideBtn]));
     // Everything of the same story: for an anime its AniList relations (manga, light novel, live action);
     // for a live-action film / show based on a manga, that manga and its anime.
     if (isAnime(meta))
@@ -881,7 +893,7 @@ function DetailsView(type, id, opts) {
     .then(() => addons.fetchMeta(type, id))
     .then((m) =>
       kids.allowed(m).then((ok) => {
-        if (!ok) throw new Error(t('Este título não está disponível no modo infantil.'));
+        if (!ok || (kids.on() && blocked.isBlocked(m.id))) throw new Error(t('Este título não está disponível no modo infantil.'));
         return m;
       })
     )

@@ -1,4 +1,5 @@
 // Ajustes: conta, servidor do PC, Hero Banner, tema OLED, legendas, addons e depuração.
+import * as blocked from '../lib/blocked.js';
 import * as watchtime from '../lib/watchtime.js';
 import { h, clear, loadVisibleImages } from '../lib/dom.js';
 import * as nav from '../lib/nav.js';
@@ -195,7 +196,7 @@ export function SettingsView() {
   }
 
   // Sub-pages go back to their group; groups go back to the main list.
-  const PARENT = { backup: 'c-about', tracking: 'c-integrations', skip: 'c-integrations', debrid: 'c-integrations', servers: 'c-integrations', home: 'c-appearance', badges: 'c-playback', stats: 'c-account' };
+  const PARENT = { backup: 'c-about', tracking: 'c-integrations', skip: 'c-integrations', debrid: 'c-integrations', servers: 'c-integrations', home: 'c-appearance', badges: 'c-playback', stats: 'c-account', hidden: 'c-account' };
   // Backup: saved on the TV (survives a reinstall) and to the phone with a QR.
   // My stats: watch time this week / month, top genres and titles (this profile).
   function renderStats() {
@@ -223,6 +224,32 @@ export function SettingsView() {
         confirmDialog(t('Apagar as estatísticas deste perfil?'), t('Apagar'), () => {
           watchtime.reset();
           render();
+        })
+      )
+    );
+  }
+
+  // Hidden titles: press one to show it again (asks the Kids mode PIN when there is one).
+  function renderHidden() {
+    pageHeader(t('Títulos escondidos'));
+    const l = blocked.list();
+    if (!l.length) body.appendChild(h('div.hint', { text: t('Nada escondido. Use o botão Esconder na página de um título.') }));
+    l.forEach((x) =>
+      body.appendChild(
+        row(x.name, x.type === 'series' ? t('Série') : x.type === 'movie' ? t('Filme') : '', t('Mostrar de novo'), () => {
+          const pin = store.settings().kidsPin;
+          const undo = () => {
+            blocked.unblock(x.id);
+            router.dropTab('home');
+            toast(t('{name} voltou para as listas', { name: x.name }));
+            render();
+          };
+          if (!pin) return undo();
+          pinDialog(t('PIN do modo infantil'), (v) => {
+            if (v !== pin) return false;
+            undo();
+            return true;
+          }, t('PIN errado'));
         })
       )
     );
@@ -841,6 +868,7 @@ export function SettingsView() {
       else if (page === 'badges') renderBadges(s);
       else if (page === 'backup') renderBackup();
       else if (page === 'stats') renderStats();
+      else if (page === 'hidden') renderHidden();
       else renderSkip(s);
       placeFocus();
       return;
@@ -974,6 +1002,7 @@ export function SettingsView() {
           }
         )
       );
+      body.appendChild(row(t('Títulos escondidos'), t('Os que você escondeu pelo botão Esconder'), String(blocked.list().length), () => openPage('hidden')));
       const AGE_OPTS = [7, 10, 13];
       body.appendChild(
         row(t('Idade máxima'), t('Usa a classificação etária do TMDB (precisa da chave TMDB)'), t('Até {n} anos', { n: kids.maxAge() }), () =>
@@ -1186,6 +1215,12 @@ export function SettingsView() {
     }
 
     if (page === 'c-appearance') {
+      body.appendChild(
+        row(t('Perguntar se quer continuar'), t('Ao abrir o app, um cartão no canto pergunta se quer voltar ao último título (some em 12 s)'), '', () => {
+          store.saveSettings({ resumePrompt: store.settings().resumePrompt === false });
+          render();
+        }, toggle(s.resumePrompt !== false))
+      );
       body.appendChild(h('div.set-section', { text: t('Tamanho e brilho') }));
       const SCALES = [85, 90, 100, 110, 120].map((n) => ({ id: n, label: n + '%' }));
       const scCur = SCALES.find((x) => x.id === (+s.uiScale || 100)) || SCALES[2];

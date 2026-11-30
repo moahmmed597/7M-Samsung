@@ -1,4 +1,5 @@
 // Tela inicial: Hero Banner rotativo (Kai) + "Continuar assistindo" + catálogos dos addons.
+import * as resume from './resume.js';
 import * as kids from '../lib/kids.js';
 import { h, clear, loadVisibleImages } from '../lib/dom.js';
 import * as nav from '../lib/nav.js';
@@ -317,8 +318,12 @@ export function HomeView() {
       if (!loadedBoard) renderBoard();
       heroUi.resume();
       loadVisibleImages(el);
+      setTimeout(() => { const cv = router.currentView(); if (cv && cv.tabId === 'home') resume.maybeShow(); }, 1500);
     },
-    onHide: () => heroUi.pause(),
+    onHide: () => {
+      heroUi.pause();
+      resume.close();
+    },
     onScroll: () => loadNearby(),
     // Chamado quando um vídeo começa: solta as fileiras (o catálogo volta do cache ao retornar).
     freeMemory: () => {
@@ -328,7 +333,14 @@ export function HomeView() {
       clear(rows);
       loadedBoard = false;
     },
-    onKey: (e) => heroUi.onKey(e),
+    onKey: (e) => {
+      // Back closes the "Continue?" card first.
+      if (resume.isOpen() && (e.keyCode === KEY.BACK || e.keyCode === KEY.ESC || e.keyCode === KEY.BACKSPACE)) {
+        resume.close();
+        return true;
+      }
+      return heroUi.onKey(e);
+    },
     reload: () => {
       heroUi.load();
       renderBoard();

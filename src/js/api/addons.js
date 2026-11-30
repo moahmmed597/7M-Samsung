@@ -1,4 +1,5 @@
 // Protocolo de addons do Stremio: catálogos, metadados, streams e legendas via HTTP/JSON.
+import * as blocked from '../lib/blocked.js';
 import { cachedJSON, getJSON } from '../lib/http.js';
 import * as stremio from './stremio.js';
 import * as store from '../lib/store.js';
@@ -124,7 +125,7 @@ export function catalogTitle(entry) {
 export function fetchCatalog(entry, extra) {
   // Timeout menor: addon lento não segura a fila de fileiras.
   return cachedJSON(url(entry.addon, 'catalog', entry.catalog.type, entry.catalog.id, extra), 15 * 60000, { timeout: 12000 }).then(
-    (r) => kids.filter((r && r.metas) || [])
+    (r) => blocked.filter(kids.filter((r && r.metas) || []))
   );
 }
 

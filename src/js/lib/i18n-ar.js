@@ -1422,4 +1422,13 @@ export const AR = {
   "Rir": "ضحك",
   "Família": "عائلي",
   "Me surpreenda": "فاجئني",
+  "Esconder {name} de todas as listas?": "تخفي {name} من كل القوائم؟",
+  "Escondido. Dá para mostrar de novo em Ajustes → Modo infantil.": "انخفى. تقدر ترجعه من الإعدادات ← وضع الأطفال.",
+  "Títulos escondidos": "الأعمال المخفية",
+  "Nada escondido. Use o botão Esconder na página de um título.": "ما فيه شي مخفي. استخدم زر «إخفاء» في صفحة أي عمل.",
+  "{name} voltou para as listas": "{name} رجع للقوائم",
+  "Os que você escondeu pelo botão Esconder": "اللي خفيتها بزر «إخفاء»",
+  "Perguntar se quer continuar": "سؤال «تكمل؟»",
+  "Ao abrir o app, um cartão no canto pergunta se quer voltar ao último título (some em 12 s)": "لما تفتح التطبيق يطلع كرت في الزاوية يسألك تكمل آخر شي شفته (يختفي بعد 12 ثانية)",
+  "Mostrar de novo": "إظهار",
 };
