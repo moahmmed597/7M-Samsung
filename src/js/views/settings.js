@@ -468,6 +468,9 @@ export function SettingsView() {
     flip(t('Anime Skip'), t('Anime-Skip (anime-skip.com) e AniSkip: abertura e encerramento de animes'), s.animeSkip !== false, (v) => store.saveSettings({ animeSkip: v }));
     body.appendChild(keyInput(t('AnimeSkip Client ID'), t('Sua chave do anime-skip.com (fica só nesta TV)'), 'animeSkipClientId', 'Client ID'));
     body.appendChild(phoneKeyRow('animeSkipClientId', 'Anime-Skip'));
+    flip(t('Marcar episódios filler'), t('animefillerlist.com e MyAnimeList: marca filler e misto na lista de episódios'), s.animeFiller !== false, (v) => store.saveSettings({ animeFiller: v }));
+    if (s.animeFiller !== false)
+      flip(t('Esconder e pular filler'), t('Tira os episódios só de filler da lista e pula eles no próximo episódio'), s.hideFiller === true, (v) => store.saveSettings({ hideFiller: v }));
     body.appendChild(h('div.set-section', { text: t('Diagnóstico') }));
     const testRow = row(t('Testar o pulo de abertura'), t('Pede ao IntroDB a abertura de WandaVision T1E1 e diz por qual caminho funcionou'), '', () => {
       const v = testRow.querySelector('.value');

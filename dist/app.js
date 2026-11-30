@@ -608,11 +608,11 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       module.exports = function (input, pref) {
         if (!isObject(input) || isSymbol(input)) return input;
         var exoticToPrim = getMethod(input, TO_PRIMITIVE);
-        var result;
+        var result2;
         if (exoticToPrim) {
           if (pref === void 0) pref = "default";
-          result = call5(exoticToPrim, input, pref);
-          if (!isObject(result) || isSymbol(result)) return result;
+          result2 = call5(exoticToPrim, input, pref);
+          if (!isObject(result2) || isSymbol(result2)) return result2;
           throw new $TypeError("Can't convert object to primitive value");
         }
         if (pref === void 0) pref = "number";
@@ -1147,13 +1147,13 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       module.exports = function (object, names2) {
         var O = toIndexedObject(object);
         var i = 0;
-        var result = [];
+        var result2 = [];
         var key4;
-        for (key4 in O) !hasOwn(hiddenKeys, key4) && hasOwn(O, key4) && push2(result, key4);
+        for (key4 in O) !hasOwn(hiddenKeys, key4) && hasOwn(O, key4) && push2(result2, key4);
         while (names2.length > i) if (hasOwn(O, key4 = names2[i++])) {
-          ~indexOf(result, key4) || push2(result, key4);
+          ~indexOf(result2, key4) || push2(result2, key4);
         }
-        return result;
+        return result2;
       };
     }
   });
@@ -1477,15 +1477,15 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           var IE_WORKAROUND = IE_BUG && objectGetPrototypeOf(O) === null;
           var length = keys2.length;
           var i = 0;
-          var result = [];
+          var result2 = [];
           var key4;
           while (length > i) {
             key4 = keys2[i++];
             if (!DESCRIPTORS || (IE_WORKAROUND ? key4 in O : propertyIsEnumerable(O, key4))) {
-              push2(result, TO_ENTRIES ? [key4, O[key4]] : O[key4]);
+              push2(result2, TO_ENTRIES ? [key4, O[key4]] : O[key4]);
             }
           }
-          return result;
+          return result2;
         };
       };
       module.exports = {
@@ -1590,8 +1590,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         } catch (error) {}
       };
       module.exports = TO_STRING_TAG_SUPPORT ? classofRaw : function (it) {
-        var O, tag, result;
-        return it === void 0 ? "Undefined" : it === null ? "Null" : typeof (tag = tryGet(O = $Object(it), TO_STRING_TAG)) == "string" ? tag : CORRECT_ARGUMENTS ? classofRaw(O) : (result = classofRaw(O)) === "Object" && isCallable(O.callee) ? "Arguments" : result;
+        var O, tag, result2;
+        return it === void 0 ? "Undefined" : it === null ? "Null" : typeof (tag = tryGet(O = $Object(it), TO_STRING_TAG)) == "string" ? tag : CORRECT_ARGUMENTS ? classofRaw(O) : (result2 = classofRaw(O)) === "Object" && isCallable(O.callee) ? "Arguments" : result2;
       };
     }
   });
@@ -1731,14 +1731,14 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       };
       hiddenKeys[IE_PROTO] = true;
       module.exports = Object.create || function create2(O, Properties) {
-        var result;
+        var result2;
         if (O !== null) {
           EmptyConstructor[PROTOTYPE] = anObject(O);
-          result = new EmptyConstructor();
+          result2 = new EmptyConstructor();
           EmptyConstructor[PROTOTYPE] = null;
-          result[IE_PROTO] = O;
-        } else result = _NullProtoObject();
-        return Properties === void 0 ? result : definePropertiesModule.f(result, Properties);
+          result2[IE_PROTO] = O;
+        } else result2 = _NullProtoObject();
+        return Properties === void 0 ? result2 : definePropertiesModule.f(result2, Properties);
       };
     }
   });
@@ -2344,9 +2344,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         var O = toObject(arrayLike);
         var iteratorMethod = getIteratorMethod(O);
         var index2 = 0;
-        var length, result, step, iterator, next, value;
+        var length, result2, step, iterator, next, value;
         if (iteratorMethod && !(this === $Array && isArrayIteratorMethod(iteratorMethod))) {
-          result = IS_CONSTRUCTOR ? new this() : [];
+          result2 = IS_CONSTRUCTOR ? new this() : [];
           iterator = getIterator(O, iteratorMethod);
           next = iterator.next;
           for (; !(step = call5(next, iterator)).done; index2++) {
@@ -2357,21 +2357,21 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
             }
             value = mapping ? callWithSafeIterationClosing(iterator, mapfn, [step.value, index2], true) : step.value;
             try {
-              createProperty(result, index2, value);
+              createProperty(result2, index2, value);
             } catch (error) {
               iteratorClose(iterator, "throw", error);
             }
           }
         } else {
           length = lengthOfArrayLike(O);
-          result = IS_CONSTRUCTOR ? new this(length) : $Array(length);
+          result2 = IS_CONSTRUCTOR ? new this(length) : $Array(length);
           for (; length > index2; index2++) {
             value = mapping ? mapfn(O[index2], index2) : O[index2];
-            createProperty(result, index2, value);
+            createProperty(result2, index2, value);
           }
         }
-        setArrayLength(result, index2);
-        return result;
+        setArrayLength(result2, index2);
+        return result2;
       };
     }
   });
@@ -2527,12 +2527,12 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           var index2 = 0;
           var resIndex = 0;
           var target = IS_MAP ? arraySpeciesCreate($this, length) : IS_FILTER || IS_FILTER_REJECT ? arraySpeciesCreate($this, 0) : void 0;
-          var value, result;
+          var value, result2;
           for (; length > index2; index2++) if (NO_HOLES || index2 in self2) {
             value = self2[index2];
-            result = boundFunction(value, index2, O);
+            result2 = boundFunction(value, index2, O);
             if (TYPE) {
-              if (IS_MAP) createProperty(target, index2, result);else if (result) switch (TYPE) {
+              if (IS_MAP) createProperty(target, index2, result2);else if (result2) switch (TYPE) {
                 case 3:
                   return true;
                 // some
@@ -2982,11 +2982,11 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       var floor = Math.floor;
       module.exports = function repeat(count) {
         var str2 = toString(requireObjectCoercible(this));
-        var result = "";
+        var result2 = "";
         var n = toIntegerOrInfinity(count);
         if (n < 0 || n === Infinity) throw new $RangeError("Wrong number of repetitions");
-        for (; n > 0; (n = floor(n / 2)) && (str2 += str2)) if (n % 2) result += str2;
-        return result;
+        for (; n > 0; (n = floor(n / 2)) && (str2 += str2)) if (n % 2) result2 += str2;
+        return result2;
       };
     }
   });
@@ -6210,7 +6210,14 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Sem PIN: qualquer um desliga": "No PIN: anyone can turn it off",
     "Idade máxima": "Maximum age",
     "Usa a classificação etária do TMDB (precisa da chave TMDB)": "Uses TMDB age ratings (needs a TMDB key)",
-    "Até {n} anos": "Up to {n} years"
+    "Até {n} anos": "Up to {n} years",
+    "Filler": "Filler",
+    "Misto": "Mixed",
+    "Escolha a temporada": "Choose the season",
+    "Marcar episódios filler": "Mark filler episodes",
+    "animefillerlist.com e MyAnimeList: marca filler e misto na lista de episódios": "animefillerlist.com and MyAnimeList: marks filler and mixed episodes in the list",
+    "Esconder e pular filler": "Hide and skip filler",
+    "Tira os episódios só de filler da lista e pula eles no próximo episódio": "Removes pure filler episodes from the list and skips them when the next episode plays"
   };
 
   // src/js/lib/i18n-ar.js
@@ -7527,7 +7534,14 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Sem PIN: qualquer um desliga": "بدون رمز: أي أحد يقدر يطفيه",
     "Idade máxima": "أقصى عمر",
     "Usa a classificação etária do TMDB (precisa da chave TMDB)": "يعتمد على تصنيف العمر من TMDB (يحتاج مفتاح TMDB)",
-    "Até {n} anos": "لين {n} سنوات"
+    "Até {n} anos": "لين {n} سنوات",
+    "Filler": "حشو",
+    "Misto": "مختلط",
+    "Escolha a temporada": "اختر الموسم",
+    "Marcar episódios filler": "تعليم حلقات الحشو",
+    "animefillerlist.com e MyAnimeList: marca filler e misto na lista de episódios": "من animefillerlist.com و MyAnimeList: يعلّم الحلقات الحشو والمختلطة في القائمة",
+    "Esconder e pular filler": "إخفاء وتخطي الحشو",
+    "Tira os episódios só de filler da lista e pula eles no próximo episódio": "يشيل حلقات الحشو من القائمة ويتخطاها لما تشتغل الحلقة اللي بعدها"
   };
 
   // src/js/lib/i18n-es.js
@@ -8756,10 +8770,10 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   function authKey() {
     return auth ? auth.authKey : null;
   }
-  function saveAuth(result) {
+  function saveAuth(result2) {
     auth = {
-      authKey: result.authKey,
-      user: result.user || null
+      authKey: result2.authKey,
+      user: result2.user || null
     };
     set("auth", auth);
     return auth;
@@ -10005,7 +10019,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     request2(BASE + "/api/info", 3e3).then(function (r) {
       if (r) last = r.last || 0;
       svcVersion = r && r.version || 1;
-      if (svcVersion < 7) {
+      if (svcVersion < 8) {
         request2(BASE + "/api/exit", 3e3).then(function () {
           return setTimeout(startService, 1500);
         }, function () {});
@@ -12729,6 +12743,211 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     return p;
   }
 
+  // src/js/api/filler.js
+  var AFL = "https://www.animefillerlist.com/shows/";
+  var JIKAN = "https://api.jikan.moe/v4/anime/";
+  var ARM3 = "https://arm.haglund.dev/api/v2/";
+  var TTL = 7 * 24 * 3600 * 1e3;
+  function enabled2() {
+    return settings().animeFiller !== false;
+  }
+  function hideFillers() {
+    return enabled2() && settings().hideFiller === true;
+  }
+  function getTextViaProxy(url2) {
+    var o = {
+      timeout: 12e3,
+      quiet: true
+    };
+    return getText(fetchUrl(url2), o).catch(function (e) {
+      var p = corsProxyUrl(url2);
+      if (!p || e.status && e.status !== 0 && e.status !== 502) throw e;
+      return getText(p, o);
+    });
+  }
+  function slugify(s) {
+    return String(s || "").toLowerCase().replace(/\s*\([^)]*\)/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+  function addRange(set2, text) {
+    String(text).replace(/<[^>]+>/g, " ").split(",").forEach(function (part) {
+      var m = /(\d+)\s*(?:-\s*(\d+))?/.exec(part);
+      if (!m) return;
+      var a = parseInt(m[1], 10);
+      var b = m[2] ? parseInt(m[2], 10) : a;
+      for (var i = a; i <= b && i - a < 3e3; i++) set2[i] = 1;
+    });
+  }
+  function parseAfl(html) {
+    var filler = {};
+    var mixed = {};
+    var re = /<div class="([^"]*(?:filler|mixed)[^"]*)"[^>]*>[\s\S]*?<span class="Episodes">([\s\S]*?)<\/span>/g;
+    var m;
+    while (m = re.exec(html)) addRange(/mixed/i.test(m[1]) ? mixed : filler, m[2]);
+    Object.keys(mixed).forEach(function (k) {
+      return delete filler[k];
+    });
+    return {
+      filler: Object.keys(filler).map(Number),
+      mixed: Object.keys(mixed).map(Number)
+    };
+  }
+  function fromAfl(slugs) {
+    var chain = Promise.reject(new Error("none"));
+    slugs.forEach(function (slug2) {
+      chain = chain.catch(function () {
+        return getTextViaProxy(AFL + slug2).then(function (html) {
+          var r = parseAfl(html || "");
+          if (!r.filler.length && !r.mixed.length) throw new Error("empty");
+          return r;
+        });
+      });
+    });
+    return chain;
+  }
+  function fromJikan(mal) {
+    var filler = [];
+    var _page = function page3(n) {
+      return getJSON(JIKAN + mal + "/episodes?page=" + n, {
+        timeout: 12e3,
+        quiet: true
+      }).then(function (r) {
+        (r && r.data || []).forEach(function (e) {
+          return e.filler && filler.push(e.mal_id);
+        });
+        if (r && r.pagination && r.pagination.has_next_page && n < 15) return new Promise(function (ok) {
+          return setTimeout(ok, 450);
+        }).then(function () {
+          return _page(n + 1);
+        });
+      });
+    };
+    return _page(1).then(function () {
+      return {
+        filler: filler,
+        mixed: []
+      };
+    });
+  }
+  function armEntry(meta, season) {
+    var id = String(meta.id || "");
+    var a = /^(kitsu|mal|anilist):(\d+)/.exec(id);
+    if (a) {
+      var src = a[1] === "mal" ? "myanimelist" : a[1];
+      return cachedJSON(ARM3 + "ids?source=" + src + "&id=" + a[2], 24 * 36e5, {
+        quiet: true
+      }).then(function (r) {
+        return {
+          entry: r || {},
+          perSeason: false
+        };
+      });
+    }
+    var imdb = (/^tt\d+/.exec(meta.imdb_id || id) || [])[0];
+    if (!imdb) return Promise.resolve(null);
+    return cachedJSON(ARM3 + "imdb?id=" + imdb, 24 * 36e5, {
+      quiet: true
+    }).then(function (list3) {
+      var arr = (Array.isArray(list3) ? list3 : []).filter(function (x) {
+        return x.media === "TV" || !x.media;
+      });
+      var bySeason = arr.find(function (x) {
+        return x["thetvdb-season"] === season || x["themoviedb-season"] === season;
+      });
+      if (bySeason) return {
+        entry: bySeason,
+        perSeason: true
+      };
+      var whole = arr.find(function (x) {
+        return x["thetvdb-season"] == null && x["themoviedb-season"] == null;
+      }) || arr[0];
+      return whole ? {
+        entry: whole,
+        perSeason: false
+      } : null;
+    });
+  }
+  var mem = {};
+  function load4(key4, info3, name) {
+    if (mem[key4]) return mem[key4];
+    var saved = get("filler." + key4, null);
+    if (saved && Date.now() - saved.t < TTL) return mem[key4] = Promise.resolve(saved.d);
+    var e = info3.entry;
+    var slugs = [];
+    [e["anime-planet"], slugify(name)].forEach(function (s) {
+      return s && slugs.indexOf(s) < 0 && slugs.push(s);
+    });
+    mem[key4] = fromAfl(slugs).catch(function () {
+      return e.myanimelist ? fromJikan(e.myanimelist) : {
+        filler: [],
+        mixed: []
+      };
+    }).catch(function () {
+      return {
+        filler: [],
+        mixed: []
+      };
+    }).then(function (d) {
+      set("filler." + key4, {
+        t: Date.now(),
+        d: d
+      });
+      if (d.filler.length || d.mixed.length) log.info("Filler: " + name + " " + d.filler.length + " filler, " + d.mixed.length + " mixed");
+      return d;
+    });
+    return mem[key4];
+  }
+  function absoluteNumber(meta, video, perSeason, sorted) {
+    if (/^(kitsu|mal|anilist):/.test(String(meta.id)) || perSeason) return video.episode;
+    var list3 = sorted.filter(function (v) {
+      return (v.season || 0) > 0;
+    });
+    var i = list3.findIndex(function (v) {
+      return v.id === video.id;
+    });
+    return i >= 0 ? i + 1 : video.episode;
+  }
+  var result = {};
+  function statusMap(meta, sorted) {
+    if (!enabled2() || !meta || !sorted || !sorted.length) return Promise.resolve({});
+    var seasons = [];
+    sorted.forEach(function (v) {
+      return (v.season || 0) > 0 && seasons.indexOf(v.season) < 0 && seasons.push(v.season);
+    });
+    return Promise.all(seasons.map(function (s) {
+      return armEntry(meta, s).then(function (info3) {
+        if (!info3 || !info3.entry) return null;
+        var key4 = info3.entry.myanimelist || info3.entry.anilist || info3.entry["anime-planet"];
+        if (!key4) return null;
+        return load4(String(key4), info3, info3.entry["anime-planet"] || meta.name).then(function (d) {
+          return {
+            s: s,
+            info: info3,
+            d: d
+          };
+        });
+      }).catch(function () {
+        return null;
+      });
+    })).then(function (parts) {
+      var map = {};
+      parts.forEach(function (p) {
+        if (!p) return;
+        sorted.filter(function (v) {
+          return v.season === p.s;
+        }).forEach(function (v) {
+          var n = absoluteNumber(meta, v, p.info.perSeason, sorted);
+          if (p.d.mixed.indexOf(n) >= 0) map[v.id] = "mixed";else if (p.d.filler.indexOf(n) >= 0) map[v.id] = "filler";
+        });
+      });
+      result[meta.id] = map;
+      return map;
+    });
+  }
+  function isFiller(metaId, videoId) {
+    var m = result[metaId];
+    return !!(m && m[videoId] === "filler");
+  }
+
   // src/js/lib/avvideo.js
   function available() {
     try {
@@ -13938,7 +14157,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       });
     });
   }
-  function load4(url2) {
+  function load5(url2) {
     if (!/^https?:\/\//i.test(String(url2 || "")) || typeof Uint8Array === "undefined") return Promise.resolve([]);
     return range(url2, 0, HEAD_BYTES).then(function (head) {
       if (!head) return [];
@@ -14572,7 +14791,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       var i = vids.findIndex(function (v) {
         return v.id === video.id;
       });
-      return i >= 0 && i + 1 < vids.length ? vids[i + 1] : null;
+      if (i < 0) return null;
+      while (i + 1 < vids.length && hideFillers() && isFiller(meta.id, vids[i + 1].id)) i++;
+      return i + 1 < vids.length ? vids[i + 1] : null;
     }
     function start4() {
       setTitle();
@@ -14668,12 +14889,12 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       set(TRACKS_KEY, all3);
     }
     function autoPick() {
-      var mem = rememberedTracks();
-      if (mem.sub === "off") autoDone.sub = true;
-      var prefSubs = (mem.sub ? [mem.sub] : []).concat((settings2.subtitleLangs || []).map(function (x) {
+      var mem2 = rememberedTracks();
+      if (mem2.sub === "off") autoDone.sub = true;
+      var prefSubs = (mem2.sub ? [mem2.sub] : []).concat((settings2.subtitleLangs || []).map(function (x) {
         return x.toLowerCase();
       }));
-      var prefAudio = mem.audio ? [mem.audio] : (settings2.audioLangs || []).map(function (x) {
+      var prefAudio = mem2.audio ? [mem2.audio] : (settings2.audioLangs || []).map(function (x) {
         return x.toLowerCase();
       });
       var avList = videoEl.isAVPlay ? videoEl.audioTrackList().map(function (x) {
@@ -14703,7 +14924,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           if (idx >= 0 && idx !== nowIdx) selectEmbeddedAudio(idx, true);
         }
       }
-      if (autoDone.sub || !(settings2.subtitlesAuto || mem.sub) || !prefSubs.length) return;
+      if (autoDone.sub || !(settings2.subtitlesAuto || mem2.sub) || !prefSubs.length) return;
       if (addonSubs) {
         var _loop5 = function _loop5(p) {
             var s = addonSubs.find(function (x) {
@@ -14949,7 +15170,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       };
       if (chapterList && chapterList.url === forUrl) return open2(chapterList.list);
       toast(t("Procurando capítulos..."));
-      load4(forUrl).then(function (list3) {
+      load5(forUrl).then(function (list3) {
         if (!alive || forUrl !== mediaUrl) return;
         chapterList = {
           url: forUrl,
@@ -16403,7 +16624,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     el.appendChild(h("div.trailer-focus", {
       focusable: true
     }));
-    function load7() {
+    function load8() {
       var params = "autoplay=1&controls=0&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&enablejsapi=1&hl=" + current();
       frame.src = "https://www.youtube-nocookie.com/embed/" + ids2[index2] + "?" + params;
       playing3 = true;
@@ -16427,7 +16648,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         return hint.classList.add("faded");
       }, 3e3);
     }
-    load7();
+    load8();
     return {
       el: el,
       onKey: function onKey(e) {
@@ -16440,13 +16661,13 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         }
         if ((k === KEY.RIGHT || k === KEY.FF) && ids2.length > 1) {
           index2 = (index2 + 1) % ids2.length;
-          load7();
+          load8();
           return true;
         }
         if (k === KEY.LEFT || k === KEY.RW) {
           if (ids2.length > 1 && k === KEY.LEFT) {
             index2 = (index2 - 1 + ids2.length) % ids2.length;
-            load7();
+            load8();
           }
           return true;
         }
@@ -17324,7 +17545,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
 
   // src/js/lib/animeLink.js
   var API4 = "https://graphql.anilist.co";
-  var ARM3 = "https://arm.haglund.dev/api/v2/ids?source=";
+  var ARM4 = "https://arm.haglund.dev/api/v2/ids?source=";
   var NODE = "id type format status popularity episodes chapters countryOfOrigin averageScore genres description(asHtml: false) startDate { year } title { romaji english native } synonyms coverImage { large }";
   var MEDIA = "{ Media(id: %ID%) { " + NODE + " relations { edges { relationType node { " + NODE + " } } } } }";
   var FALLBACK_CH_PER_EP = 2.5;
@@ -17398,7 +17619,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       return null;
     });
     if (!src) return Promise.resolve(null);
-    return getJSON(ARM3 + src + "&id=" + id, {
+    return getJSON(ARM4 + src + "&id=" + id, {
       timeout: 1e4,
       quiet: true
     }).then(function (r) {
@@ -18856,7 +19077,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
 
   // src/js/views/anime.js
   var API5 = "https://graphql.anilist.co";
-  var ARM4 = "https://arm.haglund.dev/api/v2/ids?source=anilist&id=";
+  var ARM5 = "https://arm.haglund.dev/api/v2/ids?source=anilist&id=";
   var FIELDS = "id format title { romaji english } coverImage { large }";
   function seasonNow() {
     var d = /* @__PURE__ */new Date();
@@ -18972,7 +19193,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       } : {});
     };
     if (idCache2[m.anilist]) return go(idCache2[m.anilist]);
-    getJSON(ARM4 + m.anilist, {
+    getJSON(ARM5 + m.anilist, {
       timeout: 1e4,
       quiet: true
     }).then(function (r) {
@@ -19039,7 +19260,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       return page(aniArgs, n, 35);
     } : null;
   }
-  function posterRow(parent, title, load7, onMore) {
+  function posterRow(parent, title, load8, onMore) {
     var row3 = h("div.row", {
       "data-anchor": "30"
     });
@@ -19055,7 +19276,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     return {
       row: row3,
       load: function load() {
-        return load7().then(function (r) {
+        return load8().then(function (r) {
           clear(track);
           track.classList.remove("pending");
           if (!r.items.length) return parent.removeChild(row3);
@@ -19216,8 +19437,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     var seasonName = function seasonName(x) {
       return SEASON_LABEL[x.season] + " " + x.year;
     };
-    var add = function add(title, load7, onMore) {
-      return pending2.push(posterRow(rows2, title, load7, onMore));
+    var add = function add(title, load8, onMore) {
+      return pending2.push(posterRow(rows2, title, load8, onMore));
     };
     var tiles = function tiles(title, list3, cls) {
       var usable = list3.filter(function (x) {
@@ -19497,7 +19718,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var base = function base() {
     return String(settings().suwayomiUrl || "").replace(/\/+$/, "");
   };
-  var enabled2 = function enabled2() {
+  var enabled3 = function enabled3() {
     return !!base();
   };
   var digits = function digits(x) {
@@ -20356,7 +20577,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
                 }, 0),
                 name: r.name || t("Repositório")
               }), 5e3);
-              load7();
+              load8();
             });
           }
           var why = {
@@ -20391,7 +20612,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
             toast(t("{name} instalado.", {
               name: p.name
             }));
-            load7();
+            load8();
           }, function () {
             return toast(t("Não consegui instalar {name}.", {
               name: p.name
@@ -20429,7 +20650,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
               name: p.name,
               tab: tabName(to)
             }));
-            load7();
+            load8();
           } else if (v === "update") fetchRepo(p.repoUrl).then(function (r) {
             var man = r.plugins.find(function (x) {
               return x.id === p.id;
@@ -20439,13 +20660,13 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           }).then(function () {
             return toast(t("{name} atualizado.", {
               name: p.name
-            })), load7();
+            })), load8();
           }, function () {
             return toast(t("Não consegui atualizar."));
           });else if (v === "remove") confirmDialog(t("Remover {name}?", {
             name: p.name
           }), t("Remover"), function () {
-            return uninstall(p.id), load7();
+            return uninstall(p.id), load8();
           });
         }
       });
@@ -20605,7 +20826,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         a.src = url2;
       });
     }
-    function load7() {
+    function load8() {
       clear(body);
       section(t("Plugins (repositórios no formato do Harbor)"));
       if (serviceVersion() && serviceVersion() < 2) body.appendChild(h("div.modal-text", {
@@ -20624,7 +20845,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         updateAll(kind, true).then(function (n) {
           return toast(t("{n} plugins atualizados.", {
             n: n
-          }), 4e3), load7();
+          }), 4e3), load8();
         });
       }));
       if (installed(kind).length || repos(kind).length) body.appendChild(row3("🗑 " + t("Remover todos"), t("todos os plugins e repositórios desta aba"), function () {
@@ -20635,7 +20856,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           toast(t("{n} plugins removidos.", {
             n: n
           }), 4e3);
-          load7();
+          load8();
         });
       }));
       installed(kind).length && body.appendChild(row3("🩺 " + t("Testar plugins"), t("mostra onde falha"), diagnose));
@@ -20684,7 +20905,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
                 toast(t("Repositório removido com {n} plugins.", {
                   n: n
                 }), 4e3);
-                load7();
+                load8();
               });
               if (/^move:/.test(v)) {
                 var to = v.slice(5);
@@ -20692,7 +20913,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
                 toast(t("Movido para {tab}.", {
                   tab: tabName(to)
                 }), 4e3);
-                return load7();
+                return load8();
               }
               toast(t("Lendo o repositório..."));
               fetchRepo(u).then(function (r) {
@@ -20705,10 +20926,10 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         }));
       });
       section(t("Servidor Suwayomi (extensões Tachiyomi/Mihon)"));
-      body.appendChild(row3("🔌 " + (enabled2() ? base() : t("Conectar servidor Suwayomi")), "", function () {
-        return connectServer(load7, kind);
+      body.appendChild(row3("🔌 " + (enabled3() ? base() : t("Conectar servidor Suwayomi")), "", function () {
+        return connectServer(load8, kind);
       }));
-      if (enabled2()) {
+      if (enabled3()) {
         var sp = spinnerLine(t("Carregando..."));
         body.appendChild(sp);
         sources().then(function (list3) {
@@ -20728,7 +20949,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       var first = body.querySelector(".stream");
       if (first) focus(first);
     }
-    load7();
+    load8();
     return {
       el: el
     };
@@ -21227,7 +21448,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       });
     });
   }
-  function posterRow2(parent, title, load7, onMore) {
+  function posterRow2(parent, title, load8, onMore) {
     var row3 = h("div.row", {
       "data-anchor": "30"
     });
@@ -21244,7 +21465,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       row: row3,
       started: false,
       load: function load() {
-        return load7().then(function (items3) {
+        return load8().then(function (items3) {
           clear(track);
           track.classList.remove("pending");
           if (!items3.length) return row3.parentNode && parent.removeChild(row3);
@@ -21998,7 +22219,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       });
       return scanning;
     }
-    function load7() {
+    function load8() {
       if (!installed("books").length) return noSources(t("Para ler, adicione suas fontes de livros em Minhas fontes."));
       var ln = links()[m.olKey];
       if (ln) {
@@ -22085,7 +22306,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       });
     }
     renderInfo();
-    load7();
+    load8();
     work(m.olKey).then(function (w) {
       if (!_alive) return;
       Object.assign(m, {
@@ -23693,7 +23914,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     });
     return row3;
   }
-  function posterRow3(parent, title, load7, onMore) {
+  function posterRow3(parent, title, load8, onMore) {
     var row3 = h("div.row", {
       "data-anchor": "30"
     });
@@ -23710,7 +23931,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       row: row3,
       started: false,
       load: function load() {
-        return load7().then(function (items3) {
+        return load8().then(function (items3) {
           clear(track);
           track.classList.remove("pending");
           if (!items3.length) return row3.parentNode && parent.removeChild(row3);
@@ -23836,8 +24057,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         }
       });
     }
-    var add = function add(title, load7, onMore) {
-      return pending2.push(posterRow3(rows2, title, load7, onMore));
+    var add = function add(title, load8, onMore) {
+      return pending2.push(posterRow3(rows2, title, load8, onMore));
     };
     var seriesRow = function seriesRow(x) {
       return add(x, function () {
@@ -24065,6 +24286,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     var libBtn = null;
     var tmdbInfo = null;
     var ui_collBtn = null;
+    var fillerMap = {};
     var isSeries = function isSeries() {
       return meta && sortedVideos(meta).length > 0 && meta.type !== "movie";
     };
@@ -24195,6 +24417,12 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       }, [h("span.ico", {
         text: "🎬"
       }), t("Trailer")]) : null;
+      var epPickBtn = isSeries() ? h("div.btn", {
+        focusable: true,
+        onSelect: pickEpisode
+      }, [h("span.ico", {
+        text: "#"
+      }), t("Episódios")]) : null;
       var collBtn = h("div.btn", {
         focusable: true,
         onSelect: function onSelect() {
@@ -24279,7 +24507,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       };
       info3.appendChild(h("div.details-buttons", {
         "data-group": ""
-      }, [watchBtn, sourcesBtn, trailerBtn, mangaBtn, comicBtn, bookBtn, linkBtn, collBtn, libBtn]));
+      }, [watchBtn, sourcesBtn, epPickBtn, trailerBtn, mangaBtn, comicBtn, bookBtn, linkBtn, collBtn, libBtn]));
       if (isAnime(meta)) anilistIdOf(meta.id).then(function (al) {
         return al ? forAnime(al, meta.name) : [];
       }).then(showLinked).catch(function () {});else if (hasTmdb()) mangaOf(meta.imdb_id || (/^tt\d+/.exec(meta.id) || [])[0]).then(function (title2) {
@@ -24440,6 +24668,68 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         toast(inLib ? t("Removido da biblioteca") : t("Adicionado à biblioteca"));
       });
     }
+    function fillerTag(v) {
+      var f = fillerMap[v.id];
+      return f === "filler" ? " · " + t("Filler") : f === "mixed" ? " · " + t("Misto") : "";
+    }
+    function pickEpisode() {
+      var seasons = uniqueSeasons();
+      var nu = nextUpVideo();
+      var openSeason = function openSeason(s) {
+        var vids = sortedVideos(meta).filter(function (v) {
+          return (v.season || 0) === s && !(hideFillers() && fillerMap[v.id] === "filler");
+        });
+        menu(s === 0 ? t("Especiais") : t("Temporada {n}", {
+          n: s
+        }), vids.map(function (v) {
+          return {
+            label: (v.episode ? v.episode + ". " : "") + (v.name || v.title || t("Episódio")) + fillerTag(v) + (isWatched(v.id) ? "  ✓" : ""),
+            value: v.id,
+            checked: !!(nu && nu.id === v.id)
+          };
+        }), {
+          onPick: function onPick(id2) {
+            var v = vids.find(function (x) {
+              return x.id === id2;
+            });
+            if (!v) return;
+            season = v.season || 0;
+            showStreams(v, true);
+          }
+        });
+      };
+      if (seasons.length === 1) return openSeason(seasons[0]);
+      var cur = nu ? nu.season || 0 : seasons[0];
+      menu(t("Escolha a temporada"), seasons.map(function (s) {
+        return {
+          label: s === 0 ? t("Especiais") : t("Temporada {n}", {
+            n: s
+          }),
+          value: s,
+          checked: s === cur
+        };
+      }), {
+        onPick: function onPick(s) {
+          return openSeason(s);
+        }
+      });
+    }
+    function applyFiller(list3) {
+      Array.prototype.forEach.call(list3.querySelectorAll(".episode"), function (row3) {
+        var f = row3.__vid && fillerMap[row3.__vid.id];
+        if (!f || row3.__fillerDone) return;
+        row3.__fillerDone = true;
+        if (f === "filler" && hideFillers()) {
+          row3.parentNode.removeChild(row3);
+          return;
+        }
+        var title = row3.querySelector(".ep-title");
+        if (title) title.insertBefore(h("span.ep-badge", {
+          cls: f,
+          text: f === "filler" ? t("Filler") : t("Misto")
+        }), title.firstChild);
+      });
+    }
     function uniqueSeasons() {
       var out = [];
       sortedVideos(meta).forEach(function (v) {
@@ -24536,12 +24826,14 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           text: v.overview || v.description || ""
         })])]);
         row3.__episode = v.episode;
+        row3.__vid = v;
         if (v.id === focusVideoId || !focusVideoId && inProgress) focusEl = row3;
         list3.appendChild(row3);
       });
       panel.appendChild(list3);
       list3.__last = focusEl || list3.firstChild;
       localizeEpisodes();
+      applyFiller(list3);
       loadVisibleImages(panel, 300);
       if (focusEl && focusVideoId) setTimeout(function () {
         return focus(focusEl);
@@ -24986,6 +25278,12 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         return bg.style.display = "none";
       };
       bg.setAttribute("data-lazy", meta.background || background(meta.id));
+      if (isAnime(meta) && enabled2()) statusMap(meta, sortedVideos(meta)).then(function (map) {
+        if (!alive) return;
+        fillerMap = map;
+        var l = panel.querySelector(".list");
+        if (mode === "episodes" && l) applyFiller(l);
+      }).catch(function () {});
       loadVisibleImages(el);
       renderInfo();
       if (isSeries()) {
@@ -26788,7 +27086,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       return toast(t("Não encontrei este título."));
     });
   }
-  function row2(parent, title, load7) {
+  function row2(parent, title, load8) {
     var r = h("div.row", {
       "data-anchor": "30"
     });
@@ -26804,7 +27102,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     return {
       row: r,
       load: function load() {
-        return load7().then(function (items3) {
+        return load8().then(function (items3) {
           clear(track);
           var list3 = (items3 || []).filter(function (x) {
             return x.poster_path;
@@ -27421,7 +27719,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         return toast(t("Não consegui carregar a lista."), 5e3);
       });
     }
-    function load7() {
+    function load8() {
       if (cat === "fav") return Promise.resolve(favList(src.id));
       if (cat === "recent") return Promise.resolve(recentList(src.id));
       if (cat.indexOf("search:") === 0) {
@@ -27455,7 +27753,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         return;
       }
       grid.appendChild(spinnerLine(t("Carregando...")));
-      load7().then(function (list3) {
+      load8().then(function (list3) {
         if (my !== token) return;
         clear(grid);
         shown = list3 || [];
@@ -27611,7 +27909,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   // src/js/api/nuvioCollections.js
   var TMDB_IMG2 = "https://image.tmdb.org/t/p/w342";
   var files = {};
-  function load5(name) {
+  function load6(name) {
     if (!files[name]) {
       var base3 = window.__KAI_BASE__ || "";
       files[name] = getJSON(base3 + "collections/" + name + ".json", {
@@ -28078,7 +28376,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     });
   }
   var run = 0;
-  function load6() {
+  function load7() {
     var my = ++run;
     return load().then(function () {
       return scan2(my);
@@ -28405,7 +28703,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     function loadNew(force) {
       if (perf() || !force && Date.now() - newLoadedAt < 30 * 6e4) return;
       newLoadedAt = Date.now();
-      load6().then(function (list3) {
+      load7().then(function (list3) {
         newList = list3;
         renderNew();
         publishBrowse();
@@ -28608,7 +28906,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           if (!hasTmdb()) box.appendChild(h("div.nc-hint", {
             text: t("Coloque sua chave TMDB (Ajustes → Integrações) para ver as coleções da tela inicial.")
           }));
-          load5("home").then(function (data) {
+          load6("home").then(function (data) {
             if (!alive()) return;
             var HOME_SKIP = ["Legendary Directors", "Actors", "Film Collections", "Networks"];
             var list3 = collectionRows(box, data.filter(function (c) {
@@ -28722,7 +29020,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     row3.appendChild(title);
     row3.appendChild(track);
     parent.appendChild(row3);
-    var load7 = function load7() {
+    var load8 = function load8() {
       return (entry.fetch ? entry.fetch() : fetchCatalog(entry)).then(function (metas) {
         clear(track);
         track.classList.remove("pending");
@@ -28756,7 +29054,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     };
     return {
       row: row3,
-      load: load7
+      load: load8
     };
   }
   function perf() {
@@ -29126,7 +29424,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         if (!only) {
           tail = h("div");
           results.appendChild(tail);
-          var extra = function extra(title, load7, open2) {
+          var extra = function extra(title, load8, open2) {
             var row3 = h("div.row", {
               "data-anchor": "30"
             });
@@ -29138,7 +29436,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
               text: title
             }));
             row3.appendChild(track);
-            return load7().then(function (list3) {
+            return load8().then(function (list3) {
               if (my !== token || !list3.length) return;
               list3.slice(0, 20).forEach(function (m) {
                 return track.appendChild(card(m, {
@@ -29303,7 +29601,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         var box = h("div");
         rows2.appendChild(box);
         var groups = type === "movie" ? MOVIE_GROUPS : SERIES_GROUPS;
-        load5("home").then(function (data) {
+        load6("home").then(function (data) {
           var list3 = collectionRows(box, data.filter(function (c) {
             return groups.indexOf(c.t) >= 0;
           })).map(function (x) {
@@ -29436,7 +29734,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var REPO = "moahmmed597/7M-Samsung";
   var REPO_URL = "https://github.com/" + REPO;
   var VERSION = "1.2.0";
-  var BUILD = "2026-11-28T16:44:10.213Z";
+  var BUILD = "2026-11-30T07:51:07.927Z";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
   var PURGE = "https://purge.jsdelivr.net/gh/" + REPO + "/";
   var FILES = ["package.json", "dist/index.html", "dist/loader.js", "dist/app.js", "dist/app.css", "dist/remote-service.js", "dist/build.json"];
@@ -30636,6 +30934,16 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       });
       body.appendChild(keyInput(t("AnimeSkip Client ID"), t("Sua chave do anime-skip.com (fica só nesta TV)"), "animeSkipClientId", "Client ID"));
       body.appendChild(phoneKeyRow("animeSkipClientId", "Anime-Skip"));
+      flip(t("Marcar episódios filler"), t("animefillerlist.com e MyAnimeList: marca filler e misto na lista de episódios"), s.animeFiller !== false, function (v) {
+        return saveSettings({
+          animeFiller: v
+        });
+      });
+      if (s.animeFiller !== false) flip(t("Esconder e pular filler"), t("Tira os episódios só de filler da lista e pula eles no próximo episódio"), s.hideFiller === true, function (v) {
+        return saveSettings({
+          hideFiller: v
+        });
+      });
       body.appendChild(h("div.set-section", {
         text: t("Diagnóstico")
       }));
@@ -32213,7 +32521,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     var from = Math.floor(dayStart(offset).getTime() / 1e3) - 1;
     var to = from + 86400 + 1;
     var all3 = [];
-    var _page = function page3(p) {
+    var _page2 = function page3(p) {
       return postJSON("https://graphql.anilist.co", {
         query: ANIME_QUERY,
         variables: {
@@ -32229,10 +32537,10 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         pg.airingSchedules.forEach(function (s) {
           if (s.media && !s.media.isAdult) all3.push(s);
         });
-        return pg.pageInfo.hasNextPage && p < 10 ? _page(p + 1) : all3;
+        return pg.pageInfo.hasNextPage && p < 10 ? _page2(p + 1) : all3;
       });
     };
-    return _page(1).then(function (list3) {
+    return _page2(1).then(function (list3) {
       return list3.map(function (s) {
         var m = s.media;
         var name = m.title && (m.title.english || m.title.romaji) || "";
@@ -32389,7 +32697,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
             mode = m.id;
             renderModes();
             focus(modes.children[i]);
-            load7();
+            load8();
           }
         }));
       });
@@ -32407,7 +32715,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
             current3 = off;
             renderDays();
             focus(days.children[off + 1]);
-            load7();
+            load8();
           }
         }));
       };
@@ -32416,7 +32724,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       }
       days.__last = days.children[current3 + 1];
     }
-    function load7() {
+    function load8() {
       var my = ++token;
       clear(grid);
       grid.appendChild(spinnerLine(t("Buscando lançamentos...")));
@@ -32475,7 +32783,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     }
     renderModes();
     renderDays();
-    load7();
+    load8();
     return {
       el: el,
       onShow: function onShow() {

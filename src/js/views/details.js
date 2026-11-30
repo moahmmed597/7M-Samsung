@@ -27,6 +27,7 @@ import { openBookFor } from './books.js';
 import * as links2 from '../lib/crossLinks.js';
 import * as cv from '../api/comicvine.js';
 import * as kids from '../lib/kids.js';
+import * as filler from '../api/filler.js';
 
 export function openDetails(type, id, opts) {
   router.push(DetailsView(type, id, opts || {}));
@@ -89,6 +90,7 @@ function DetailsView(type, id, opts) {
   let libBtn = null;
   let tmdbInfo = null;
   let ui_collBtn = null;
+  let fillerMap = {};
 
   const isSeries = () => meta && sortedVideos(meta).length > 0 && meta.type !== 'movie';
 
@@ -175,6 +177,8 @@ function DetailsView(type, id, opts) {
     const trailerBtn = trailers.length
       ? h('div.btn', { focusable: true, onSelect: () => openTrailer(trailers, meta.name) }, [h('span.ico', { text: '🎬' }), t('Trailer')])
       : null;
+    // Episodes: jump straight to a season and episode (long anime) instead of scrolling the list.
+    const epPickBtn = isSeries() ? h('div.btn', { focusable: true, onSelect: pickEpisode }, [h('span.ico', { text: '#' }), t('Episódios')]) : null;
     // Collection: built-in franchises right away; a TMDB collection appears once TMDB answers.
     // Collection: built-in franchises, a TMDB collection, and the user's own collections.
     const collBtn = h('div.btn', { focusable: true, onSelect: () => collectionMenu(meta, tmdbInfo && tmdbInfo.collection) }, [h('span.ico', { text: '🎞' }), t('Coleção')]);
@@ -215,7 +219,7 @@ function DetailsView(type, id, opts) {
       linkBtn.lastChild.textContent = t('Ligado ({n})', { n: l.length });
       linkBtn.style.display = '';
     };
-    info.appendChild(h('div.details-buttons', { 'data-group': '' }, [watchBtn, sourcesBtn, trailerBtn, mangaBtn, comicBtn, bookBtn, linkBtn, collBtn, libBtn]));
+    info.appendChild(h('div.details-buttons', { 'data-group': '' }, [watchBtn, sourcesBtn, epPickBtn, trailerBtn, mangaBtn, comicBtn, bookBtn, linkBtn, collBtn, libBtn]));
     // Everything of the same story: for an anime its AniList relations (manga, light novel, live action);
     // for a live-action film / show based on a manga, that manga and its anime.
     if (isAnime(meta))
@@ -374,6 +378,58 @@ function DetailsView(type, id, opts) {
     });
   }
 
+  function fillerTag(v) {
+    const f = fillerMap[v.id];
+    return f === 'filler' ? ' · ' + t('Filler') : f === 'mixed' ? ' · ' + t('Misto') : '';
+  }
+
+  // Season menu, then an episode menu (current one checked); opens the sources of the picked episode.
+  function pickEpisode() {
+    const seasons = uniqueSeasons();
+    const nu = nextUpVideo();
+    const openSeason = (s) => {
+      const vids = sortedVideos(meta).filter((v) => (v.season || 0) === s && !(filler.hideFillers() && fillerMap[v.id] === 'filler'));
+      menu(
+        s === 0 ? t('Especiais') : t('Temporada {n}', { n: s }),
+        vids.map((v) => ({
+          label: (v.episode ? v.episode + '. ' : '') + (v.name || v.title || t('Episódio')) + fillerTag(v) + (watched.isWatched(v.id) ? '  ✓' : ''),
+          value: v.id,
+          checked: !!(nu && nu.id === v.id),
+        })),
+        {
+          onPick: (id) => {
+            const v = vids.find((x) => x.id === id);
+            if (!v) return;
+            season = v.season || 0;
+            showStreams(v, true);
+          },
+        }
+      );
+    };
+    if (seasons.length === 1) return openSeason(seasons[0]);
+    const cur = nu ? nu.season || 0 : seasons[0];
+    menu(
+      t('Escolha a temporada'),
+      seasons.map((s) => ({ label: s === 0 ? t('Especiais') : t('Temporada {n}', { n: s }), value: s, checked: s === cur })),
+      { onPick: (s) => openSeason(s) }
+    );
+  }
+
+  // Filler / mixed badges on the episode rows (and hides pure filler when the setting is on).
+  function applyFiller(list) {
+    Array.prototype.forEach.call(list.querySelectorAll('.episode'), (row) => {
+      const f = row.__vid && fillerMap[row.__vid.id];
+      if (!f || row.__fillerDone) return;
+      row.__fillerDone = true;
+      if (f === 'filler' && filler.hideFillers()) {
+        row.parentNode.removeChild(row);
+        return;
+      }
+      const title = row.querySelector('.ep-title');
+      if (title) title.insertBefore(h('span.ep-badge', { cls: f, text: f === 'filler' ? t('Filler') : t('Misto') }), title.firstChild);
+    });
+  }
+
   function uniqueSeasons() {
     const out = [];
     sortedVideos(meta).forEach((v) => {
@@ -447,6 +503,7 @@ function DetailsView(type, id, opts) {
           ]),
         ]);
         row.__episode = v.episode;
+        row.__vid = v;
         if (v.id === focusVideoId || (!focusVideoId && inProgress)) focusEl = row;
         list.appendChild(row);
       });
@@ -454,6 +511,7 @@ function DetailsView(type, id, opts) {
     // Ao entrar na lista, cai no episódio em andamento (ou no primeiro), não no mais próximo.
     list.__last = focusEl || list.firstChild;
     localizeEpisodes();
+    applyFiller(list);
     loadVisibleImages(panel, 300);
     if (focusEl && focusVideoId) setTimeout(() => nav.focus(focusEl), 0);
   }
@@ -787,6 +845,16 @@ function DetailsView(type, id, opts) {
       bg.onerror = () => (bg.style.display = 'none');
       // Fundo como imagem sob demanda: é liberado quando o player abre por cima.
       bg.setAttribute('data-lazy', meta.background || hero.background(meta.id));
+      if (isAnime(meta) && filler.enabled())
+        filler
+          .statusMap(meta, sortedVideos(meta))
+          .then((map) => {
+            if (!alive) return;
+            fillerMap = map;
+            const l = panel.querySelector('.list');
+            if (mode === 'episodes' && l) applyFiller(l);
+          })
+          .catch(() => {});
       loadVisibleImages(el);
       renderInfo();
       if (isSeries()) {

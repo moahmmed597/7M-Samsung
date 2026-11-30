@@ -1321,4 +1321,11 @@ export const EN = {
   "Idade máxima": "Maximum age",
   "Usa a classificação etária do TMDB (precisa da chave TMDB)": "Uses TMDB age ratings (needs a TMDB key)",
   "Até {n} anos": "Up to {n} years",
+  "Filler": "Filler",
+  "Misto": "Mixed",
+  "Escolha a temporada": "Choose the season",
+  "Marcar episódios filler": "Mark filler episodes",
+  "animefillerlist.com e MyAnimeList: marca filler e misto na lista de episódios": "animefillerlist.com and MyAnimeList: marks filler and mixed episodes in the list",
+  "Esconder e pular filler": "Hide and skip filler",
+  "Tira os episódios só de filler da lista e pula eles no próximo episódio": "Removes pure filler episodes from the list and skips them when the next episode plays",
 };

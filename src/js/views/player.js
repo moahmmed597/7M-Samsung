@@ -17,6 +17,7 @@ import * as extras from '../api/extras.js';
 import * as parental from '../api/parental.js';
 import * as router from '../router.js';
 import { sortedVideos, openDetails } from './details.js';
+import * as filler from '../api/filler.js';
 import { t, epLabel } from '../lib/i18n.js';
 import * as watched from '../lib/watched.js';
 import * as phone from '../lib/phone.js';
@@ -233,8 +234,11 @@ function PlayerView(opts) {
 
   function nextVideo() {
     const vids = sortedVideos(meta);
-    const i = vids.findIndex((v) => v.id === video.id);
-    return i >= 0 && i + 1 < vids.length ? vids[i + 1] : null;
+    let i = vids.findIndex((v) => v.id === video.id);
+    if (i < 0) return null;
+    // "Hide filler" also skips pure filler episodes when the next one plays.
+    while (i + 1 < vids.length && filler.hideFillers() && filler.isFiller(meta.id, vids[i + 1].id)) i++;
+    return i + 1 < vids.length ? vids[i + 1] : null;
   }
 
   // ---------- Carregamento ----------

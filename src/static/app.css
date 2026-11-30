@@ -1048,3 +1048,7 @@ body.oled .franchise-head .fh-shade { background: linear-gradient(to right, #000
 .md-text .main-buttons { -webkit-flex-wrap: nowrap; flex-wrap: nowrap; }
 .md-text .main-buttons .btn { -webkit-flex: 0 1 auto; flex: 0 1 auto; min-width: 0; overflow: hidden; }
 .md-text .main-buttons .btn .lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+.ep-badge { display: inline-block; font-size: 15px; font-weight: 700; padding: 1px 10px; border-radius: 8px; margin-right: 10px; vertical-align: 3px; background: #c0392b; color: #fff; }
+.ep-badge.mixed { background: #b9770e; }
+[dir="rtl"] .ep-badge { margin-right: 0; margin-left: 10px; }

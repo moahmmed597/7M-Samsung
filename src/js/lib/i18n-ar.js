@@ -1321,4 +1321,11 @@ export const AR = {
   "Idade máxima": "أقصى عمر",
   "Usa a classificação etária do TMDB (precisa da chave TMDB)": "يعتمد على تصنيف العمر من TMDB (يحتاج مفتاح TMDB)",
   "Até {n} anos": "لين {n} سنوات",
+  "Filler": "حشو",
+  "Misto": "مختلط",
+  "Escolha a temporada": "اختر الموسم",
+  "Marcar episódios filler": "تعليم حلقات الحشو",
+  "animefillerlist.com e MyAnimeList: marca filler e misto na lista de episódios": "من animefillerlist.com و MyAnimeList: يعلّم الحلقات الحشو والمختلطة في القائمة",
+  "Esconder e pular filler": "إخفاء وتخطي الحشو",
+  "Tira os episódios só de filler da lista e pula eles no próximo episódio": "يشيل حلقات الحشو من القائمة ويتخطاها لما تشتغل الحلقة اللي بعدها",
 };
