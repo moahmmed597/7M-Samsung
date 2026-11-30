@@ -48,6 +48,14 @@ export function markWatchedMany(ids) {
   store.set(KEY, map);
 }
 
+// "Not watched" for a whole season at once.
+export function unmarkMany(ids) {
+  if (!ids || !ids.length) return;
+  const map = all();
+  ids.forEach((id) => delete map[id]);
+  store.set(KEY, map);
+}
+
 export function isWatched(videoId) {
   return all()[videoId] === 1;
 }

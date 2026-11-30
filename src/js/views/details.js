@@ -28,6 +28,7 @@ import * as links2 from '../lib/crossLinks.js';
 import * as cv from '../api/comicvine.js';
 import * as kids from '../lib/kids.js';
 import * as filler from '../api/filler.js';
+import * as tracker from '../api/tracker.js';
 
 export function openDetails(type, id, opts) {
   router.push(DetailsView(type, id, opts || {}));
@@ -465,6 +466,29 @@ function DetailsView(type, id, opts) {
           },
         })
       )
+    );
+    // Whole season watched / not watched in one press (also sent to Trakt/Simkl when linked).
+    const seasonVids = sortedVideos(meta).filter((v) => (v.season || 0) === season);
+    const allDone = seasonVids.length > 0 && seasonVids.every((v) => watched.isWatched(v.id));
+    chips.appendChild(
+      h('div.chip.season-mark', {
+        focusable: true,
+        text: allDone ? '↺ ' + t('Desmarcar a temporada') : '✓ ' + t('Assisti à temporada inteira'),
+        onSelect: () => {
+          const label = season === 0 ? t('Especiais') : t('Temporada {n}', { n: season });
+          if (allDone) {
+            watched.unmarkMany(seasonVids.map((v) => v.id));
+            toast(t('{s}: marcada como não assistida', { s: label }));
+          } else {
+            watched.markWatchedMany(seasonVids.map((v) => v.id));
+            tracker.markSeasonWatched(meta, seasonVids);
+            toast(t('{s}: marcada como assistida', { s: label }));
+          }
+          showEpisodes();
+          const m = panel.querySelector('.season-mark');
+          if (m) nav.focus(m);
+        },
+      })
     );
     panel.appendChild(chips);
     const list = h('div.list', { 'data-scroll-y': '', 'data-pad-y': '120', 'data-group': '', 'data-vertical': '' });

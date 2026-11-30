@@ -428,6 +428,23 @@ export function markWatched(meta, video) {
   if (isConnected('simkl')) simkl('POST', '/sync/history', payload).catch((e) => log.warn('simkl history', e.message));
 }
 
+// A whole season marked watched from the details page: one history call per service.
+export function markSeasonWatched(meta, videos) {
+  const first = item(meta, videos[0]);
+  if (!first || !first.show) return;
+  const now = new Date().toISOString();
+  const bySeason = {};
+  videos.forEach((v) => {
+    if (!(v.season > 0) || !(v.episode > 0)) return;
+    (bySeason[v.season] = bySeason[v.season] || []).push({ number: Number(v.episode), watched_at: now });
+  });
+  const seasons = Object.keys(bySeason).map((s) => ({ number: Number(s), episodes: bySeason[s] }));
+  if (!seasons.length) return;
+  const payload = { shows: [Object.assign({}, first.show, { seasons: seasons })] };
+  if (isConnected('trakt')) trakt('POST', '/sync/history', payload).catch((e) => log.warn('trakt history', e.message));
+  if (isConnected('simkl')) simkl('POST', '/sync/history', payload).catch((e) => log.warn('simkl history', e.message));
+}
+
 // Trakt watchlist as a home row (Settings → Appearance → Home screen), newest first.
 export function watchlistEntry() {
   if (!isConnected('trakt') || store.settings().traktWatchlistRow === false) return null;

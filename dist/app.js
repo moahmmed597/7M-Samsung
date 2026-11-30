@@ -6255,7 +6255,12 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Download": "Download",
     "Peers": "Peers",
     "ativos": "active",
-    "Baixado": "Downloaded"
+    "Baixado": "Downloaded",
+    "Desmarcar a temporada": "Unmark the season",
+    "Assisti à temporada inteira": "Watched the whole season",
+    "{s}: marcada como não assistida": "{s}: marked as not watched",
+    "{s}: marcada como assistida": "{s}: marked as watched",
+    "Mostrar ({n})": "Show ({n})"
   };
 
   // src/js/lib/i18n-ar.js
@@ -7617,7 +7622,12 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Download": "التحميل",
     "Peers": "المصادر",
     "ativos": "شغّالين",
-    "Baixado": "المحمّل"
+    "Baixado": "المحمّل",
+    "Desmarcar a temporada": "إلغاء علامة الموسم",
+    "Assisti à temporada inteira": "شفت الموسم كامل",
+    "{s}: marcada como não assistida": "{s}: انشالت علامة المشاهدة",
+    "{s}: marcada como assistida": "{s}: تعلّم إنك شفته",
+    "Mostrar ({n})": "إظهار ({n})"
   };
 
   // src/js/lib/i18n-es.js
@@ -11538,6 +11548,14 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     for (var i = 0; i < keys2.length - MAX; i++) delete map[keys2[i]];
     set(KEY2, map);
   }
+  function unmarkMany(ids2) {
+    if (!ids2 || !ids2.length) return;
+    var map = all();
+    ids2.forEach(function (id) {
+      return delete map[id];
+    });
+    set(KEY2, map);
+  }
   function isWatched(videoId) {
     return all()[videoId] === 1;
   }
@@ -14077,6 +14095,37 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         }
       });
       if (playbackSink && out.length) playbackSink(out);
+    });
+  }
+  function markSeasonWatched(meta, videos) {
+    var first = item(meta, videos[0]);
+    if (!first || !first.show) return;
+    var now = (/* @__PURE__ */new Date()).toISOString();
+    var bySeason = {};
+    videos.forEach(function (v) {
+      if (!(v.season > 0) || !(v.episode > 0)) return;
+      (bySeason[v.season] = bySeason[v.season] || []).push({
+        number: Number(v.episode),
+        watched_at: now
+      });
+    });
+    var seasons = Object.keys(bySeason).map(function (s) {
+      return {
+        number: Number(s),
+        episodes: bySeason[s]
+      };
+    });
+    if (!seasons.length) return;
+    var payload = {
+      shows: [Object.assign({}, first.show, {
+        seasons: seasons
+      })]
+    };
+    if (isConnected("trakt")) trakt("POST", "/sync/history", payload).catch(function (e) {
+      return log.warn("trakt history", e.message);
+    });
+    if (isConnected("simkl")) simkl("POST", "/sync/history", payload).catch(function (e) {
+      return log.warn("simkl history", e.message);
     });
   }
   function watchlistEntry() {
@@ -24999,6 +25048,40 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           }
         });
       }));
+      var seasonVids = sortedVideos(meta).filter(function (v) {
+        return (v.season || 0) === season;
+      });
+      var allDone = seasonVids.length > 0 && seasonVids.every(function (v) {
+        return isWatched(v.id);
+      });
+      chips.appendChild(h("div.chip.season-mark", {
+        focusable: true,
+        text: allDone ? "↺ " + t("Desmarcar a temporada") : "✓ " + t("Assisti à temporada inteira"),
+        onSelect: function onSelect() {
+          var label = season === 0 ? t("Especiais") : t("Temporada {n}", {
+            n: season
+          });
+          if (allDone) {
+            unmarkMany(seasonVids.map(function (v) {
+              return v.id;
+            }));
+            toast(t("{s}: marcada como não assistida", {
+              s: label
+            }));
+          } else {
+            markWatchedMany(seasonVids.map(function (v) {
+              return v.id;
+            }));
+            markSeasonWatched(meta, seasonVids);
+            toast(t("{s}: marcada como assistida", {
+              s: label
+            }));
+          }
+          showEpisodes();
+          var m = panel.querySelector(".season-mark");
+          if (m) focus(m);
+        }
+      }));
       panel.appendChild(chips);
       var list3 = h("div.list", {
         "data-scroll-y": "",
@@ -28962,6 +29045,29 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         "data-scroll-x": "",
         "data-group": ""
       });
+      var folded = settings().newEpsFolded === true;
+      var n = Math.min(20, newList.length);
+      track.appendChild(h("div.card.wide.ne-toggle", {
+        focusable: true,
+        onSelect: function onSelect() {
+          saveSettings({
+            newEpsFolded: !folded
+          });
+          renderNew();
+          var b = neRow.querySelector(".ne-toggle");
+          if (b) focus(b);
+        }
+      }, [h("div.poster-wrap", null, h("div.see-all-label", null, [h("b", {
+        text: folded ? "👁" : "✕"
+      }), folded ? t("Mostrar ({n})", {
+        n: n
+      }) : t("Esconder")])), h("div.name", {
+        text: ""
+      })]));
+      if (folded) {
+        neRow.appendChild(track);
+        return;
+      }
       newList.slice(0, 20).forEach(function (e) {
         var c = card({
           name: e.name,
@@ -29975,7 +30081,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var REPO = "moahmmed597/7M-Samsung";
   var REPO_URL = "https://github.com/" + REPO;
   var VERSION = "1.2.0";
-  var BUILD = "2026-11-30T08:07:55.382Z";
+  var BUILD = "2026-11-30T08:10:43.808Z";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
   var PURGE = "https://purge.jsdelivr.net/gh/" + REPO + "/";
   var FILES = ["package.json", "dist/index.html", "dist/loader.js", "dist/app.js", "dist/app.css", "dist/remote-service.js", "dist/build.json"];

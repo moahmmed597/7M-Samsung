@@ -107,6 +107,27 @@ export function HomeView() {
     neRow.style.display = '';
     neRow.appendChild(h('div.row-title', null, [t('Novos episódios'), h('small', { text: t('Séries da sua biblioteca, últimos 7 dias') })]));
     const track = h('div.row-track', { 'data-scroll-x': '', 'data-group': '' });
+    // Hide / show button at the start of the row (the row stays, folded to this one button).
+    const folded = store.settings().newEpsFolded === true;
+    const n = Math.min(20, newList.length);
+    track.appendChild(
+      h('div.card.wide.ne-toggle', {
+        focusable: true,
+        onSelect: () => {
+          store.saveSettings({ newEpsFolded: !folded });
+          renderNew();
+          const b = neRow.querySelector('.ne-toggle');
+          if (b) nav.focus(b);
+        },
+      }, [
+        h('div.poster-wrap', null, h('div.see-all-label', null, [h('b', { text: folded ? '👁' : '✕' }), folded ? t('Mostrar ({n})', { n: n }) : t('Esconder')])),
+        h('div.name', { text: '' }),
+      ])
+    );
+    if (folded) {
+      neRow.appendChild(track);
+      return;
+    }
     newList.slice(0, 20).forEach((e) => {
       const c = card(
         { name: e.name, poster: e.poster },

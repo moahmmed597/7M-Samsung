@@ -1062,3 +1062,6 @@ body.glow-on .card .poster-wrap { z-index: 1; }
 .p-stats { position: absolute; left: 48px; top: 28px; z-index: 7; max-width: 760px; padding: 16px 22px; border-radius: 14px; background: rgba(0,0,0,0.72); font-size: 19px; line-height: 1.5; pointer-events: none; font-family: monospace, sans-serif; }
 .p-stats b { color: #9fc1ff; font-weight: 700; }
 [dir="rtl"] .p-stats { left: auto; right: 48px; }
+.card.ne-toggle .poster-wrap { width: 200px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.08); }
+.card.ne-toggle .see-all-label { font-size: 22px; }
+.chip.season-mark { background: rgba(46,160,90,0.25); }

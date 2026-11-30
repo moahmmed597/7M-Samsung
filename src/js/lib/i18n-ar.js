@@ -1366,4 +1366,9 @@ export const AR = {
   "Peers": "المصادر",
   "ativos": "شغّالين",
   "Baixado": "المحمّل",
+  "Desmarcar a temporada": "إلغاء علامة الموسم",
+  "Assisti à temporada inteira": "شفت الموسم كامل",
+  "{s}: marcada como não assistida": "{s}: انشالت علامة المشاهدة",
+  "{s}: marcada como assistida": "{s}: تعلّم إنك شفته",
+  "Mostrar ({n})": "إظهار ({n})",
 };

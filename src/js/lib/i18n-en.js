@@ -1366,4 +1366,9 @@ export const EN = {
   "Peers": "Peers",
   "ativos": "active",
   "Baixado": "Downloaded",
+  "Desmarcar a temporada": "Unmark the season",
+  "Assisti à temporada inteira": "Watched the whole season",
+  "{s}: marcada como não assistida": "{s}: marked as not watched",
+  "{s}: marcada como assistida": "{s}: marked as watched",
+  "Mostrar ({n})": "Show ({n})",
 };
