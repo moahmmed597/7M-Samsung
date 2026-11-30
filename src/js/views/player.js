@@ -26,6 +26,9 @@ import * as tracker from '../api/tracker.js';
 import * as chapters from '../lib/chapters.js';
 import * as subdl from '../api/subdl.js';
 import { align, rescale } from '../lib/subAlign.js';
+import * as watchtime from '../lib/watchtime.js';
+import { pinDialog } from './profiles.js';
+import { askRating } from './rating.js';
 
 const HIDE_MS = 5000;
 const SAVE_MS = 15000;
@@ -677,6 +680,30 @@ function PlayerView(opts) {
   });
   ['play', 'pause', 'seeked', 'loadedmetadata'].forEach((ev) => videoEl.addEventListener(ev, sendNowPlaying));
   const nowTimer = setInterval(() => alive && !videoEl.paused && sendNowPlaying(), 15000);
+  // Watch time for "My stats" and the Kids mode daily limit, every 10 s of playback.
+  let lockShown = false;
+  const timeTimer = setInterval(() => {
+    if (!alive || videoEl.paused || isLive) return;
+    watchtime.add(meta, 10);
+    if (!lockShown && watchtime.kidsLimitReached()) kidsLock();
+  }, 10000);
+  function kidsLock() {
+    lockShown = true;
+    videoEl.pause();
+    const pin = store.settings().kidsPin;
+    toast(t('Acabou o tempo de hoje ({n} min).', { n: watchtime.kidsLimitMin() }), 6000);
+    if (!pin) {
+      router.pop();
+      return;
+    }
+    pinDialog(t('Acabou o tempo de hoje. PIN dos pais para +30 min'), (v) => {
+      if (v !== pin) return false;
+      watchtime.kidsAddBonus(30);
+      lockShown = false;
+      videoEl.play();
+      return true;
+    }, t('PIN errado'));
+  }
 
   // ---------- Up next ----------
   // Starts at the credits (the outro segment, when known) or UP_NEXT_SECONDS before the end.
@@ -1847,6 +1874,7 @@ function PlayerView(opts) {
         if (__KAI_DEVLOG__) statusTimer = setInterval(() => !videoEl.paused && diag('status'), 10000);
       }
       showControls(bar);
+      if (!lockShown && watchtime.kidsLimitReached()) setTimeout(kidsLock, 300);
     },
     onBack: () => {
       close();
@@ -1854,6 +1882,14 @@ function PlayerView(opts) {
     },
     destroy: () => {
       alive = false;
+      clearInterval(timeTimer);
+      // Rate after watching: a film watched to the end (once per film).
+      try {
+        const d = videoEl.duration;
+        if (!opts.isSeries && !isLive && d > 0 && videoEl.currentTime / d >= 0.9) setTimeout(() => askRating(meta), 500);
+      } catch (e) {
+        /* ignore */
+      }
       clearTimeout(sleepTimer);
       clearInterval(statsTimer);
       clearInterval(nowTimer);

@@ -1,4 +1,5 @@
 // Ajustes: conta, servidor do PC, Hero Banner, tema OLED, legendas, addons e depuração.
+import * as watchtime from '../lib/watchtime.js';
 import { h, clear, loadVisibleImages } from '../lib/dom.js';
 import * as nav from '../lib/nav.js';
 import * as extras from '../api/extras.js';
@@ -194,8 +195,39 @@ export function SettingsView() {
   }
 
   // Sub-pages go back to their group; groups go back to the main list.
-  const PARENT = { backup: 'c-about', tracking: 'c-integrations', skip: 'c-integrations', debrid: 'c-integrations', servers: 'c-integrations', home: 'c-appearance', badges: 'c-playback' };
+  const PARENT = { backup: 'c-about', tracking: 'c-integrations', skip: 'c-integrations', debrid: 'c-integrations', servers: 'c-integrations', home: 'c-appearance', badges: 'c-playback', stats: 'c-account' };
   // Backup: saved on the TV (survives a reinstall) and to the phone with a QR.
+  // My stats: watch time this week / month, top genres and titles (this profile).
+  function renderStats() {
+    pageHeader(t('Minhas estatísticas'));
+    const sm = watchtime.summary();
+    const hm = (sec) => {
+      const m = Math.round(sec / 60);
+      return m >= 60 ? t('{h} h {m} min', { h: Math.floor(m / 60), m: m % 60 }) : t('{m} min', { m: m });
+    };
+    body.appendChild(row(t('Hoje'), '', hm(sm.today), null));
+    body.appendChild(row(t('Últimos 7 dias'), '', hm(sm.week), null));
+    body.appendChild(row(t('Este mês'), '', hm(sm.month), null));
+    body.appendChild(row(t('Desde o começo'), t('{n} dias com algo assistido', { n: sm.days }), hm(sm.total), null));
+    if (sm.genres.length) {
+      body.appendChild(h('div.set-section', { text: t('Gêneros que você mais vê') }));
+      sm.genres.forEach((g, i) => body.appendChild(row((i + 1) + '. ' + g.k, '', hm(g.v), null)));
+    }
+    if (sm.titles.length) {
+      body.appendChild(h('div.set-section', { text: t('Mais assistidos') }));
+      sm.titles.forEach((x, i) => body.appendChild(row((i + 1) + '. ' + (x.o.name || x.k), x.o.type === 'series' ? t('Série') : t('Filme'), hm(x.v), null)));
+    }
+    if (!sm.total) body.appendChild(h('div.hint', { text: t('Ainda não tem nada aqui: assista algo e volte.') }));
+    body.appendChild(
+      row(t('Zerar estatísticas'), '', '', () =>
+        confirmDialog(t('Apagar as estatísticas deste perfil?'), t('Apagar'), () => {
+          watchtime.reset();
+          render();
+        })
+      )
+    );
+  }
+
   function renderBackup() {
     pageHeader(t('Cópia de segurança'));
     body.appendChild(
@@ -808,6 +840,7 @@ export function SettingsView() {
       else if (page === 'home') renderHomePage(s);
       else if (page === 'badges') renderBadges(s);
       else if (page === 'backup') renderBackup();
+      else if (page === 'stats') renderStats();
       else renderSkip(s);
       placeFocus();
       return;
@@ -921,6 +954,26 @@ export function SettingsView() {
           });
         })
       );
+      const LIMITS = [0, 30, 60, 90, 120, 180];
+      const lim = +s.kidsLimitMin || 0;
+      body.appendChild(
+        row(
+          t('Tempo por dia'),
+          lim ? t('Usado hoje: {n} min. Depois pede o PIN (+30 min).', { n: watchtime.kidsUsedMin() }) : t('Limite diário de tela no modo infantil'),
+          lim ? t('{n} min', { n: lim }) : t('Sem limite'),
+          () => {
+            if (!s.kidsPin) return toast(t('Coloque um PIN do modo infantil primeiro.'), 4000);
+            askKidsPin(() =>
+              menu(t('Tempo por dia'), LIMITS.map((n) => ({ label: n ? t('{n} min', { n: n }) : t('Sem limite'), value: n, checked: n === lim })), {
+                onPick: (v) => {
+                  store.saveSettings({ kidsLimitMin: v });
+                  render();
+                },
+              })
+            );
+          }
+        )
+      );
       const AGE_OPTS = [7, 10, 13];
       body.appendChild(
         row(t('Idade máxima'), t('Usa a classificação etária do TMDB (precisa da chave TMDB)'), t('Até {n} anos', { n: kids.maxAge() }), () =>
@@ -1028,6 +1081,7 @@ export function SettingsView() {
           }
         )
       );
+      body.appendChild(row(t('Minhas estatísticas'), t('Quanto você assistiu, gêneros e títulos favoritos'), '', () => openPage('stats')));
       body.appendChild(row(t('Adicionar perfil'), t('Para outra pessoa, com outra conta Stremio'), '', () => createProfile()));
       if (allProfiles.length > 1) {
         body.appendChild(
@@ -1423,6 +1477,18 @@ export function SettingsView() {
           })
         );
 
+      body.appendChild(
+        row(t('Pedir nota no fim do filme'), t('Uma nota de 1 a 10 (vai também para o Trakt/Simkl)'), '', () => {
+          store.saveSettings({ askRating: store.settings().askRating === false });
+          render();
+        }, toggle(s.askRating !== false))
+      );
+      body.appendChild(
+        row(t('Dublagem árabe primeiro'), t('Fontes dubladas ou com áudio em árabe sobem na lista e na escolha inteligente'), '', () => {
+          store.saveSettings({ preferArabicDub: store.settings().preferArabicDub !== true });
+          render();
+        }, toggle(s.preferArabicDub === true))
+      );
       body.appendChild(
         row(t('Trocar de fonte sozinho'), t('Se a fonte escolhida não tocar, tenta as próximas da lista'), '', () => {
           store.saveSettings({ autoFallback: store.settings().autoFallback !== true });

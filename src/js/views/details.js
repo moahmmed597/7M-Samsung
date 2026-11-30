@@ -34,6 +34,12 @@ export function openDetails(type, id, opts) {
   router.push(DetailsView(type, id, opts || {}));
 }
 
+// Arabic dubbed / Arabic audio sources (Settings → Player → Arabic dub first).
+export function isArabicDub(s) {
+  const txt = [s.name, s.title, s.description].filter(Boolean).join(' ');
+  return /(^|[^a-z])(arabic|arab|ara)([^a-z]|$)|عربي|مدبلج/i.test(txt);
+}
+
 export function sortedVideos(meta) {
   return (meta.videos || [])
     .filter((v) => v && v.id)
@@ -148,6 +154,14 @@ function DetailsView(type, id, opts) {
     if (isSeries()) {
       const seasons = uniqueSeasons().filter((s) => s !== 0);
       if (seasons.length) parts.push(t(seasons.length > 1 ? '{n} temporadas' : '{n} temporada', { n: seasons.length }));
+      // Countdown to the next episode that has not come out yet.
+      const now = Date.now();
+      const next = sortedVideos(meta).filter((v) => v.season !== 0 && v.released && Date.parse(v.released) > now)[0];
+      if (next) {
+        const days = Math.ceil((Date.parse(next.released) - now) / 86400000);
+        const when = days <= 1 ? t('amanhã') : t('em {n} dias', { n: days });
+        parts.push(t('Próximo episódio {ep} {when} ({date})', { ep: epLabel(next.season, next.episode), when: when, date: formatDate(next.released) }));
+      }
     }
     const metaLine = h('div.details-meta', { text: parts.join('  ·  ') });
     const ratingsEl = h('div.ratings');
@@ -674,6 +688,7 @@ function DetailsView(type, id, opts) {
     // that play best on the TV first: direct links before torrents, then Dolby Vision, REMUX and
     // very high bitrates (the badges marked as warnings) last, and 4K/HDR after 1080p (over Wi-Fi
     // the 2017 TVs break up on them).
+    const preferArabic = store.settings().preferArabicDub === true;
     function smartCandidates() {
       const out = [];
       groups.forEach((g, gi) => {
@@ -684,11 +699,11 @@ function DetailsView(type, id, opts) {
           const badges = streamBadges(s);
           const warn = badges.some((b) => b.warn);
           const heavy = badges.some((b) => b.t === '4K' || b.t === 'HDR');
-          out.push({ s: s, key: [isPack(s) ? 1 : 0, needs ? 1 : 0, warn ? 1 : 0, heavy ? 1 : 0, gi, si] });
+          out.push({ s: s, key: [preferArabic && isArabicDub(s) ? 0 : 1, isPack(s) ? 1 : 0, needs ? 1 : 0, warn ? 1 : 0, heavy ? 1 : 0, gi, si] });
         });
       });
       out.sort((x, y) => {
-        for (let i = 0; i < 6; i++) if (x.key[i] !== y.key[i]) return x.key[i] - y.key[i];
+        for (let i = 0; i < 7; i++) if (x.key[i] !== y.key[i]) return x.key[i] - y.key[i];
         return 0;
       });
       return out.map((c) => c.s);
@@ -770,6 +785,8 @@ function DetailsView(type, id, opts) {
             g.count = streams.length;
             // Whole-collection packs go to the end of their add-on's list (stable order otherwise).
             streams = streams.filter((x) => !isPack(x)).concat(streams.filter((x) => isPack(x)));
+            // Arabic dub first (Settings → Player), keeping each add-on's own order otherwise.
+            if (preferArabic) streams = streams.filter(isArabicDub).concat(streams.filter((x) => !isArabicDub(x)));
             g.streams = streams;
             streams.forEach((s) => {
               all.push(s);
@@ -808,6 +825,7 @@ function DetailsView(type, id, opts) {
     streamBadges(s)
       .filter((b) => !b.hide)
       .forEach((b) => tags.push(h('span.s-tag', { cls: b.warn ? 'warn' : '', text: b.t })));
+    if (store.settings().preferArabicDub === true && isArabicDub(s)) tags.unshift(h('span.s-tag.ok', { text: t('Árabe') }));
     // The title as the add-on sent it, with a lost decimal point put back.
     let shownTitle = dots(s.title || s.description || '').trim();
     const fixedSize = streamSize(s);

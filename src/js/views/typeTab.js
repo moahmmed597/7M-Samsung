@@ -1,6 +1,7 @@
 // Movies and Series tabs (idea from Harbor: one room per kind). Each shows the collections that belong to
 // that kind (directors, actors, studios... for movies; services and networks for series) and the add-on
 // catalogs of that type. Rows load only as they come into view, like the home screen.
+import { openTonight } from './tonight.js';
 import { h, clear, loadVisibleImages } from '../lib/dom.js';
 import { topbar, spinnerLine, randomButton } from '../ui.js';
 import * as router from '../router.js';
@@ -30,6 +31,7 @@ function TypeView(type) {
     h('div.details-buttons', { 'data-group': '' }, [
       h('div.btn', { focusable: true, onSelect: () => router.push(SearchView(type)) }, [h('span.ico', { text: '🔍' }), type === 'movie' ? t('Buscar filmes') : t('Buscar séries')]),
       randomButton(() => rows, type === 'movie' ? t('Filme aleatório') : t('Série aleatória')),
+      type === 'movie' ? h('div.btn', { focusable: true, onSelect: openTonight }, [h('span.ico', { text: '🌙' }), t('O que ver hoje?')]) : null,
     ])
   );
   const cw = ContinueRow(type === 'movie' ? 'movie' : 'series');

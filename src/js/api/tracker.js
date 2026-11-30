@@ -428,6 +428,17 @@ export function markWatched(meta, video) {
   if (isConnected('simkl')) simkl('POST', '/sync/history', payload).catch((e) => log.warn('simkl history', e.message));
 }
 
+// A rating (1-10) for a film or show, sent to the linked services.
+export function rate(meta, rating) {
+  const i = ids(meta && meta.id);
+  if (!i || !(rating >= 1 && rating <= 10)) return;
+  const key = meta.type === 'series' ? 'shows' : 'movies';
+  const payload = {};
+  payload[key] = [{ ids: i, rating: Number(rating), rated_at: new Date().toISOString() }];
+  if (isConnected('trakt')) trakt('POST', '/sync/ratings', payload).catch((e) => log.warn('trakt rating', e.message));
+  if (isConnected('simkl')) simkl('POST', '/sync/ratings', payload).catch((e) => log.warn('simkl rating', e.message));
+}
+
 // A whole season marked watched from the details page: one history call per service.
 export function markSeasonWatched(meta, videos) {
   const first = item(meta, videos[0]);

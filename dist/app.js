@@ -6260,7 +6260,58 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Assisti à temporada inteira": "Watched the whole season",
     "{s}: marcada como não assistida": "{s}: marked as not watched",
     "{s}: marcada como assistida": "{s}: marked as watched",
-    "Mostrar ({n})": "Show ({n})"
+    "Mostrar ({n})": "Show ({n})",
+    "amanhã": "tomorrow",
+    "em {n} dias": "in {n} days",
+    "Próximo episódio {ep} {when} ({date})": "Next episode {ep} {when} ({date})",
+    "Acabou o tempo de hoje ({n} min).": "Today's time is up ({n} min).",
+    "Acabou o tempo de hoje. PIN dos pais para +30 min": "Today's time is up. Parents' PIN for +30 min",
+    "Obra-prima": "Masterpiece",
+    "Excelente": "Excellent",
+    "Muito bom": "Very good",
+    "Bom": "Good",
+    "Ok": "Okay",
+    "Mais ou menos": "So-so",
+    "Ruim": "Bad",
+    "Péssimo": "Terrible",
+    "Agora não": "Not now",
+    "Que nota você dá para {name}?": "How would you rate {name}?",
+    "Nota {n} salva": "Rating {n} saved",
+    "Minhas estatísticas": "My stats",
+    "{h} h {m} min": "{h} h {m} min",
+    "{m} min": "{m} min",
+    "Últimos 7 dias": "Last 7 days",
+    "Este mês": "This month",
+    "Desde o começo": "All time",
+    "{n} dias com algo assistido": "{n} days with something watched",
+    "Gêneros que você mais vê": "Genres you watch most",
+    "Mais assistidos": "Most watched",
+    "Ainda não tem nada aqui: assista algo e volte.": "Nothing here yet: watch something and come back.",
+    "Zerar estatísticas": "Reset stats",
+    "Apagar as estatísticas deste perfil?": "Delete this profile's stats?",
+    "Tempo por dia": "Time per day",
+    "Usado hoje: {n} min. Depois pede o PIN (+30 min).": "Used today: {n} min. After that it asks for the PIN (+30 min).",
+    "Limite diário de tela no modo infantil": "Daily screen limit in Kids mode",
+    "{n} min": "{n} min",
+    "Sem limite": "No limit",
+    "Coloque um PIN do modo infantil primeiro.": "Set a Kids mode PIN first.",
+    "Quanto você assistiu, gêneros e títulos favoritos": "How much you watched, favorite genres and titles",
+    "Pedir nota no fim do filme": "Ask for a rating after a film",
+    "Uma nota de 1 a 10 (vai também para o Trakt/Simkl)": "A 1–10 rating (also sent to Trakt/Simkl)",
+    "Dublagem árabe primeiro": "Arabic dub first",
+    "Fontes dubladas ou com áudio em árabe sobem na lista e na escolha inteligente": "Arabic-dubbed or Arabic-audio sources move up the list and in Smart Choice",
+    "Menos de 1h30": "Under 1h30",
+    "Até 2 horas": "Up to 2 hours",
+    "Até 2h30": "Up to 2h30",
+    "Tenho tempo": "I have time",
+    "Quanto tempo você tem?": "How much time do you have?",
+    "Qual é o clima?": "What's the mood?",
+    "Procurando um filme...": "Finding a film...",
+    "Não achei um filme assim. Tente outro clima.": "No film like that. Try another mood.",
+    "O que ver hoje?": "What to watch tonight?",
+    "Rir": "Laugh",
+    "Família": "Family",
+    "Me surpreenda": "Surprise me"
   };
 
   // src/js/lib/i18n-ar.js
@@ -7627,7 +7678,58 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Assisti à temporada inteira": "شفت الموسم كامل",
     "{s}: marcada como não assistida": "{s}: انشالت علامة المشاهدة",
     "{s}: marcada como assistida": "{s}: تعلّم إنك شفته",
-    "Mostrar ({n})": "إظهار ({n})"
+    "Mostrar ({n})": "إظهار ({n})",
+    "amanhã": "بكرة",
+    "em {n} dias": "بعد {n} أيام",
+    "Próximo episódio {ep} {when} ({date})": "الحلقة الجاية {ep} {when} ({date})",
+    "Acabou o tempo de hoje ({n} min).": "خلص وقت اليوم ({n} دقيقة).",
+    "Acabou o tempo de hoje. PIN dos pais para +30 min": "خلص وقت اليوم. رمز الوالدين لـ 30 دقيقة زيادة",
+    "Obra-prima": "تحفة",
+    "Excelente": "ممتاز",
+    "Muito bom": "حلو مرة",
+    "Bom": "حلو",
+    "Ok": "عادي",
+    "Mais ou menos": "نص نص",
+    "Ruim": "سيء",
+    "Péssimo": "سيء مرة",
+    "Agora não": "مو الحين",
+    "Que nota você dá para {name}?": "كم تعطي {name}؟",
+    "Nota {n} salva": "انحفظ تقييمك {n}",
+    "Minhas estatísticas": "إحصائياتي",
+    "{h} h {m} min": "{h} ساعة {m} دقيقة",
+    "{m} min": "{m} دقيقة",
+    "Últimos 7 dias": "آخر 7 أيام",
+    "Este mês": "هالشهر",
+    "Desde o começo": "من البداية",
+    "{n} dias com algo assistido": "{n} يوم شفت فيه شي",
+    "Gêneros que você mais vê": "أكثر التصنيفات اللي تشوفها",
+    "Mais assistidos": "الأكثر مشاهدة",
+    "Ainda não tem nada aqui: assista algo e volte.": "ما فيه شي للحين، شوف شي وارجع.",
+    "Zerar estatísticas": "تصفير الإحصائيات",
+    "Apagar as estatísticas deste perfil?": "تمسح إحصائيات هالبروفايل؟",
+    "Tempo por dia": "الوقت اليومي",
+    "Usado hoje: {n} min. Depois pede o PIN (+30 min).": "المستخدم اليوم: {n} دقيقة. بعدها يطلب الرمز (+30 دقيقة).",
+    "Limite diário de tela no modo infantil": "حد يومي للمشاهدة في وضع الأطفال",
+    "{n} min": "{n} دقيقة",
+    "Sem limite": "بدون حد",
+    "Coloque um PIN do modo infantil primeiro.": "حط رمز وضع الأطفال أول.",
+    "Quanto você assistiu, gêneros e títulos favoritos": "كم شفت، وأكثر التصنيفات والأعمال",
+    "Pedir nota no fim do filme": "اطلب تقييم بعد الفيلم",
+    "Uma nota de 1 a 10 (vai também para o Trakt/Simkl)": "تقييم من 1 لـ 10 (يرسل لـ Trakt و Simkl بعد)",
+    "Dublagem árabe primeiro": "الدبلجة العربية أول",
+    "Fontes dubladas ou com áudio em árabe sobem na lista e na escolha inteligente": "المصادر المدبلجة أو اللي صوتها عربي تطلع فوق في القائمة وفي الاختيار الذكي",
+    "Menos de 1h30": "أقل من ساعة ونص",
+    "Até 2 horas": "لين ساعتين",
+    "Até 2h30": "لين ساعتين ونص",
+    "Tenho tempo": "عندي وقت",
+    "Quanto tempo você tem?": "كم عندك وقت؟",
+    "Qual é o clima?": "وش مزاجك؟",
+    "Procurando um filme...": "أدوّر لك فيلم...",
+    "Não achei um filme assim. Tente outro clima.": "ما لقيت فيلم كذا، جرب مزاج ثاني.",
+    "O que ver hoje?": "وش أشوف الليلة؟",
+    "Rir": "ضحك",
+    "Família": "عائلي",
+    "Me surpreenda": "فاجئني"
   };
 
   // src/js/lib/i18n-es.js
@@ -8302,7 +8404,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   function set(key4, value) {
     rawSet(profileKey(activeProfile().id, key4), value);
   }
-  var DEVICE_KEYS = ["serverUrl", "tmdbKey", "mdblistKey", "smoothScroll", "perfMode", "devlogUrl", "lastUpdateCheck", "askProfile", "oledProtection", "wizardDone", "language", "traktClientId", "traktClientSecret", "simklClientId", "playerEngine", "animeSkipClientId", "animeSkip", "librarySource", "progressSource", "debridEnabled", "debridProvider", "realDebridKey", "torboxKey", "premiumizeKey", "mediaServer", "mediaServerEnabled", "mediaServerDeviceId", "rpdbKey", "parentalGuide", "subdlKey", "screensaver", "realDebridAuth", "appFont", "clock24", "omdbKey", "comicvineKey", "region", "mangaLangs", "readerMode", "suwayomiUrl", "suwayomiNsfw", "kidsMode", "kidsPin", "kidsMaxAge"];
+  var DEVICE_KEYS = ["serverUrl", "tmdbKey", "mdblistKey", "smoothScroll", "perfMode", "devlogUrl", "lastUpdateCheck", "askProfile", "oledProtection", "wizardDone", "language", "traktClientId", "traktClientSecret", "simklClientId", "playerEngine", "animeSkipClientId", "animeSkip", "librarySource", "progressSource", "debridEnabled", "debridProvider", "realDebridKey", "torboxKey", "premiumizeKey", "mediaServer", "mediaServerEnabled", "mediaServerDeviceId", "rpdbKey", "parentalGuide", "subdlKey", "screensaver", "realDebridAuth", "appFont", "clock24", "omdbKey", "comicvineKey", "region", "mangaLangs", "readerMode", "suwayomiUrl", "suwayomiNsfw", "kidsMode", "kidsPin", "kidsMaxAge", "kidsLimitMin", "kidsUsage"];
   var DEFAULT_SETTINGS = {
     // TV
     serverUrl: "",
@@ -9376,7 +9478,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         focusable: true,
         "data-autofocus": p.id === active3.id ? "" : null,
         onSelect: function onSelect() {
-          return pick2(p.id);
+          return pick3(p.id);
         }
       }, [avatar(p, "big"), h("div.profile-name", {
         text: (p.pin ? "🔒 " : "") + (p.isKids ? "🧒 " : "") + p.name
@@ -9404,11 +9506,11 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     document.getElementById("app").appendChild(el);
     var layer = pushLayer(el, {
       onBack: function onBack() {
-        return pick2(active3.id);
+        return pick3(active3.id);
       }
     });
     focusFirst(el);
-    function pick2(id) {
+    function pick3(id) {
       checkPin(list3.find(function (p) {
         return p.id === id;
       }), function () {
@@ -9979,10 +10081,10 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           return !(c.closest ? c.closest(".nc-row") : null);
         });
         if (!cards.length) return toast(t("Espere os títulos carregarem e tente de novo."));
-        var pick2 = cards[Math.floor(Math.random() * cards.length)];
-        var name = pick2.querySelector(".name");
+        var pick3 = cards[Math.floor(Math.random() * cards.length)];
+        var name = pick3.querySelector(".name");
         if (name && name.textContent) toast("🎲 " + name.textContent, 2500);
-        pick2.__select();
+        pick3.__select();
       }
     }, [h("span.ico", {
       text: "🎲"
@@ -11327,7 +11429,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       var path = f.type === "movie" ? "movie/" + f.id + "/release_dates" : "tv/" + f.id + "/content_ratings";
       return tmdb(path, {}).then(function (r) {
         var list3 = r && r.results || [];
-        var pick2 = function pick2(cc) {
+        var pick3 = function pick3(cc) {
           var x = list3.find(function (y) {
             return y.iso_3166_1 === cc;
           });
@@ -11338,7 +11440,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           });
           return rd2 ? rd2.certification : "";
         };
-        var label = pick2("US") || pick2(region());
+        var label = pick3("US") || pick3(region());
         if (!label) return null;
         var n = AGES[label] != null ? AGES[label] : parseInt(String(label).replace(/\D/g, ""), 10);
         return {
@@ -11788,7 +11890,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     return findItem(c, type, m[1]).then(function (items3) {
       if (items3.length !== 1) return [];
       var item2 = items3[0];
-      var pick2 = type === "movie" ? Promise.resolve(item2) : call2(c, "GET", "/Shows/" + encodeURIComponent(item2.Id) + "/Episodes?" + q({
+      var pick3 = type === "movie" ? Promise.resolve(item2) : call2(c, "GET", "/Shows/" + encodeURIComponent(item2.Id) + "/Episodes?" + q({
         UserId: c.userId,
         Season: m[2],
         Fields: "MediaSources"
@@ -11797,7 +11899,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           return ep.ParentIndexNumber === +m[2] && ep.IndexNumber === +m[3] && !ep.IsMissing;
         });
       });
-      return pick2.then(function (it) {
+      return pick3.then(function (it) {
         return !it ? [] : (it.MediaSources || []).map(function (src) {
           var video = (src.MediaStreams || []).find(function (x) {
             return x.Type === "Video";
@@ -14097,6 +14199,23 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       if (playbackSink && out.length) playbackSink(out);
     });
   }
+  function rate(meta, rating) {
+    var i = ids(meta && meta.id);
+    if (!i || !(rating >= 1 && rating <= 10)) return;
+    var key4 = meta.type === "series" ? "shows" : "movies";
+    var payload = {};
+    payload[key4] = [{
+      ids: i,
+      rating: Number(rating),
+      rated_at: (/* @__PURE__ */new Date()).toISOString()
+    }];
+    if (isConnected("trakt")) trakt("POST", "/sync/ratings", payload).catch(function (e) {
+      return log.warn("trakt rating", e.message);
+    });
+    if (isConnected("simkl")) simkl("POST", "/sync/ratings", payload).catch(function (e) {
+      return log.warn("simkl rating", e.message);
+    });
+  }
   function markSeasonWatched(meta, videos) {
     var first = item(meta, videos[0]);
     if (!first || !first.show) return;
@@ -14563,6 +14682,166 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         start: c.start * scale,
         end: c.end * scale
       });
+    });
+  }
+
+  // src/js/lib/watchtime.js
+  function dayKey(d) {
+    var x = d || /* @__PURE__ */new Date();
+    return x.getFullYear() + "-" + ("0" + (x.getMonth() + 1)).slice(-2) + "-" + ("0" + x.getDate()).slice(-2);
+  }
+  function stats() {
+    var s = get("watchStats", null);
+    return s && s.days ? s : {
+      days: {},
+      titles: {},
+      genres: {}
+    };
+  }
+  function add(meta, seconds) {
+    if (!meta || !(seconds > 0) || seconds > 120) return;
+    var s = stats();
+    var d = dayKey();
+    s.days[d] = (s.days[d] || 0) + seconds;
+    var id = meta.id || meta.imdb_id;
+    if (id) {
+      var t2 = s.titles[id] || {
+        name: meta.name || "",
+        type: meta.type || "",
+        sec: 0
+      };
+      t2.sec += seconds;
+      t2.name = meta.name || t2.name;
+      t2.last = Date.now();
+      s.titles[id] = t2;
+    }
+    (meta.genres || meta.genre || []).slice(0, 3).forEach(function (g) {
+      return s.genres[g] = (s.genres[g] || 0) + seconds;
+    });
+    var days = Object.keys(s.days).sort();
+    while (days.length > 120) delete s.days[days.shift()];
+    var ids2 = Object.keys(s.titles).sort(function (a, b) {
+      return (s.titles[a].last || 0) - (s.titles[b].last || 0);
+    });
+    while (ids2.length > 150) delete s.titles[ids2.shift()];
+    set("watchStats", s);
+    addKids(seconds);
+  }
+  function sumDays(s, from) {
+    var total = 0;
+    Object.keys(s.days).forEach(function (k) {
+      if (k >= from) total += s.days[k];
+    });
+    return total;
+  }
+  function summary() {
+    var s = stats();
+    var now = /* @__PURE__ */new Date();
+    var week = new Date(now.getTime() - 6 * 864e5);
+    var month = new Date(now.getFullYear(), now.getMonth(), 1);
+    var top2 = function top2(obj, n, val) {
+      return Object.keys(obj).map(function (k) {
+        return {
+          k: k,
+          v: val(obj[k]),
+          o: obj[k]
+        };
+      }).sort(function (a, b) {
+        return b.v - a.v;
+      }).slice(0, n);
+    };
+    return {
+      today: s.days[dayKey()] || 0,
+      week: sumDays(s, dayKey(week)),
+      month: sumDays(s, dayKey(month)),
+      total: sumDays(s, ""),
+      genres: top2(s.genres, 5, function (x) {
+        return x;
+      }),
+      titles: top2(s.titles, 5, function (x) {
+        return x.sec;
+      }),
+      days: Object.keys(s.days).length
+    };
+  }
+  function reset() {
+    set("watchStats", null);
+  }
+  function kidsLimitMin() {
+    return +settings().kidsLimitMin || 0;
+  }
+  function usage() {
+    var u = settings().kidsUsage;
+    return u && u.day === dayKey() ? u : {
+      day: dayKey(),
+      sec: 0,
+      bonus: 0
+    };
+  }
+  function addKids(seconds) {
+    if (!on() || !kidsLimitMin()) return;
+    var u = usage();
+    u.sec += seconds;
+    saveSettings({
+      kidsUsage: u
+    });
+  }
+  function kidsUsedMin() {
+    return Math.floor(usage().sec / 60);
+  }
+  function kidsLimitReached() {
+    if (!on() || !kidsLimitMin()) return false;
+    var u = usage();
+    return u.sec >= (kidsLimitMin() + (u.bonus || 0)) * 60;
+  }
+  function kidsAddBonus(min) {
+    var u = usage();
+    u.bonus = (u.bonus || 0) + (min || 30);
+    saveSettings({
+      kidsUsage: u
+    });
+  }
+
+  // src/js/views/rating.js
+  function ratingOf(id) {
+    return (get("myRatings", {}) || {})[id] || 0;
+  }
+  function askRating(meta) {
+    if (!meta || !meta.id || settings().askRating === false || ratingOf(meta.id)) return;
+    var LABELS = {
+      10: t("Obra-prima"),
+      9: t("Excelente"),
+      8: t("Muito bom"),
+      7: t("Bom"),
+      6: t("Ok"),
+      5: t("Mais ou menos"),
+      3: t("Ruim"),
+      1: t("Péssimo")
+    };
+    var opts = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map(function (n) {
+      return {
+        label: "★ " + n + (LABELS[n] ? "  ·  " + LABELS[n] : ""),
+        value: n
+      };
+    });
+    opts.push({
+      label: t("Agora não"),
+      value: 0
+    });
+    menu(t("Que nota você dá para {name}?", {
+      name: meta.name || ""
+    }), opts, {
+      center: true,
+      onPick: function onPick(v) {
+        if (!v) return;
+        var all3 = get("myRatings", {}) || {};
+        all3[meta.id] = v;
+        set("myRatings", all3);
+        rate(meta, v);
+        toast(t("Nota {n} salva", {
+          n: v
+        }));
+      }
     });
   }
 
@@ -15289,27 +15568,27 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     function drawStats() {
       if (!alive) return;
       var lines = [];
-      var add = function add(k, v) {
+      var add2 = function add2(k, v) {
         return v && lines.push([k, String(v)]);
       };
       var st = {};
       if (videoEl.isAVPlay && videoEl.stats) st = videoEl.stats();
       var w = st.width || videoEl.videoWidth;
       var hh = st.height || videoEl.videoHeight;
-      add(t("Player"), videoEl.isAVPlay ? "Samsung AVPlay" : "HTML5");
-      add(t("Resolução"), w && hh ? w + "×" + hh + (hh >= 2e3 ? " (4K)" : hh >= 1e3 ? " (1080p)" : hh >= 700 ? " (720p)" : "") : "");
-      add(t("Codec"), st.codec);
-      add("FPS", st.fps ? Math.round(st.fps * 100) / 100 : "");
-      add(t("Taxa do vídeo"), fmtRate(st.bitrate));
-      add(t("Banda da rede"), fmtRate(st.bandwidth));
+      add2(t("Player"), videoEl.isAVPlay ? "Samsung AVPlay" : "HTML5");
+      add2(t("Resolução"), w && hh ? w + "×" + hh + (hh >= 2e3 ? " (4K)" : hh >= 1e3 ? " (1080p)" : hh >= 700 ? " (720p)" : "") : "");
+      add2(t("Codec"), st.codec);
+      add2("FPS", st.fps ? Math.round(st.fps * 100) / 100 : "");
+      add2(t("Taxa do vídeo"), fmtRate(st.bitrate));
+      add2(t("Banda da rede"), fmtRate(st.bandwidth));
       try {
         var b = videoEl.buffered;
         for (var i = 0; i < b.length; i++) {
           if (b.start(i) <= videoEl.currentTime + 1 && b.end(i) >= videoEl.currentTime) {
             var ahead = b.end(i) - videoEl.currentTime;
-            add(t("Carregado à frente"), Math.round(ahead) + " s");
+            add2(t("Carregado à frente"), Math.round(ahead) + " s");
             var now = Date.now();
-            if (lastBuf.t && b.end(i) > lastBuf.end) add(t("Carregando"), ((b.end(i) - lastBuf.end) / ((now - lastBuf.t) / 1e3)).toFixed(1) + "× " + t("a velocidade do vídeo"));
+            if (lastBuf.t && b.end(i) > lastBuf.end) add2(t("Carregando"), ((b.end(i) - lastBuf.end) / ((now - lastBuf.t) / 1e3)).toFixed(1) + "× " + t("a velocidade do vídeo"));
             lastBuf = {
               t: now,
               end: b.end(i)
@@ -15319,10 +15598,10 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       } catch (e) {}
       try {
         var q2 = videoEl.getVideoPlaybackQuality && videoEl.getVideoPlaybackQuality();
-        if (q2 && q2.totalVideoFrames) add(t("Quadros perdidos"), q2.droppedVideoFrames + " / " + q2.totalVideoFrames);
+        if (q2 && q2.totalVideoFrames) add2(t("Quadros perdidos"), q2.droppedVideoFrames + " / " + q2.totalVideoFrames);
       } catch (e) {}
-      add(t("Fonte"), viaServer ? t("Torrent pelo PC") : t("Direto"));
-      add(t("Arquivo"), String(stream && (stream.title || stream.name) || "").split(String.fromCharCode(10))[0].slice(0, 70));
+      add2(t("Fonte"), viaServer ? t("Torrent pelo PC") : t("Direto"));
+      add2(t("Arquivo"), String(stream && (stream.title || stream.name) || "").split(String.fromCharCode(10))[0].slice(0, 70));
       clear(statsEl);
       lines.forEach(function (l) {
         return statsEl.appendChild(h("div", null, [h("b", {
@@ -15474,6 +15753,31 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     var nowTimer = setInterval(function () {
       return alive && !videoEl.paused && sendNowPlaying();
     }, 15e3);
+    var lockShown = false;
+    var timeTimer = setInterval(function () {
+      if (!alive || videoEl.paused || isLive) return;
+      add(meta, 10);
+      if (!lockShown && kidsLimitReached()) kidsLock();
+    }, 1e4);
+    function kidsLock() {
+      lockShown = true;
+      videoEl.pause();
+      var pin = settings().kidsPin;
+      toast(t("Acabou o tempo de hoje ({n} min).", {
+        n: kidsLimitMin()
+      }), 6e3);
+      if (!pin) {
+        pop();
+        return;
+      }
+      pinDialog(t("Acabou o tempo de hoje. PIN dos pais para +30 min"), function (v) {
+        if (v !== pin) return false;
+        kidsAddBonus(30);
+        lockShown = false;
+        videoEl.play();
+        return true;
+      }, t("PIN errado"));
+    }
     var UP_NEXT_SECONDS = 25;
     var UP_NEXT_COUNT = Math.max(3, +settings2.upNextSeconds || 10);
     var upNextTimer = null;
@@ -16722,6 +17026,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           }, 1e4);
         }
         showControls(bar);
+        if (!lockShown && kidsLimitReached()) setTimeout(kidsLock, 300);
       },
       onBack: function onBack() {
         close();
@@ -16729,6 +17034,13 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       },
       destroy: function destroy() {
         alive = false;
+        clearInterval(timeTimer);
+        try {
+          var d = videoEl.duration;
+          if (!opts.isSeries && !isLive && d > 0 && videoEl.currentTime / d >= 0.9) setTimeout(function () {
+            return askRating(meta);
+          }, 500);
+        } catch (e) {}
         clearTimeout(sleepTimer);
         clearInterval(statsTimer);
         clearInterval(nowTimer);
@@ -19713,7 +20025,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     var seasonName = function seasonName(x) {
       return SEASON_LABEL[x.season] + " " + x.year;
     };
-    var add = function add(title, load8, onMore) {
+    var add2 = function add2(title, load8, onMore) {
       return pending2.push(posterRow(rows2, title, load8, onMore));
     };
     var tiles = function tiles(title, list3, cls) {
@@ -19744,7 +20056,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         };
       }), cls);
     };
-    add(t("Esta temporada"), function () {
+    add2(t("Esta temporada"), function () {
       return page(seasonArgs(s));
     }, function () {
       return push(AnimeGridView(t("Esta temporada"), seasonArgs(s)));
@@ -19782,7 +20094,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       art: "landscape-top-anime",
       src: listSource(null, null, "sort: SCORE_DESC")
     }], "discover");
-    add(t("Em alta agora"), function () {
+    add2(t("Em alta agora"), function () {
       return page("sort: TRENDING_DESC");
     }, function () {
       return push(AnimeGridView(t("Em alta agora"), "sort: TRENDING_DESC"));
@@ -19824,7 +20136,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     malList(THEMES, "discover", t("Temas"), true);
     malList(EVERYDAY, "genre", t("Crime e vida cotidiana"));
     malList(STYLES2, "discover", t("Estilos de comédia e romance"));
-    add(t("Filmes de anime"), function () {
+    add2(t("Filmes de anime"), function () {
       return page("format: MOVIE, sort: POPULARITY_DESC");
     }, function () {
       return push(AnimeGridView(t("Filmes de anime"), "format: MOVIE, sort: POPULARITY_DESC"));
@@ -24337,11 +24649,11 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         }
       });
     }
-    var add = function add(title, load8, onMore) {
+    var add2 = function add2(title, load8, onMore) {
       return pending2.push(posterRow3(rows2, title, load8, onMore));
     };
     var seriesRow = function seriesRow(x) {
-      return add(x, function () {
+      return add2(x, function () {
         return searchVolumes(x, 0).then(function (r) {
           return r.items;
         });
@@ -24365,7 +24677,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         text: t("Para ler, adicione suas fontes em Minhas fontes.")
       })]));
     } else {
-      add(t("Novas edições da semana"), function () {
+      add2(t("Novas edições da semana"), function () {
         return newThisWeek(7);
       });
       var pubRow = tileRow(rows2, t("Editoras"), PUBLISHERS.map(function (p) {
@@ -24515,6 +24827,10 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   function openDetails(type, id, opts) {
     push(DetailsView(type, id, opts || {}));
   }
+  function isArabicDub(s) {
+    var txt = [s.name, s.title, s.description].filter(Boolean).join(" ");
+    return /(^|[^a-z])(arabic|arab|ara)([^a-z]|$)|عربي|مدبلج/i.test(txt);
+  }
   function sortedVideos(meta) {
     return (meta.videos || []).filter(function (v) {
       return v && v.id;
@@ -24642,6 +24958,21 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         if (seasons.length) parts.push(t(seasons.length > 1 ? "{n} temporadas" : "{n} temporada", {
           n: seasons.length
         }));
+        var now = Date.now();
+        var next = sortedVideos(meta).filter(function (v) {
+          return v.season !== 0 && v.released && Date.parse(v.released) > now;
+        })[0];
+        if (next) {
+          var days = Math.ceil((Date.parse(next.released) - now) / 864e5);
+          var when = days <= 1 ? t("amanhã") : t("em {n} dias", {
+            n: days
+          });
+          parts.push(t("Próximo episódio {ep} {when} ({date})", {
+            ep: epLabel(next.season, next.episode),
+            when: when,
+            date: formatDate(next.released)
+          }));
+        }
       }
       var metaLine = h("div.details-meta", {
         text: parts.join("  ·  ")
@@ -25216,59 +25547,59 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       var text = (s.name || "") + " " + (s.title || s.description || "") + " " + (s.behaviorHints && s.behaviorHints.filename || "");
       var on2 = streamBadgeSettings();
       var out = [];
-      var add = function add(kind, b) {
+      var add2 = function add2(kind, b) {
         return out.push(Object.assign({
           kind: kind,
           hide: on2[kind] === false
         }, b));
       };
-      if (/2160p|\b4k\b|uhd/i.test(text)) add("quality", {
+      if (/2160p|\b4k\b|uhd/i.test(text)) add2("quality", {
         t: "4K"
-      });else if (/1080p/i.test(text)) add("quality", {
+      });else if (/1080p/i.test(text)) add2("quality", {
         t: "1080p"
-      });else if (/720p/i.test(text)) add("quality", {
+      });else if (/720p/i.test(text)) add2("quality", {
         t: "720p"
       });
-      if (/dolby.?vision|\bdovi\b|\bdv\b/i.test(text)) add("hdr", {
+      if (/dolby.?vision|\bdovi\b|\bdv\b/i.test(text)) add2("hdr", {
         t: "Dolby Vision",
         warn: true
-      });else if (/hdr/i.test(text)) add("hdr", {
+      });else if (/hdr/i.test(text)) add2("hdr", {
         t: "HDR"
       });
-      if (/remux/i.test(text)) add("remux", {
+      if (/remux/i.test(text)) add2("remux", {
         t: "REMUX",
         warn: true
       });
-      if (/\b(hevc|x265|h\.?265)\b/i.test(text)) add("codec", {
+      if (/\b(hevc|x265|h\.?265)\b/i.test(text)) add2("codec", {
         t: "HEVC"
-      });else if (/\bav1\b/i.test(text)) add("codec", {
+      });else if (/\bav1\b/i.test(text)) add2("codec", {
         t: "AV1"
       });
-      if (/atmos/i.test(text)) add("audio", {
+      if (/atmos/i.test(text)) add2("audio", {
         t: "Atmos"
-      });else if (/truehd/i.test(text)) add("audio", {
+      });else if (/truehd/i.test(text)) add2("audio", {
         t: "TrueHD"
-      });else if (/\bdts/i.test(text)) add("audio", {
+      });else if (/\bdts/i.test(text)) add2("audio", {
         t: "DTS"
       });
-      if (/\b7[ .]1\b/.test(text)) add("audio", {
+      if (/\b7[ .]1\b/.test(text)) add2("audio", {
         t: "7.1"
-      });else if (/\b5[ .]1\b/.test(text)) add("audio", {
+      });else if (/\b5[ .]1\b/.test(text)) add2("audio", {
         t: "5.1"
       });
-      if (/arabic|\bara\b|عربي/i.test(text)) add("lang", {
+      if (/arabic|\bara\b|عربي/i.test(text)) add2("lang", {
         t: t("Árabe")
-      });else if (/\bmulti\b/i.test(text)) add("lang", {
+      });else if (/\bmulti\b/i.test(text)) add2("lang", {
         t: "Multi"
       });
       var sz = streamSize(s);
       if (sz) {
         var mb = sz.gb * 1024;
-        add("size", {
+        add2("size", {
           t: sz.gb >= 1 ? sz.gb.toFixed(2).replace(/\.?0+$/, "") + " GB" : Math.round(mb) + " MB"
         });
         var mbps = Math.round(mb * 8 / (runtimeMinutes() * 60));
-        if (mbps > 0) add("bitrate", {
+        if (mbps > 0) add2("bitrate", {
           t: "~" + mbps + " Mbps",
           warn: mbps > 30
         });
@@ -25345,6 +25676,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         smartActive = false;
         clearTimeout(smartTimer);
       }
+      var preferArabic = settings().preferArabicDub === true;
       function smartCandidates() {
         var out = [];
         groups.forEach(function (g, gi) {
@@ -25361,12 +25693,12 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
             });
             out.push({
               s: s,
-              key: [isPack(s) ? 1 : 0, needs ? 1 : 0, warn ? 1 : 0, heavy ? 1 : 0, gi, si]
+              key: [preferArabic && isArabicDub(s) ? 0 : 1, isPack(s) ? 1 : 0, needs ? 1 : 0, warn ? 1 : 0, heavy ? 1 : 0, gi, si]
             });
           });
         });
         out.sort(function (x, y) {
-          for (var i = 0; i < 6; i++) if (x.key[i] !== y.key[i]) return x.key[i] - y.key[i];
+          for (var i = 0; i < 7; i++) if (x.key[i] !== y.key[i]) return x.key[i] - y.key[i];
           return 0;
         });
         return out.map(function (c) {
@@ -25471,6 +25803,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
             }).concat(streams2.filter(function (x) {
               return isPack(x);
             }));
+            if (preferArabic) streams2 = streams2.filter(isArabicDub).concat(streams2.filter(function (x) {
+              return !isArabicDub(x);
+            }));
             g.streams = streams2;
             streams2.forEach(function (s) {
               all3.push(s);
@@ -25523,6 +25858,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           text: b.t
         }));
       });
+      if (settings().preferArabicDub === true && isArabicDub(s)) tags.unshift(h("span.s-tag.ok", {
+        text: t("Árabe")
+      }));
       var shownTitle = dots(s.title || s.description || "").trim();
       var fixedSize = streamSize(s);
       if (fixedSize && fixedSize.fixed) shownTitle = shownTitle.replace(fixedSize.raw, fixedSize.shown);
@@ -26083,7 +26421,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   };
   function mcu(f) {
     var from = lastYear(f) + "-01-01";
-    var pick2 = function pick2(r, type) {
+    var pick3 = function pick3(r, type) {
       return (r && r.results || []).filter(function (x) {
         return type === "tv" ? x.first_air_date : x.release_date;
       }).map(function (x) {
@@ -26101,14 +26439,14 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       "primary_release_date.gte": from,
       language: "en-US"
     }).then(function (r) {
-      return pick2(r, "movie");
+      return pick3(r, "movie");
     }), tmdbGet("discover/tv", {
       with_keywords: MCU_KEYWORD,
       sort_by: "first_air_date.asc",
       "first_air_date.gte": from,
       language: "en-US"
     }).then(function (r) {
-      return pick2(r, "tv");
+      return pick3(r, "tv");
     })]).then(function (lists) {
       var all3 = lists[0].concat(lists[1]).sort(function (a, b) {
         return String(a.date).localeCompare(String(b.date));
@@ -27020,14 +27358,14 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       var used = {};
       var urls = lists.map(function (d, i) {
         var media2 = r && r.data && r.data["l" + i] && r.data["l" + i].media || [];
-        var pick2 = media2.find(function (x) {
+        var pick3 = media2.find(function (x) {
           return x.bannerImage && !used[x.id];
         }) || media2.find(function (x) {
           return !used[x.id];
         });
-        if (!pick2) return "";
-        used[pick2.id] = 1;
-        return pick2.bannerImage || pick2.coverImage && pick2.coverImage.extraLarge || "";
+        if (!pick3) return "";
+        used[pick3.id] = 1;
+        return pick3.bannerImage || pick3.coverImage && pick3.coverImage.extraLarge || "";
       });
       if (urls.some(Boolean)) set("mangaTileArt", {
         at: Date.now(),
@@ -27232,14 +27570,14 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       return push(MangaGridView(label, args));
     };
     var s = seasonNow2();
-    var add = function add(title, args) {
+    var add2 = function add2(title, args) {
       return pending2.push(posterRow4(rows2, title, args, function () {
         return grid(title, args);
       }));
     };
-    add(t("Em alta agora"), "sort: TRENDING_DESC");
-    add(t("Mais populares"), "sort: POPULARITY_DESC");
-    add(t("Lançando agora"), "status: RELEASING, sort: TRENDING_DESC");
+    add2(t("Em alta agora"), "sort: TRENDING_DESC");
+    add2(t("Mais populares"), "sort: POPULARITY_DESC");
+    add2(t("Lançando agora"), "status: RELEASING, sort: TRENDING_DESC");
     var before = pending2.length;
     sourceRows(rows2, "manga").forEach(function (r) {
       return pending2.push(r);
@@ -28228,6 +28566,113 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     };
   }
 
+  // src/js/views/tonight.js
+  var CINEMETA3 = "https://cinemeta-catalogs.strem.io/top/catalog/movie/";
+  var MOODS = [{
+    id: "Comedy",
+    label: "Rir"
+  }, {
+    id: "Action",
+    label: "Ação"
+  }, {
+    id: "Horror",
+    label: "Terror"
+  }, {
+    id: "Thriller",
+    label: "Suspense"
+  }, {
+    id: "Drama",
+    label: "Drama"
+  }, {
+    id: "Sci-Fi",
+    label: "Ficção científica"
+  }, {
+    id: "Romance",
+    label: "Romance"
+  }, {
+    id: "Adventure",
+    label: "Aventura"
+  }, {
+    id: "Animation",
+    label: "Animação"
+  }, {
+    id: "Family",
+    label: "Família"
+  }, {
+    id: "any",
+    label: "Me surpreenda"
+  }];
+  function minutes(m) {
+    var r = String(m.runtime || "");
+    var h2 = /(\d+)\s*h/.exec(r);
+    var mm = /(\d+)\s*min/.exec(r);
+    return (h2 ? +h2[1] * 60 : 0) + (mm ? +mm[1] : 0) || 0;
+  }
+  function pick2(genre, maxMin) {
+    var g = genre === "any" ? MOODS[Math.floor(Math.random() * (MOODS.length - 1))].id : genre;
+    var urls = [CINEMETA3 + "top/genre=" + encodeURIComponent(g) + ".json", CINEMETA3 + "imdbRating/genre=" + encodeURIComponent(g) + ".json"];
+    return Promise.all(urls.map(function (u) {
+      return cachedJSON(u, 6 * 36e5, {
+        quiet: true
+      }).then(function (r) {
+        return r && r.metas || [];
+      }).catch(function () {
+        return [];
+      });
+    })).then(function (lists) {
+      var seen = {};
+      var all3 = [].concat(lists[0], lists[1]).filter(function (m) {
+        return m && m.id && !seen[m.id] && (seen[m.id] = 1);
+      });
+      all3 = filter(all3).filter(function (m) {
+        return !isWatched(m.id);
+      });
+      var fits = all3.filter(function (m) {
+        var n = minutes(m);
+        return !maxMin || n > 0 && n <= maxMin;
+      });
+      var good = fits.filter(function (m) {
+        return +m.imdbRating >= 6.5;
+      });
+      var pool = good.length >= 3 ? good : fits;
+      return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+    });
+  }
+  function openTonight() {
+    var TIMES = [{
+      label: t("Menos de 1h30"),
+      value: 90
+    }, {
+      label: t("Até 2 horas"),
+      value: 120
+    }, {
+      label: t("Até 2h30"),
+      value: 150
+    }, {
+      label: t("Tenho tempo"),
+      value: 0
+    }];
+    menu(t("Quanto tempo você tem?"), TIMES, {
+      onPick: function onPick(maxMin) {
+        return menu(t("Qual é o clima?"), MOODS.map(function (m) {
+          return {
+            label: t(m.label),
+            value: m.id
+          };
+        }), {
+          onPick: function onPick(genre) {
+            toast(t("Procurando um filme..."));
+            pick2(genre, maxMin).then(function (m) {
+              if (!m) return toast(t("Não achei um filme assim. Tente outro clima."));
+              toast("🌙 " + m.name + (m.runtime ? " · " + m.runtime : ""), 3e3);
+              openDetails("movie", m.id);
+            });
+          }
+        });
+      }
+    });
+  }
+
   // src/js/api/nuvioCollections.js
   var TMDB_IMG2 = "https://image.tmdb.org/t/p/w342";
   var files = {};
@@ -28759,7 +29204,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     var count = 0;
     var loading = false;
     var done = false;
-    function add(metas) {
+    function add2(metas) {
       metas.forEach(function (m) {
         if (!m || seen[m.id]) return;
         seen[m.id] = true;
@@ -28784,7 +29229,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       fetchCatalog(entry, count ? {
         skip: count
       } : null).then(function (metas) {
-        add(metas);
+        add2(metas);
         if (!paging || count === before) done = true;
       }).catch(function () {
         done = true;
@@ -28863,7 +29308,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     p.order = list3;
     save2(p);
   }
-  function reset() {
+  function reset2() {
     saveSettings({
       homeRows: null
     });
@@ -28923,7 +29368,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   function items(id) {
     return call4("lists/" + encodeURIComponent(id) + "/items?limit=40").then(function (r) {
       var out = [];
-      var add = function add(x, type) {
+      var add2 = function add2(x, type) {
         return x && x.imdb_id && out.push({
           id: x.imdb_id,
           type: type,
@@ -28933,10 +29378,10 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         });
       };
       (r && r.movies || []).forEach(function (x) {
-        return add(x, "movie");
+        return add2(x, "movie");
       });
       (r && r.shows || []).forEach(function (x) {
-        return add(x, "series");
+        return add2(x, "series");
       });
       return out.sort(function (a, b) {
         return a.rank - b.rank;
@@ -29897,7 +30342,12 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       text: "🔍"
     }), type === "movie" ? t("Buscar filmes") : t("Buscar séries")]), randomButton(function () {
       return rows2;
-    }, type === "movie" ? t("Filme aleatório") : t("Série aleatória"))]));
+    }, type === "movie" ? t("Filme aleatório") : t("Série aleatória")), type === "movie" ? h("div.btn", {
+      focusable: true,
+      onSelect: openTonight
+    }, [h("span.ico", {
+      text: "🌙"
+    }), t("O que ver hoje?")]) : null]));
     var cw = ContinueRow(type === "movie" ? "movie" : "series");
     scroller.appendChild(cw.el);
     scroller.appendChild(rows2);
@@ -30081,7 +30531,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var REPO = "moahmmed597/7M-Samsung";
   var REPO_URL = "https://github.com/" + REPO;
   var VERSION = "1.2.0";
-  var BUILD = "2026-11-30T08:10:43.808Z";
+  var BUILD = "2026-11-30T08:17:25.301Z";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
   var PURGE = "https://purge.jsdelivr.net/gh/" + REPO + "/";
   var FILES = ["package.json", "dist/index.html", "dist/loader.js", "dist/app.js", "dist/app.css", "dist/remote-service.js", "dist/build.json"];
@@ -30758,7 +31208,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       popLayer(layer);
       if (modal.parentNode) modal.parentNode.removeChild(modal);
     };
-    var pick2 = function pick2(f) {
+    var pick3 = function pick3(f) {
       close();
       onPick(f);
     };
@@ -30767,7 +31217,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       cls: current3 ? "" : "checked",
       "data-autofocus": current3 ? null : "",
       onSelect: function onSelect() {
-        return pick2("");
+        return pick3("");
       }
     }, "Aa"));
     avatarGroups().forEach(function (g) {
@@ -30784,7 +31234,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           cls: f === current3 ? "checked" : "",
           "data-autofocus": f === current3 ? "" : null,
           onSelect: function onSelect() {
-            return pick2(f);
+            return pick3(f);
           }
         }, im));
       });
@@ -30912,8 +31362,53 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       debrid: "c-integrations",
       servers: "c-integrations",
       home: "c-appearance",
-      badges: "c-playback"
+      badges: "c-playback",
+      stats: "c-account"
     };
+    function renderStats() {
+      pageHeader(t("Minhas estatísticas"));
+      var sm = summary();
+      var hm = function hm(sec) {
+        var m = Math.round(sec / 60);
+        return m >= 60 ? t("{h} h {m} min", {
+          h: Math.floor(m / 60),
+          m: m % 60
+        }) : t("{m} min", {
+          m: m
+        });
+      };
+      body.appendChild(row3(t("Hoje"), "", hm(sm.today), null));
+      body.appendChild(row3(t("Últimos 7 dias"), "", hm(sm.week), null));
+      body.appendChild(row3(t("Este mês"), "", hm(sm.month), null));
+      body.appendChild(row3(t("Desde o começo"), t("{n} dias com algo assistido", {
+        n: sm.days
+      }), hm(sm.total), null));
+      if (sm.genres.length) {
+        body.appendChild(h("div.set-section", {
+          text: t("Gêneros que você mais vê")
+        }));
+        sm.genres.forEach(function (g, i) {
+          return body.appendChild(row3(i + 1 + ". " + g.k, "", hm(g.v), null));
+        });
+      }
+      if (sm.titles.length) {
+        body.appendChild(h("div.set-section", {
+          text: t("Mais assistidos")
+        }));
+        sm.titles.forEach(function (x, i) {
+          return body.appendChild(row3(i + 1 + ". " + (x.o.name || x.k), x.o.type === "series" ? t("Série") : t("Filme"), hm(x.v), null));
+        });
+      }
+      if (!sm.total) body.appendChild(h("div.hint", {
+        text: t("Ainda não tem nada aqui: assista algo e volte.")
+      }));
+      body.appendChild(row3(t("Zerar estatísticas"), "", "", function () {
+        return confirmDialog(t("Apagar as estatísticas deste perfil?"), t("Apagar"), function () {
+          reset();
+          render();
+        });
+      }));
+    }
     function renderBackup() {
       pageHeader(t("Cópia de segurança"));
       body.appendChild(h("div.hint", {
@@ -31553,7 +32048,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         }));
       });
       body.appendChild(row3(t("Restaurar ordem padrão"), "", "", function () {
-        reset();
+        reset2();
         dropTab("home");
         toast(t("Ordem padrão restaurada"));
         render();
@@ -31756,7 +32251,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         if (keepIndex >= 0 && rows2[keepIndex]) focus(rows2[keepIndex]);else if (wantFocus && rows2[0]) focus(rows2[PARENT[page3] ? 1 : 0] || rows2[0]);
       };
       if (page3.indexOf("c-") !== 0) {
-        if (page3 === "tracking") renderTracking(s);else if (page3 === "debrid") renderDebrid(s);else if (page3 === "servers") renderServers(s);else if (page3 === "home") renderHomePage(s);else if (page3 === "badges") renderBadges(s);else if (page3 === "backup") renderBackup();else renderSkip(s);
+        if (page3 === "tracking") renderTracking(s);else if (page3 === "debrid") renderDebrid(s);else if (page3 === "servers") renderServers(s);else if (page3 === "home") renderHomePage(s);else if (page3 === "badges") renderBadges(s);else if (page3 === "backup") renderBackup();else if (page3 === "stats") renderStats();else renderSkip(s);
         placeFocus();
         return;
       }
@@ -31927,6 +32422,33 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
             }
           });
         }));
+        var LIMITS = [0, 30, 60, 90, 120, 180];
+        var lim = +s.kidsLimitMin || 0;
+        body.appendChild(row3(t("Tempo por dia"), lim ? t("Usado hoje: {n} min. Depois pede o PIN (+30 min).", {
+          n: kidsUsedMin()
+        }) : t("Limite diário de tela no modo infantil"), lim ? t("{n} min", {
+          n: lim
+        }) : t("Sem limite"), function () {
+          if (!s.kidsPin) return toast(t("Coloque um PIN do modo infantil primeiro."), 4e3);
+          askKidsPin(function () {
+            return menu(t("Tempo por dia"), LIMITS.map(function (n) {
+              return {
+                label: n ? t("{n} min", {
+                  n: n
+                }) : t("Sem limite"),
+                value: n,
+                checked: n === lim
+              };
+            }), {
+              onPick: function onPick(v) {
+                saveSettings({
+                  kidsLimitMin: v
+                });
+                render();
+              }
+            });
+          });
+        }));
         var AGE_OPTS = [7, 10, 13];
         body.appendChild(row3(t("Idade máxima"), t("Usa a classificação etária do TMDB (precisa da chave TMDB)"), t("Até {n} anos", {
           n: maxAge()
@@ -32065,6 +32587,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
             isKids: !prof.isKids
           });
           render();
+        }));
+        body.appendChild(row3(t("Minhas estatísticas"), t("Quanto você assistiu, gêneros e títulos favoritos"), "", function () {
+          return openPage("stats");
         }));
         body.appendChild(row3(t("Adicionar perfil"), t("Para outra pessoa, com outra conta Stremio"), "", function () {
           return createProfile();
@@ -32585,6 +33110,18 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         if (s.playerEngine !== "html5" && !available() && !isAndroid()) body.appendChild(h("div.hint.warn-hint", {
           text: t("O player da Samsung (AVPlay) não carregou nesta TV, então o app usa o do navegador e não consegue trocar o áudio. Feche o app e abra de novo pelo TizenBrew; se continuar, avise.")
         }));
+        body.appendChild(row3(t("Pedir nota no fim do filme"), t("Uma nota de 1 a 10 (vai também para o Trakt/Simkl)"), "", function () {
+          saveSettings({
+            askRating: settings().askRating === false
+          });
+          render();
+        }, toggle(s.askRating !== false)));
+        body.appendChild(row3(t("Dublagem árabe primeiro"), t("Fontes dubladas ou com áudio em árabe sobem na lista e na escolha inteligente"), "", function () {
+          saveSettings({
+            preferArabicDub: settings().preferArabicDub !== true
+          });
+          render();
+        }, toggle(s.preferArabicDub === true)));
         body.appendChild(row3(t("Trocar de fonte sozinho"), t("Se a fonte escolhida não tocar, tenta as próximas da lista"), "", function () {
           saveSettings({
             autoFallback: settings().autoFallback !== true
@@ -33004,7 +33541,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       var movieFirst = media2.format === "MOVIE" || ids2 && ids2.media === "MOVIE";
       var types = movieFirst ? ["movie", "series"] : ["series", "movie"];
       var cands = [];
-      var add = function add(id) {
+      var add2 = function add2(id) {
         return types.forEach(function (type) {
           return cands.push({
             type: type,
@@ -33012,9 +33549,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           });
         });
       };
-      if (ids2 && ids2.kitsu) add("kitsu:" + ids2.kitsu);
-      if (ids2 && ids2.imdb) add(ids2.imdb);
-      add("anilist:" + media2.id);
+      if (ids2 && ids2.kitsu) add2("kitsu:" + ids2.kitsu);
+      if (ids2 && ids2.imdb) add2(ids2.imdb);
+      add2("anilist:" + media2.id);
       var usable = cands.filter(function (c) {
         return withResource("meta", c.type, c.id).length > 0;
       });
@@ -33429,7 +33966,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var slideTimer = null;
   var items2 = [];
   var index = 0;
-  function minutes() {
+  function minutes2() {
     var m = +settings().screensaver;
     if (!m && settings().oledProtection) return 5;
     return m || 0;
@@ -33537,7 +34074,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         show2(true);
         return;
       }
-      var m = minutes();
+      var m = minutes2();
       if (!m) return;
       if (playing2()) {
         if (!oled || !isVideoPaused()) lastKey = Date.now();
