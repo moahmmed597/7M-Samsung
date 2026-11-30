@@ -1132,6 +1132,27 @@ export function SettingsView() {
     }
 
     if (page === 'c-appearance') {
+      body.appendChild(h('div.set-section', { text: t('Tamanho e brilho') }));
+      const SCALES = [85, 90, 100, 110, 120].map((n) => ({ id: n, label: n + '%' }));
+      const scCur = SCALES.find((x) => x.id === (+s.uiScale || 100)) || SCALES[2];
+      body.appendChild(
+        row(t('Tamanho da interface'), t('Menor cabe mais coisas na tela; maior fica mais fácil de ler'), scCur.label, () =>
+          menu(t('Tamanho da interface'), SCALES.map((x) => ({ label: x.label, value: x.id, checked: x.id === scCur.id })), {
+            onPick: (v) => {
+              store.saveSettings({ uiScale: v });
+              theme.applyLook(store.settings());
+              render();
+            },
+          })
+        )
+      );
+      body.appendChild(
+        row(t('Brilho nos pôsteres'), t('Um brilho com as cores do pôster em volta do título escolhido'), '', () => {
+          store.saveSettings({ posterGlow: store.settings().posterGlow !== true });
+          theme.applyLook(store.settings());
+          render();
+        }, toggle(s.posterGlow === true))
+      );
       body.appendChild(h('div.set-section', { text: t('Cores e formas') }));
       // The two main looks: navy blue (the default) and pure black.
       const bgNow = s.bgStyle || (s.oled ? 'oled' : 'default');
@@ -1402,6 +1423,28 @@ export function SettingsView() {
           })
         );
 
+      body.appendChild(
+        row(t('Trocar de fonte sozinho'), t('Se a fonte escolhida não tocar, tenta as próximas da lista'), '', () => {
+          store.saveSettings({ autoFallback: store.settings().autoFallback !== true });
+          render();
+        }, toggle(s.autoFallback === true))
+      );
+      const STEPS = [1, 3, 5, 10].map((n) => ({ id: n, label: t('{n} segundos', { n: n }) }));
+      const stCur = STEPS.find((x) => x.id === (+s.seekStep || 10)) || STEPS[3];
+      choose(t('Passo ao avançar e voltar'), t('Quanto cada toque nas setas pula; segurar a tecla acelera'), STEPS, 'seekStep', stCur.id, stCur.label);
+      const NIGHT = [
+        { id: 'off', label: t('Desligado') },
+        { id: 'dim', label: t('Escurecer') },
+        { id: 'warm', label: t('Luz quente') },
+        { id: 'both', label: t('Quente e escuro') },
+      ];
+      const nCur = NIGHT.find((x) => x.id === (s.nightFilter || 'off')) || NIGHT[0];
+      choose(t('Filtro noturno'), t('Uma camada escura ou quente por cima do vídeo, para assistir à noite'), NIGHT, 'nightFilter', nCur.id, nCur.label);
+      if (nCur.id !== 'off') {
+        const NS = [15, 30, 45, 60].map((n) => ({ id: n, label: n + '%' }));
+        const nsCur = NS.find((x) => x.id === (+s.nightStrength || 30)) || NS[1];
+        choose(t('Força do filtro'), '', NS, 'nightStrength', nsCur.id, nsCur.label);
+      }
       body.appendChild(
         row(t('Sugestões no fim'), t('Ao terminar um filme, mostra "Mais como este"'), '', () => {
           store.saveSettings({ postPlay: store.settings().postPlay === false });

@@ -6,7 +6,7 @@ import { h, clear, loadVisibleImages } from '../lib/dom.js';
 import * as nav from '../lib/nav.js';
 import * as store from '../lib/store.js';
 import * as cv from '../api/comicvine.js';
-import { topbar, card, spinnerLine, toast, promptText } from '../ui.js';
+import { topbar, card, spinnerLine, toast, promptText, randomButton } from '../ui.js';
 import * as router from '../router.js';
 import { t } from '../lib/i18n.js';
 import { tileRow, setTileArt } from './anime.js';
@@ -110,6 +110,7 @@ export function ComicsView() {
     h('div.details-buttons', { 'data-group': '' }, [
       h('div.btn', { focusable: true, onSelect: search }, [h('span.ico', { text: '🔍' }), t('Buscar quadrinhos')]),
       h('div.btn', { focusable: true, onSelect: () => openSources('comics') }, [h('span.ico', { text: '📚' }), t('Minhas fontes')]),
+      randomButton(() => scroller, t('Quadrinho aleatório')),
     ])
   );
   const shelves = h('div');

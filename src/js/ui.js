@@ -310,10 +310,41 @@ export function card(item, opts) {
     if (o.overlay.chip) wrap.appendChild(h('div.cw-badge', { text: o.overlay.chip }));
     wrap.appendChild(h('div.cw-info', null, [o.overlay.ep ? h('div.cw-ep', { text: o.overlay.ep }) : null, h('div.cw-title', { text: o.overlay.title || '' })]));
   }
-  return h('div.card', { focusable: true, cls: (o.wide ? 'wide' : '') + (o.overlay ? ' cw' : ''), onSelect: o.onSelect, onFocus: o.onFocus }, [
+  // Poster glow (Settings → Appearance): a blurred copy of the poster behind the focused card,
+  // so the glow takes the poster's own colors. The image is set only on first focus.
+  const glow = src ? h('div.poster-glow') : null;
+  const onFocus = (e) => {
+    if (glow && !glow.__set && document.body.classList.contains('glow-on')) {
+      glow.__set = true;
+      glow.style.backgroundImage = 'url("' + src + '")';
+    }
+    if (o.onFocus) return o.onFocus(e);
+  };
+  return h('div.card', { focusable: true, cls: (o.wide ? 'wide' : '') + (o.overlay ? ' cw' : ''), onSelect: o.onSelect, onFocus: onFocus }, [
+    glow,
     wrap,
     h('div.name', { text: o.title || item.name || '' }),
   ]);
+}
+
+// "Random" button for a tab: opens a random title among the cards already shown in that tab
+// (folders, "See all" and Continue watching are left out).
+export function randomButton(getRoot, label) {
+  return h('div.btn', {
+    focusable: true,
+    onSelect: () => {
+      const root = getRoot();
+      const cards = Array.prototype.filter.call(root.querySelectorAll('.card'), (c) => {
+        if (!c.__select || c.classList.contains('see-all') || c.classList.contains('cw')) return false;
+        return !(c.closest ? c.closest('.nc-row') : null);
+      });
+      if (!cards.length) return toast(t('Espere os títulos carregarem e tente de novo.'));
+      const pick = cards[Math.floor(Math.random() * cards.length)];
+      const name = pick.querySelector('.name');
+      if (name && name.textContent) toast('🎲 ' + name.textContent, 2500);
+      pick.__select();
+    },
+  }, [h('span.ico', { text: '🎲' }), label || t('Aleatório')]);
 }
 
 export function spinnerLine(text) {

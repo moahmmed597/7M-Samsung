@@ -5,7 +5,7 @@
 import { h, clear, loadVisibleImages } from '../lib/dom.js';
 import * as nav from '../lib/nav.js';
 import { postJSON, getJSON } from '../lib/http.js';
-import { topbar, card, spinnerLine, toast, promptText } from '../ui.js';
+import { topbar, card, spinnerLine, toast, promptText, randomButton } from '../ui.js';
 import * as router from '../router.js';
 import * as addons from '../api/addons.js';
 import { openDetails } from './details.js';
@@ -271,6 +271,7 @@ export function AnimeView() {
             if (v) router.push(AnimeGridView('🔍 ' + v, 'search: ' + JSON.stringify(v) + ', sort: SEARCH_MATCH'));
           }),
       }, [h('span.ico', { text: '🔍' }), t('Buscar animes')]),
+      randomButton(() => rows, t('Anime aleatório')),
     ])
   );
   const cw = ContinueRow('anime');

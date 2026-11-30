@@ -2,7 +2,7 @@
 // that kind (directors, actors, studios... for movies; services and networks for series) and the add-on
 // catalogs of that type. Rows load only as they come into view, like the home screen.
 import { h, clear, loadVisibleImages } from '../lib/dom.js';
-import { topbar, spinnerLine } from '../ui.js';
+import { topbar, spinnerLine, randomButton } from '../ui.js';
 import * as router from '../router.js';
 import { t } from '../lib/i18n.js';
 import * as addons from '../api/addons.js';
@@ -29,6 +29,7 @@ function TypeView(type) {
   scroller.appendChild(
     h('div.details-buttons', { 'data-group': '' }, [
       h('div.btn', { focusable: true, onSelect: () => router.push(SearchView(type)) }, [h('span.ico', { text: '🔍' }), type === 'movie' ? t('Buscar filmes') : t('Buscar séries')]),
+      randomButton(() => rows, type === 'movie' ? t('Filme aleatório') : t('Série aleatória')),
     ])
   );
   const cw = ContinueRow(type === 'movie' ? 'movie' : 'series');

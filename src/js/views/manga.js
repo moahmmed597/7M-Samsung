@@ -5,7 +5,7 @@ import { h, clear, loadVisibleImages } from '../lib/dom.js';
 import * as nav from '../lib/nav.js';
 import { postJSON } from '../lib/http.js';
 import * as store from '../lib/store.js';
-import { topbar, card, spinnerLine, toast, promptText } from '../ui.js';
+import { topbar, card, spinnerLine, toast, promptText, randomButton } from '../ui.js';
 import { holdMenu } from './continueRow.js';
 import * as router from '../router.js';
 import { t } from '../lib/i18n.js';
@@ -154,6 +154,7 @@ export function MangaView() {
           }),
       }, [h('span.ico', { text: '🔍' }), t('Buscar mangás')]),
       h('div.btn', { focusable: true, onSelect: () => openSources('manga') }, [h('span.ico', { text: '📚' }), t('Minhas fontes')]),
+      randomButton(() => scroller, t('Mangá aleatório')),
     ])
   );
   const shelves = h('div');

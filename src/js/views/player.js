@@ -145,7 +145,15 @@ function PlayerView(opts) {
   const postBox = h('div.p-postplay', null, [h('div.un-label', { text: t('Mais como este') }), postTrack, h('div.un-buttons', { 'data-group': '' }, [postClose])]);
   // Age notice as a film starts (like Netflix): the rating and, with the parental guide on, why.
   const ageEl = h('div.p-age');
-  const el = h('div.view.player', null, [videoNode, subsEl, overlay, clockEl, skipBox, upNextBox, postBox, spinner, msgEl, ageEl]);
+  // Night filter (Settings → Player): a dim or warm layer over the picture, off by default.
+  const nightEl = h('div.p-night');
+  (function () {
+    const nf = settings.nightFilter || 'off';
+    if (nf === 'off') return (nightEl.style.display = 'none');
+    const a = (+settings.nightStrength || 30) / 100;
+    nightEl.style.backgroundColor = nf === 'warm' ? 'rgba(255,140,30,' + a * 0.6 + ')' : nf === 'both' ? 'rgba(90,40,0,' + a + ')' : 'rgba(0,0,0,' + a + ')';
+  })();
+  const el = h('div.view.player', null, [videoNode, nightEl, subsEl, overlay, clockEl, skipBox, upNextBox, postBox, spinner, msgEl, ageEl]);
 
   const renderer = subs.Renderer(subsEl);
   substyle.apply(subsEl, settings);
@@ -1098,7 +1106,9 @@ function PlayerView(opts) {
       seekRepeats = 0;
     }
     seekRepeats++;
-    const step = seekRepeats > 15 ? 60 : seekRepeats > 5 ? 30 : 10;
+    // Step from Settings → Player (1, 3, 5 or 10 s); holding the key still speeds up.
+    const base = +settings.seekStep || 10;
+    const step = seekRepeats > 20 ? 60 : seekRepeats > 10 ? 30 : seekRepeats > 5 ? Math.max(base, 10) : base;
     seekTarget = Math.max(0, Math.min(d - 2, seekTarget + dir * step));
     bar.classList.add('seeking');
     seekLabel.textContent = fmtTime(seekTarget);

@@ -807,6 +807,11 @@ function DetailsView(type, id, opts) {
   }
 
   function play(video, stream, all, fallbacks) {
+    // Auto fallback (Settings → Player, off by default): a source picked by hand that fails moves on to the next ones.
+    if (!fallbacks && store.settings().autoFallback === true && Array.isArray(all)) {
+      const i = all.indexOf(stream);
+      fallbacks = all.slice(i + 1).concat(i > 0 ? all.slice(0, i) : []).filter((x) => server.isPlayableType(x) && (!server.needsServer(x) || server.isAvailable())).slice(0, 5);
+    }
     const li = stremio.libraryItem(meta.id);
     const resumeMs = li && li.state && li.state.video_id === video.id ? li.state.timeOffset : 0;
     const start = (ms) =>

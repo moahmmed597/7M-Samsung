@@ -6217,7 +6217,30 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Marcar episódios filler": "Mark filler episodes",
     "animefillerlist.com e MyAnimeList: marca filler e misto na lista de episódios": "animefillerlist.com and MyAnimeList: marks filler and mixed episodes in the list",
     "Esconder e pular filler": "Hide and skip filler",
-    "Tira os episódios só de filler da lista e pula eles no próximo episódio": "Removes pure filler episodes from the list and skips them when the next episode plays"
+    "Tira os episódios só de filler da lista e pula eles no próximo episódio": "Removes pure filler episodes from the list and skips them when the next episode plays",
+    "Espere os títulos carregarem e tente de novo.": "Wait for the titles to load and try again.",
+    "Aleatório": "Random",
+    "Anime aleatório": "Random anime",
+    "Livro aleatório": "Random book",
+    "Quadrinho aleatório": "Random comic",
+    "Mangá aleatório": "Random manga",
+    "Filme aleatório": "Random movie",
+    "Série aleatória": "Random series",
+    "Tamanho e brilho": "Size and glow",
+    "Tamanho da interface": "Interface size",
+    "Menor cabe mais coisas na tela; maior fica mais fácil de ler": "Smaller fits more on screen; larger is easier to read",
+    "Brilho nos pôsteres": "Poster glow",
+    "Um brilho com as cores do pôster em volta do título escolhido": "A glow in the poster's own colors around the selected title",
+    "Trocar de fonte sozinho": "Switch source automatically",
+    "Se a fonte escolhida não tocar, tenta as próximas da lista": "If the chosen source does not play, tries the next ones in the list",
+    "Passo ao avançar e voltar": "Seek step",
+    "Quanto cada toque nas setas pula; segurar a tecla acelera": "How far each arrow press jumps; holding the key speeds up",
+    "Escurecer": "Dim",
+    "Luz quente": "Warm light",
+    "Quente e escuro": "Warm and dim",
+    "Filtro noturno": "Night filter",
+    "Uma camada escura ou quente por cima do vídeo, para assistir à noite": "A dark or warm layer over the video for watching at night",
+    "Força do filtro": "Filter strength"
   };
 
   // src/js/lib/i18n-ar.js
@@ -7541,7 +7564,30 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Marcar episódios filler": "تعليم حلقات الحشو",
     "animefillerlist.com e MyAnimeList: marca filler e misto na lista de episódios": "من animefillerlist.com و MyAnimeList: يعلّم الحلقات الحشو والمختلطة في القائمة",
     "Esconder e pular filler": "إخفاء وتخطي الحشو",
-    "Tira os episódios só de filler da lista e pula eles no próximo episódio": "يشيل حلقات الحشو من القائمة ويتخطاها لما تشتغل الحلقة اللي بعدها"
+    "Tira os episódios só de filler da lista e pula eles no próximo episódio": "يشيل حلقات الحشو من القائمة ويتخطاها لما تشتغل الحلقة اللي بعدها",
+    "Espere os títulos carregarem e tente de novo.": "انتظر لين تحمّل الأعمال وجرب مرة ثانية.",
+    "Aleatório": "عشوائي",
+    "Anime aleatório": "أنمي عشوائي",
+    "Livro aleatório": "كتاب عشوائي",
+    "Quadrinho aleatório": "كوميك عشوائي",
+    "Mangá aleatório": "مانجا عشوائية",
+    "Filme aleatório": "فيلم عشوائي",
+    "Série aleatória": "مسلسل عشوائي",
+    "Tamanho e brilho": "الحجم والتوهّج",
+    "Tamanho da interface": "حجم الواجهة",
+    "Menor cabe mais coisas na tela; maior fica mais fácil de ler": "الأصغر يعرض أشياء أكثر، والأكبر أسهل في القراءة",
+    "Brilho nos pôsteres": "توهّج البوسترات",
+    "Um brilho com as cores do pôster em volta do título escolhido": "توهّج بألوان البوستر حول العمل اللي واقف عليه",
+    "Trocar de fonte sozinho": "تبديل المصدر تلقائياً",
+    "Se a fonte escolhida não tocar, tenta as próximas da lista": "إذا المصدر اللي اخترته ما اشتغل، يجرب اللي بعده في القائمة",
+    "Passo ao avançar e voltar": "خطوة التقديم والترجيع",
+    "Quanto cada toque nas setas pula; segurar a tecla acelera": "كم ثانية تنط كل ضغطة على الأسهم، والضغط المطوّل يسرّع",
+    "Escurecer": "تعتيم",
+    "Luz quente": "إضاءة دافية",
+    "Quente e escuro": "دافي ومعتّم",
+    "Filtro noturno": "الفلتر الليلي",
+    "Uma camada escura ou quente por cima do vídeo, para assistir à noite": "طبقة معتّمة أو دافية فوق الفيديو للمشاهدة بالليل",
+    "Força do filtro": "قوة الفلتر"
   };
 
   // src/js/lib/i18n-es.js
@@ -9866,14 +9912,41 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         text: o.overlay.title || ""
       })]));
     }
+    var glow = src ? h("div.poster-glow") : null;
+    var onFocus = function onFocus(e) {
+      if (glow && !glow.__set && document.body.classList.contains("glow-on")) {
+        glow.__set = true;
+        glow.style.backgroundImage = 'url("' + src + '")';
+      }
+      if (o.onFocus) return o.onFocus(e);
+    };
     return h("div.card", {
       focusable: true,
       cls: (o.wide ? "wide" : "") + (o.overlay ? " cw" : ""),
       onSelect: o.onSelect,
-      onFocus: o.onFocus
-    }, [wrap, h("div.name", {
+      onFocus: onFocus
+    }, [glow, wrap, h("div.name", {
       text: o.title || item2.name || ""
     })]);
+  }
+  function randomButton(getRoot, label) {
+    return h("div.btn", {
+      focusable: true,
+      onSelect: function onSelect() {
+        var root2 = getRoot();
+        var cards = Array.prototype.filter.call(root2.querySelectorAll(".card"), function (c) {
+          if (!c.__select || c.classList.contains("see-all") || c.classList.contains("cw")) return false;
+          return !(c.closest ? c.closest(".nc-row") : null);
+        });
+        if (!cards.length) return toast(t("Espere os títulos carregarem e tente de novo."));
+        var pick2 = cards[Math.floor(Math.random() * cards.length)];
+        var name = pick2.querySelector(".name");
+        if (name && name.textContent) toast("🎲 " + name.textContent, 2500);
+        pick2.__select();
+      }
+    }, [h("span.ico", {
+      text: "🎲"
+    }), label || t("Aleatório")]);
   }
   function spinnerLine(text) {
     return h("div.loading-line", null, [h("div.spinner.small"), text]);
@@ -14664,7 +14737,14 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       "data-group": ""
     }, [postClose])]);
     var ageEl = h("div.p-age");
-    var el = h("div.view.player", null, [videoNode, subsEl, overlay2, clockEl, skipBox, upNextBox, postBox, spinner, msgEl, ageEl]);
+    var nightEl = h("div.p-night");
+    (function () {
+      var nf = settings2.nightFilter || "off";
+      if (nf === "off") return nightEl.style.display = "none";
+      var a = (+settings2.nightStrength || 30) / 100;
+      nightEl.style.backgroundColor = nf === "warm" ? "rgba(255,140,30," + a * 0.6 + ")" : nf === "both" ? "rgba(90,40,0," + a + ")" : "rgba(0,0,0," + a + ")";
+    })();
+    var el = h("div.view.player", null, [videoNode, nightEl, subsEl, overlay2, clockEl, skipBox, upNextBox, postBox, spinner, msgEl, ageEl]);
     var renderer = Renderer(subsEl);
     apply2(subsEl, settings2);
     var FITS = [{
@@ -15705,7 +15785,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         seekRepeats = 0;
       }
       seekRepeats++;
-      var step = seekRepeats > 15 ? 60 : seekRepeats > 5 ? 30 : 10;
+      var base3 = +settings2.seekStep || 10;
+      var step = seekRepeats > 20 ? 60 : seekRepeats > 10 ? 30 : seekRepeats > 5 ? Math.max(base3, 10) : base3;
       seekTarget = Math.max(0, Math.min(d - 2, seekTarget + dir * step));
       bar.classList.add("seeking");
       seekLabel.textContent = fmtTime(seekTarget);
@@ -19400,7 +19481,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       }
     }, [h("span.ico", {
       text: "🔍"
-    }), t("Buscar animes")])]));
+    }), t("Buscar animes")]), randomButton(function () {
+      return rows2;
+    }, t("Anime aleatório"))]));
     var cw = ContinueRow("anime");
     scroller.appendChild(cw.el);
     scroller.appendChild(rows2);
@@ -21513,7 +21596,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       }
     }, [h("span.ico", {
       text: "📚"
-    }), t("Minhas fontes")])]));
+    }), t("Minhas fontes")]), randomButton(function () {
+      return scroller;
+    }, t("Livro aleatório"))]));
     var shelves = h("div");
     scroller.appendChild(shelves);
     scroller.appendChild(rows2);
@@ -23979,7 +24064,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       }
     }, [h("span.ico", {
       text: "📚"
-    }), t("Minhas fontes")])]));
+    }), t("Minhas fontes")]), randomButton(function () {
+      return scroller;
+    }, t("Quadrinho aleatório"))]));
     var shelves = h("div");
     scroller.appendChild(shelves);
     scroller.appendChild(rows2);
@@ -25227,6 +25314,12 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       }), h("div.s-tags", null, tags)])]);
     }
     function play(video, stream, all3, fallbacks) {
+      if (!fallbacks && settings().autoFallback === true && Array.isArray(all3)) {
+        var i = all3.indexOf(stream);
+        fallbacks = all3.slice(i + 1).concat(i > 0 ? all3.slice(0, i) : []).filter(function (x) {
+          return isPlayableType(x) && (!needsServer(x) || isAvailable());
+        }).slice(0, 5);
+      }
       var li = libraryItem(meta.id);
       var resumeMs = li && li.state && li.state.video_id === video.id ? li.state.timeOffset : 0;
       var start4 = function start4(ms) {
@@ -26811,7 +26904,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       }
     }, [h("span.ico", {
       text: "📚"
-    }), t("Minhas fontes")])]));
+    }), t("Minhas fontes")]), randomButton(function () {
+      return scroller;
+    }, t("Mangá aleatório"))]));
     var shelves = h("div");
     scroller.appendChild(shelves);
     scroller.appendChild(rows2);
@@ -29550,7 +29645,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       }
     }, [h("span.ico", {
       text: "🔍"
-    }), type === "movie" ? t("Buscar filmes") : t("Buscar séries")])]));
+    }), type === "movie" ? t("Buscar filmes") : t("Buscar séries")]), randomButton(function () {
+      return rows2;
+    }, type === "movie" ? t("Filme aleatório") : t("Série aleatória"))]));
     var cw = ContinueRow(type === "movie" ? "movie" : "series");
     scroller.appendChild(cw.el);
     scroller.appendChild(rows2);
@@ -29734,7 +29831,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var REPO = "moahmmed597/7M-Samsung";
   var REPO_URL = "https://github.com/" + REPO;
   var VERSION = "1.2.0";
-  var BUILD = "2026-11-30T07:51:07.927Z";
+  var BUILD = "2026-11-30T08:00:18.036Z";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
   var PURGE = "https://purge.jsdelivr.net/gh/" + REPO + "/";
   var FILES = ["package.json", "dist/index.html", "dist/loader.js", "dist/app.js", "dist/app.css", "dist/remote-service.js", "dist/build.json"];
@@ -30114,6 +30211,11 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     var bg = s.bgStyle || (s.oled ? "oled" : "default");
     b.classList.toggle("oled", bg === "oled");
     b.classList.toggle("bg-glow", bg === "glow");
+    b.classList.toggle("glow-on", s.posterGlow === true);
+    var z = (+s.uiScale || 100) / 100;
+    b.style.zoom = z === 1 ? "" : String(z);
+    b.style.width = z === 1 ? "" : Math.round(1920 / z) + "px";
+    b.style.height = z === 1 ? "" : Math.round(1080 / z) + "px";
   }
   var BASE2 = THEMES2[0];
   function rgb(hex) {
@@ -31840,6 +31942,42 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       }
       if (page3 === "c-appearance") {
         body.appendChild(h("div.set-section", {
+          text: t("Tamanho e brilho")
+        }));
+        var SCALES2 = [85, 90, 100, 110, 120].map(function (n) {
+          return {
+            id: n,
+            label: n + "%"
+          };
+        });
+        var scCur = SCALES2.find(function (x) {
+          return x.id === (+s.uiScale || 100);
+        }) || SCALES2[2];
+        body.appendChild(row3(t("Tamanho da interface"), t("Menor cabe mais coisas na tela; maior fica mais fácil de ler"), scCur.label, function () {
+          return menu(t("Tamanho da interface"), SCALES2.map(function (x) {
+            return {
+              label: x.label,
+              value: x.id,
+              checked: x.id === scCur.id
+            };
+          }), {
+            onPick: function onPick(v) {
+              saveSettings({
+                uiScale: v
+              });
+              applyLook(settings());
+              render();
+            }
+          });
+        }));
+        body.appendChild(row3(t("Brilho nos pôsteres"), t("Um brilho com as cores do pôster em volta do título escolhido"), "", function () {
+          saveSettings({
+            posterGlow: settings().posterGlow !== true
+          });
+          applyLook(settings());
+          render();
+        }, toggle(s.posterGlow === true)));
+        body.appendChild(h("div.set-section", {
           text: t("Cores e formas")
         }));
         var bgNow = s.bgStyle || (s.oled ? "oled" : "default");
@@ -32197,6 +32335,53 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         if (s.playerEngine !== "html5" && !available() && !isAndroid()) body.appendChild(h("div.hint.warn-hint", {
           text: t("O player da Samsung (AVPlay) não carregou nesta TV, então o app usa o do navegador e não consegue trocar o áudio. Feche o app e abra de novo pelo TizenBrew; se continuar, avise.")
         }));
+        body.appendChild(row3(t("Trocar de fonte sozinho"), t("Se a fonte escolhida não tocar, tenta as próximas da lista"), "", function () {
+          saveSettings({
+            autoFallback: settings().autoFallback !== true
+          });
+          render();
+        }, toggle(s.autoFallback === true)));
+        var STEPS = [1, 3, 5, 10].map(function (n) {
+          return {
+            id: n,
+            label: t("{n} segundos", {
+              n: n
+            })
+          };
+        });
+        var stCur = STEPS.find(function (x) {
+          return x.id === (+s.seekStep || 10);
+        }) || STEPS[3];
+        choose(t("Passo ao avançar e voltar"), t("Quanto cada toque nas setas pula; segurar a tecla acelera"), STEPS, "seekStep", stCur.id, stCur.label);
+        var NIGHT = [{
+          id: "off",
+          label: t("Desligado")
+        }, {
+          id: "dim",
+          label: t("Escurecer")
+        }, {
+          id: "warm",
+          label: t("Luz quente")
+        }, {
+          id: "both",
+          label: t("Quente e escuro")
+        }];
+        var nCur = NIGHT.find(function (x) {
+          return x.id === (s.nightFilter || "off");
+        }) || NIGHT[0];
+        choose(t("Filtro noturno"), t("Uma camada escura ou quente por cima do vídeo, para assistir à noite"), NIGHT, "nightFilter", nCur.id, nCur.label);
+        if (nCur.id !== "off") {
+          var NS = [15, 30, 45, 60].map(function (n) {
+            return {
+              id: n,
+              label: n + "%"
+            };
+          });
+          var nsCur = NS.find(function (x) {
+            return x.id === (+s.nightStrength || 30);
+          }) || NS[1];
+          choose(t("Força do filtro"), "", NS, "nightStrength", nsCur.id, nsCur.label);
+        }
         body.appendChild(row3(t("Sugestões no fim"), t('Ao terminar um filme, mostra "Mais como este"'), "", function () {
           saveSettings({
             postPlay: settings().postPlay === false

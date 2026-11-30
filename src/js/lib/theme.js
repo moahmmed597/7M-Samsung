@@ -65,6 +65,12 @@ export function applyLook(s) {
   const bg = s.bgStyle || (s.oled ? 'oled' : 'default');
   b.classList.toggle('oled', bg === 'oled');
   b.classList.toggle('bg-glow', bg === 'glow');
+  b.classList.toggle('glow-on', s.posterGlow === true);
+  // Interface size: zoom the whole page and widen it back so it still fills the 1920x1080 screen.
+  const z = (+s.uiScale || 100) / 100;
+  b.style.zoom = z === 1 ? '' : String(z);
+  b.style.width = z === 1 ? '' : Math.round(1920 / z) + 'px';
+  b.style.height = z === 1 ? '' : Math.round(1080 / z) + 'px';
 }
 
 const BASE = THEMES[0];
