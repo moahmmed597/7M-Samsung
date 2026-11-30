@@ -1002,6 +1002,12 @@ export function SettingsView() {
           }
         )
       );
+      body.appendChild(
+        row(t('Botão Esconder nos títulos'), t('Mostra o botão 🚫 Esconder na página de cada título (pede confirmação)'), '', () => {
+          store.saveSettings({ hideButton: store.settings().hideButton !== true });
+          render();
+        }, toggle(s.hideButton === true))
+      );
       body.appendChild(row(t('Títulos escondidos'), t('Os que você escondeu pelo botão Esconder'), String(blocked.list().length), () => openPage('hidden')));
       const AGE_OPTS = [7, 10, 13];
       body.appendChild(

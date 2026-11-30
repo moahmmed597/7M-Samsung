@@ -81,7 +81,8 @@ function finishTimeStr(mins) {
 function DetailsView(type, id, opts) {
   const el = h('div.view');
   const bg = h('img.details-bg', { alt: '' });
-  const info = h('div.details-info', null, spinnerLine(t('Carregando...')));
+  // Scrolls with the focus, so a last row of buttons never ends up below the screen.
+  const info = h('div.details-info', { 'data-scroll-y': '', 'data-pad-y': '60' }, spinnerLine(t('Carregando...')));
   const panel = h('div.details-panel');
   el.appendChild(bg);
   el.appendChild(h('div.details-shade'));
@@ -235,8 +236,8 @@ function DetailsView(type, id, opts) {
       linkBtn.lastChild.textContent = t('Ligado ({n})', { n: l.length });
       linkBtn.style.display = '';
     };
-    // Hide this title for good (Settings → Kids mode → Hidden titles undoes it).
-    const hideBtn = h('div.btn', {
+    // Hide this title for good (off unless Settings → Kids mode → "Hide button" is on).
+    const hideBtn = store.settings().hideButton !== true ? null : h('div.btn', {
       focusable: true,
       onSelect: () =>
         confirmDialog(t('Esconder {name} de todas as listas?', { name: meta.name || '' }), t('Esconder'), () => {

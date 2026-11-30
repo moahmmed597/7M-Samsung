@@ -1431,4 +1431,6 @@ export const EN = {
   "Perguntar se quer continuar": "Ask to continue",
   "Ao abrir o app, um cartão no canto pergunta se quer voltar ao último título (some em 12 s)": "When the app opens, a corner card asks whether to resume the last title (gone after 12 s)",
   "Mostrar de novo": "Unhide",
+  "Botão Esconder nos títulos": "Hide button on titles",
+  "Mostra o botão 🚫 Esconder na página de cada título (pede confirmação)": "Shows the 🚫 Hide button on every title's page (asks to confirm)",
 };

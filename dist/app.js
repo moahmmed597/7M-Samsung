@@ -6320,7 +6320,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Os que você escondeu pelo botão Esconder": "The ones you hid with the Hide button",
     "Perguntar se quer continuar": "Ask to continue",
     "Ao abrir o app, um cartão no canto pergunta se quer voltar ao último título (some em 12 s)": "When the app opens, a corner card asks whether to resume the last title (gone after 12 s)",
-    "Mostrar de novo": "Unhide"
+    "Mostrar de novo": "Unhide",
+    "Botão Esconder nos títulos": "Hide button on titles",
+    "Mostra o botão 🚫 Esconder na página de cada título (pede confirmação)": "Shows the 🚫 Hide button on every title's page (asks to confirm)"
   };
 
   // src/js/lib/i18n-ar.js
@@ -7747,7 +7749,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Os que você escondeu pelo botão Esconder": "اللي خفيتها بزر «إخفاء»",
     "Perguntar se quer continuar": "سؤال «تكمل؟»",
     "Ao abrir o app, um cartão no canto pergunta se quer voltar ao último título (some em 12 s)": "لما تفتح التطبيق يطلع كرت في الزاوية يسألك تكمل آخر شي شفته (يختفي بعد 12 ثانية)",
-    "Mostrar de novo": "إظهار"
+    "Mostrar de novo": "إظهار",
+    "Botão Esconder nos títulos": "زر «إخفاء» في صفحة الأعمال",
+    "Mostra o botão 🚫 Esconder na página de cada título (pede confirmação)": "يطلّع زر 🚫 إخفاء في صفحة كل عمل (يطلب تأكيد)"
   };
 
   // src/js/lib/i18n-es.js
@@ -24920,7 +24924,10 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     var bg = h("img.details-bg", {
       alt: ""
     });
-    var info3 = h("div.details-info", null, spinnerLine(t("Carregando...")));
+    var info3 = h("div.details-info", {
+      "data-scroll-y": "",
+      "data-pad-y": "60"
+    }, spinnerLine(t("Carregando...")));
     var panel = h("div.details-panel");
     el.appendChild(bg);
     el.appendChild(h("div.details-shade"));
@@ -25170,7 +25177,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         });
         linkBtn.style.display = "";
       };
-      var hideBtn = h("div.btn", {
+      var hideBtn = settings().hideButton !== true ? null : h("div.btn", {
         focusable: true,
         onSelect: function onSelect() {
           return confirmDialog(t("Esconder {name} de todas as listas?", {
@@ -30681,7 +30688,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var REPO = "moahmmed597/7M-Samsung";
   var REPO_URL = "https://github.com/" + REPO;
   var VERSION = "1.2.0";
-  var BUILD = "2026-11-30T08:37:59.514Z";
+  var BUILD = "2026-11-30T20:25:00.216Z";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
   var PURGE = "https://purge.jsdelivr.net/gh/" + REPO + "/";
   var FILES = ["package.json", "dist/index.html", "dist/loader.js", "dist/app.js", "dist/app.css", "dist/remote-service.js", "dist/build.json"];
@@ -32626,6 +32633,12 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
             });
           });
         }));
+        body.appendChild(row3(t("Botão Esconder nos títulos"), t("Mostra o botão 🚫 Esconder na página de cada título (pede confirmação)"), "", function () {
+          saveSettings({
+            hideButton: settings().hideButton !== true
+          });
+          render();
+        }, toggle(s.hideButton === true)));
         body.appendChild(row3(t("Títulos escondidos"), t("Os que você escondeu pelo botão Esconder"), String(list().length), function () {
           return openPage("hidden");
         }));

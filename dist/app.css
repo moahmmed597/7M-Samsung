@@ -121,7 +121,7 @@ body.oled .hero-shade-bottom { background: linear-gradient(to top, #000 0%, rgba
 .details-bg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; opacity: 0.55; }
 .details-shade { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: linear-gradient(to right, #0b0f19 25%, rgba(11,15,25,0.7) 55%, rgba(11,15,25,0.35) 100%); }
 body.oled .details-shade { background: linear-gradient(to right, #000 25%, rgba(0,0,0,0.75) 55%, rgba(0,0,0,0.4) 100%); }
-.details-info { position: absolute; left: 96px; top: 90px; width: 880px; }
+.details-info { position: absolute; left: 96px; top: 90px; width: 880px; bottom: 0; overflow: hidden; padding-bottom: 40px; box-sizing: border-box; }
 .details-logo { max-width: 600px; max-height: 180px; margin-bottom: 26px; }
 .details-title { font-size: 60px; font-weight: 800; line-height: 1.05; margin-bottom: 22px; }
 .details-meta { font-size: 23px; font-weight: 600; color: rgba(255,255,255,0.8); margin-bottom: 14px; }
