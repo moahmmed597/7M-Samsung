@@ -1451,4 +1451,5 @@ export const AR = {
   "Chave Seekr (recomendado)": "مفتاح Seekr (موصى به)",
   "Ou abra no navegador (mesma rede Wi-Fi): {url}": "أو افتحه في المتصفح (نفس الواي فاي): {url}",
   "Número secreto: {pin}": "الرقم السري: {pin}",
+  "O Seekr não tem imagens para este título.": "Seekr ما عنده صور لهذا العمل.",
 };

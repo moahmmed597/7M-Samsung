@@ -6340,7 +6340,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Coloque a chave Seekr em Ajustes → Integrações (grátis em app.seekr.tv).": "Add the Seekr key in Settings → Integrations (free at app.seekr.tv).",
     "Chave Seekr (recomendado)": "Seekr key (recommended)",
     "Ou abra no navegador (mesma rede Wi-Fi): {url}": "Or open it in a browser (same Wi-Fi): {url}",
-    "Número secreto: {pin}": "Secret number: {pin}"
+    "Número secreto: {pin}": "Secret number: {pin}",
+    "O Seekr não tem imagens para este título.": "Seekr has no pictures for this title."
   };
 
   // src/js/lib/i18n-ar.js
@@ -7787,7 +7788,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Coloque a chave Seekr em Ajustes → Integrações (grátis em app.seekr.tv).": "حط مفتاح Seekr في الإعدادات ← التكاملات (مجاني من app.seekr.tv).",
     "Chave Seekr (recomendado)": "مفتاح Seekr (موصى به)",
     "Ou abra no navegador (mesma rede Wi-Fi): {url}": "أو افتحه في المتصفح (نفس الواي فاي): {url}",
-    "Número secreto: {pin}": "الرقم السري: {pin}"
+    "Número secreto: {pin}": "الرقم السري: {pin}",
+    "O Seekr não tem imagens para este título.": "Seekr ما عنده صور لهذا العمل."
   };
 
   // src/js/lib/i18n-es.js
@@ -16491,15 +16493,28 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     }
     var seekrCues = null;
     var seekrFor = null;
+    var seekrNone = false;
+    var seekrTold = false;
     var tileEl = h("div.seek-tile");
     function loadSeekr() {
       var d = videoEl.duration;
       if (seekrFor === video || !key2() || isLive || !(d > 0) || !isFinite(d)) return;
       seekrFor = video;
       seekrCues = null;
+      seekrNone = false;
+      seekrTold = false;
       var forVideo = video;
       lookup(meta, video, opts.isSeries, d).then(function (cues) {
-        if (alive && forVideo === video && cues.length) seekrCues = cues;
+        if (!alive || forVideo !== video) return;
+        seekrNone = !cues.length;
+        if (!cues.length) return;
+        seekrCues = cues;
+        var seen = {};
+        cues.forEach(function (c) {
+          if (seen[c.url] || Object.keys(seen).length >= 3) return;
+          seen[c.url] = 1;
+          new Image().src = c.url;
+        });
       });
     }
     function showTile(sec, pct) {
@@ -16513,13 +16528,22 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       tileEl.style.backgroundPosition = -c.x + "px " + -c.y + "px";
       var sc = 320 / c.w;
       tileEl.style.transform = tileEl.style.webkitTransform = "scale(" + sc + "," + 180 / c.h + ")";
-      prevBox.style.left = pct + "%";
+      placePreview(pct);
       prevBox.classList.add("show");
       return true;
+    }
+    function placePreview(pct) {
+      var w = bar.offsetWidth || 1;
+      var x = Math.max(160, Math.min(w - 160, pct / 100 * w));
+      prevBox.style.left = x + "px";
     }
     function showPreview(sec, pct) {
       if (settings().seekPreview === false || isLive) return;
       if (seekrCues && showTile(sec, pct)) return;
+      if (seekrNone && !seekrTold && settings().seekPreviewCopy !== true) {
+        seekrTold = true;
+        toast(t("O Seekr não tem imagens para este título."), 3500);
+      }
       if (!previewOn()) return;
       if (tileEl.parentNode) tileEl.parentNode.removeChild(tileEl);
       clearTimeout(prevFree);
@@ -16541,7 +16565,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         prevBox.appendChild(prevVid);
       }
       prevWant = sec;
-      prevBox.style.left = pct + "%";
+      placePreview(pct);
       prevBox.classList.add("show");
       clearTimeout(prevTimer);
       prevTimer = setTimeout(function () {
@@ -31044,7 +31068,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var REPO = "moahmmed597/7M-Samsung";
   var REPO_URL = "https://github.com/" + REPO;
   var VERSION = "1.2.0";
-  var BUILD = "2026-12-03T01:42:49.478Z";
+  var BUILD = "2026-12-03T01:53:51.202Z";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
   var PURGE = "https://purge.jsdelivr.net/gh/" + REPO + "/";
   var FILES = ["package.json", "dist/index.html", "dist/loader.js", "dist/app.js", "dist/app.css", "dist/remote-service.js", "dist/build.json"];

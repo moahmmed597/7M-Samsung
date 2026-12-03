@@ -1451,4 +1451,5 @@ export const EN = {
   "Chave Seekr (recomendado)": "Seekr key (recommended)",
   "Ou abra no navegador (mesma rede Wi-Fi): {url}": "Or open it in a browser (same Wi-Fi): {url}",
   "Número secreto: {pin}": "Secret number: {pin}",
+  "O Seekr não tem imagens para este título.": "Seekr has no pictures for this title.",
 };

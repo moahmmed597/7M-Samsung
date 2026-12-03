@@ -1192,15 +1192,29 @@ function PlayerView(opts) {
   // Seekr.tv picture strips (when the user has a key): instant, no second copy of the video.
   let seekrCues = null;
   let seekrFor = null;
+  let seekrNone = false;
+  let seekrTold = false;
   const tileEl = h('div.seek-tile');
   function loadSeekr() {
     const d = videoEl.duration;
     if (seekrFor === video || !seekr.key() || isLive || !(d > 0) || !isFinite(d)) return;
     seekrFor = video;
     seekrCues = null;
+    seekrNone = false;
+    seekrTold = false;
     const forVideo = video;
     seekr.lookup(meta, video, opts.isSeries, d).then((cues) => {
-      if (alive && forVideo === video && cues.length) seekrCues = cues;
+      if (!alive || forVideo !== video) return;
+      seekrNone = !cues.length;
+      if (!cues.length) return;
+      seekrCues = cues;
+      // Warm up the first picture sheets so the first seek isn't a black box.
+      const seen = {};
+      cues.forEach((c) => {
+        if (seen[c.url] || Object.keys(seen).length >= 3) return;
+        seen[c.url] = 1;
+        new Image().src = c.url;
+      });
     });
   }
   function showTile(sec, pct) {
@@ -1214,13 +1228,24 @@ function PlayerView(opts) {
     tileEl.style.backgroundPosition = -c.x + 'px ' + -c.y + 'px';
     const sc = 320 / c.w;
     tileEl.style.transform = tileEl.style.webkitTransform = 'scale(' + sc + ',' + 180 / c.h + ')';
-    prevBox.style.left = pct + '%';
+    placePreview(pct);
     prevBox.classList.add('show');
     return true;
+  }
+  // Keeps the 320 px box on screen near the start and the end of the bar.
+  function placePreview(pct) {
+    const w = bar.offsetWidth || 1;
+    const x = Math.max(160, Math.min(w - 160, (pct / 100) * w));
+    prevBox.style.left = x + 'px';
   }
   function showPreview(sec, pct) {
     if (store.settings().seekPreview === false || isLive) return;
     if (seekrCues && showTile(sec, pct)) return;
+    // Say once why nothing shows: Seekr has no pictures for this title (and the copy is off).
+    if (seekrNone && !seekrTold && store.settings().seekPreviewCopy !== true) {
+      seekrTold = true;
+      toast(t('O Seekr não tem imagens para este título.'), 3500);
+    }
     if (!previewOn()) return;
     if (tileEl.parentNode) tileEl.parentNode.removeChild(tileEl);
     clearTimeout(prevFree);
@@ -1246,7 +1271,7 @@ function PlayerView(opts) {
       prevBox.appendChild(prevVid);
     }
     prevWant = sec;
-    prevBox.style.left = pct + '%';
+    placePreview(pct);
     prevBox.classList.add('show');
     clearTimeout(prevTimer);
     prevTimer = setTimeout(() => {
