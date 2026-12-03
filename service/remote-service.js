@@ -8,7 +8,7 @@ var http = require('http');
 var os = require('os');
 
 // Bump when the service changes: a running copy compares it with the newest one on GitHub.
-var SERVICE_VERSION = 8;
+var SERVICE_VERSION = 9;
 var PORT = 8095;
 var HOLD_MS = 25000; // long-poll hold time
 var KEEP = 50; // events kept for late pollers
@@ -48,6 +48,13 @@ function fetchHeaders(req) {
   var h = { Accept: 'application/json', 'User-Agent': 'stremio-kai-tizen' };
   var id = String(req.headers['x-client-id'] || '').trim();
   if (id && /^[\w.\-]{1,128}$/.test(id)) h['X-Client-ID'] = id;
+  return h;
+}
+
+// The Seekr key (seek previews) goes only to api.seekr.tv.
+function seekrHeaders(req, host, h) {
+  var k = String(req.headers['x-api-key'] || '').trim();
+  if (host === 'api.seekr.tv' && k && /^[\w.\-]{1,200}$/.test(k)) h['X-API-Key'] = k;
   return h;
 }
 
@@ -128,7 +135,7 @@ function send(res, status, body, type) {
   res.writeHead(status, {
     'Content-Type': type || 'application/json; charset=utf-8',
     'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Headers': 'x-client-id, content-type',
+    'Access-Control-Allow-Headers': 'x-client-id, x-api-key, content-type',
     'Cache-Control': 'no-store'
   });
   res.end(typeof body === 'string' ? body : JSON.stringify(body));
@@ -571,14 +578,15 @@ function handle(req, res) {
     if (!isLocal(req)) return send(res, 403, { error: 'local only' });
     var target = require('url').parse(String(q.url || ''));
     var okHosts = ['api.introdb.app', 'api.aniskip.com', 'arm.haglund.dev', 'api.anime-skip.com', 'api.tiffara.com', 'api.mdblist.com', 'api.subdl.com', 'api.torbox.app', 'api.mangadex.org', 'www.animefillerlist.com'];
-    if (target.protocol !== 'https:' || okHosts.indexOf(target.hostname) < 0) return send(res, 400, { error: 'host not allowed' });
+    var seekrHost = /(^|\.)seekr\.tv$/.test(target.hostname || '');
+    if (target.protocol !== 'https:' || (okHosts.indexOf(target.hostname) < 0 && !seekrHost)) return send(res, 400, { error: 'host not allowed' });
     var isPost = req.method === 'POST';
     // POST only for the Anime-Skip GraphQL endpoint.
     // POST only for the Anime-Skip GraphQL endpoint and TorBox's device sign-in.
     var postOk = (target.hostname === 'api.anime-skip.com' && target.pathname === '/graphql') || (target.hostname === 'api.torbox.app' && target.pathname === '/v1/api/user/auth/device/token');
     if (isPost && !postOk) return send(res, 400, { error: 'post not allowed' });
     var run = function (payload) {
-      var headers = fetchHeaders(req);
+      var headers = seekrHeaders(req, target.hostname, fetchHeaders(req));
       if (isPost) {
         headers['Content-Type'] = 'application/json';
         headers['Content-Length'] = Buffer.byteLength(payload);
@@ -776,7 +784,7 @@ function handle(req, res) {
   if (url.pathname === '/api/keys' && req.method === 'POST') {
     if (q.pin !== PIN) return send(res, 401, { ok: false });
     return readBody(req, function (body) {
-      var allowed = ['traktClientId', 'traktClientSecret', 'simklClientId', 'tmdbKey', 'mdblistKey', 'rpdbKey', 'omdbKey', 'comicvineKey', 'subdlKey', 'animeSkipClientId', 'realDebridKey', 'torboxKey', 'premiumizeKey'];
+      var allowed = ['traktClientId', 'traktClientSecret', 'simklClientId', 'tmdbKey', 'mdblistKey', 'rpdbKey', 'omdbKey', 'comicvineKey', 'subdlKey', 'animeSkipClientId', 'seekrKey', 'realDebridKey', 'torboxKey', 'premiumizeKey'];
       var keys = {};
       var n = 0;
       try {

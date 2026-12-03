@@ -1440,4 +1440,6 @@ export const EN = {
   "Prévia ao avançar": "Preview while seeking",
   "Prévia desligada": "Preview off",
   "Prévia ligada": "Preview on",
+  "Chave Seekr": "Seekr key",
+  "Prévia instantânea ao avançar, como no YouTube (chave grátis em app.seekr.tv)": "Instant preview while seeking, like YouTube (free key at app.seekr.tv)",
 };

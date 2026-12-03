@@ -1440,4 +1440,6 @@ export const AR = {
   "Prévia ao avançar": "صورة وقت التقديم",
   "Prévia desligada": "انطفت الصورة وقت التقديم",
   "Prévia ligada": "اشتغلت الصورة وقت التقديم",
+  "Chave Seekr": "مفتاح Seekr",
+  "Prévia instantânea ao avançar, como no YouTube (chave grátis em app.seekr.tv)": "صورة فورية وقت التقديم مثل يوتيوب (مفتاح مجاني من app.seekr.tv)",
 };

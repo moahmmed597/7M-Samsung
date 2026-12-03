@@ -27,6 +27,7 @@ import * as chapters from '../lib/chapters.js';
 import * as subdl from '../api/subdl.js';
 import { align, rescale } from '../lib/subAlign.js';
 import * as watchtime from '../lib/watchtime.js';
+import * as seekr from '../api/seekr.js';
 import { pinDialog } from './profiles.js';
 import { askRating } from './rating.js';
 
@@ -1179,8 +1180,40 @@ function PlayerView(opts) {
     if (prevVid.parentNode) prevVid.parentNode.removeChild(prevVid);
     prevVid = null;
   }
+  // Seekr.tv picture strips (when the user has a key): instant, no second copy of the video.
+  let seekrCues = null;
+  let seekrFor = null;
+  const tileEl = h('div.seek-tile');
+  function loadSeekr() {
+    const d = videoEl.duration;
+    if (seekrFor === video || !seekr.key() || isLive || !(d > 0) || !isFinite(d)) return;
+    seekrFor = video;
+    seekrCues = null;
+    const forVideo = video;
+    seekr.lookup(meta, video, opts.isSeries, d).then((cues) => {
+      if (alive && forVideo === video && cues.length) seekrCues = cues;
+    });
+  }
+  function showTile(sec, pct) {
+    const c = seekr.cueAt(seekrCues, sec);
+    if (!c) return false;
+    if (prevVid) destroyPreview();
+    if (tileEl.parentNode !== prevBox) prevBox.appendChild(tileEl);
+    tileEl.style.width = c.w + 'px';
+    tileEl.style.height = c.h + 'px';
+    tileEl.style.backgroundImage = 'url("' + c.url + '")';
+    tileEl.style.backgroundPosition = -c.x + 'px ' + -c.y + 'px';
+    const sc = 320 / c.w;
+    tileEl.style.transform = tileEl.style.webkitTransform = 'scale(' + sc + ',' + 180 / c.h + ')';
+    prevBox.style.left = pct + '%';
+    prevBox.classList.add('show');
+    return true;
+  }
   function showPreview(sec, pct) {
+    if (store.settings().seekPreview === false || isLive) return;
+    if (seekrCues && showTile(sec, pct)) return;
     if (!previewOn()) return;
+    if (tileEl.parentNode) tileEl.parentNode.removeChild(tileEl);
     clearTimeout(prevFree);
     if (!prevVid) {
       prevVid = document.createElement('video');
@@ -1229,6 +1262,11 @@ function PlayerView(opts) {
 
   function updateTimes() {
     const d = videoEl.duration;
+    try {
+      if (seekrFor !== video) loadSeekr();
+    } catch (e) {
+      /* set up below; first call can come before */
+    }
     const pos = seekTarget !== null ? seekTarget : videoEl.currentTime;
     const pct = d > 0 && isFinite(d) ? Math.min(100, (pos / d) * 100) : 0;
     posEl.style.width = pct + '%';
