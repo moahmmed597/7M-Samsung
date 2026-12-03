@@ -35,6 +35,16 @@ export function openDetails(type, id, opts) {
   router.push(DetailsView(type, id, opts || {}));
 }
 
+// Quality of a source from its name/title: '4k', '1080', '720', '480' or '' when it doesn't say.
+export function qualityOf(s) {
+  const text = (s.name || '') + ' ' + (s.title || s.description || '') + ' ' + ((s.behaviorHints && s.behaviorHints.filename) || '');
+  if (/2160p|4k|uhd/i.test(text)) return '4k';
+  if (/1080p|fhd|full.?hd/i.test(text)) return '1080';
+  if (/720p|hd/i.test(text)) return '720';
+  if (/480p|576p|360p|sd/i.test(text)) return '480';
+  return '';
+}
+
 // Arabic dubbed / Arabic audio sources (Settings → Player → Arabic dub first).
 export function isArabicDub(s) {
   const txt = [s.name, s.title, s.description].filter(Boolean).join(' ');
@@ -657,7 +667,9 @@ function DetailsView(type, id, opts) {
     clear(panel);
     const head = isSeries() ? epLabel(video.season, video.episode) + ' · ' + (video.name || video.title || '') : t('Fontes');
     const filterBtn = h('div.btn.small', { focusable: true, text: t('Todos ▾'), onSelect: () => filterMenu() });
-    panel.appendChild(h('div.panel-head', { 'data-group': '' }, [h('h2', { text: head }), filterBtn]));
+    // Quality filter next to it (remembered): 4K, 1080p, 720p, 480p or every quality.
+    const qualBtn = h('div.btn.small.qual-btn', { focusable: true, text: '', onSelect: () => qualityMenu() });
+    panel.appendChild(h('div.panel-head', { 'data-group': '' }, [h('h2', { text: head }), qualBtn, filterBtn]));
     const sub = h('div.panel-sub');
     const barFill = h('i');
     panel.appendChild(sub);
@@ -683,6 +695,7 @@ function DetailsView(type, id, opts) {
     const loadingLine = spinnerLine(t('Buscando fontes nos addons...'));
     list.appendChild(loadingLine);
     let filter = 'all';
+    let qual = store.settings().sourceQuality || 'all';
     let pendingCount = srcs.length;
     const all = [];
     let autoFocused = null;
@@ -712,11 +725,11 @@ function DetailsView(type, id, opts) {
           const badges = streamBadges(s);
           const warn = badges.some((b) => b.warn);
           const heavy = badges.some((b) => b.t === '4K' || b.t === 'HDR');
-          out.push({ s: s, key: [preferArabic && isArabicDub(s) ? 0 : 1, isPack(s) ? 1 : 0, needs ? 1 : 0, warn ? 1 : 0, heavy ? 1 : 0, gi, si] });
+          out.push({ s: s, key: [qual === 'all' || qualityOf(s) === qual ? 0 : 1, preferArabic && isArabicDub(s) ? 0 : 1, isPack(s) ? 1 : 0, needs ? 1 : 0, warn ? 1 : 0, heavy ? 1 : 0, gi, si] });
         });
       });
       out.sort((x, y) => {
-        for (let i = 0; i < 7; i++) if (x.key[i] !== y.key[i]) return x.key[i] - y.key[i];
+        for (let i = 0; i < 8; i++) if (x.key[i] !== y.key[i]) return x.key[i] - y.key[i];
         return 0;
       });
       return out.map((c) => c.s);
@@ -752,6 +765,7 @@ function DetailsView(type, id, opts) {
       barFill.style.width = Math.round(((srcs.length - pendingCount) / srcs.length) * 100) + '%';
       const g = groups.find((x) => x.addon.transportUrl === filter);
       filterBtn.textContent = (g ? g.addon.manifest.name : t('Todos')) + ' ▾';
+      qualBtn.textContent = ({ all: t('Qualidade'), '4k': '4K', '1080': '1080p', '720': '720p', '480': '480p' }[qual] || t('Qualidade')) + ' ▾';
     }
 
     function firstVisibleItem() {
@@ -760,8 +774,33 @@ function DetailsView(type, id, opts) {
       return null;
     }
 
+    function qualityShown(el) {
+      return qual === 'all' || el.__q === qual;
+    }
+    function applyQuality(root) {
+      Array.prototype.forEach.call(root.querySelectorAll('.stream'), (el) => (el.style.display = qualityShown(el) ? '' : 'none'));
+    }
+    function qualityMenu() {
+      const count = (q) => all.filter((s) => q === 'all' || qualityOf(s) === q).length;
+      const Q = [
+        { id: 'all', label: t('Todas as qualidades') },
+        { id: '4k', label: '4K' },
+        { id: '1080', label: '1080p (Full HD)' },
+        { id: '720', label: '720p' },
+        { id: '480', label: '480p' },
+      ];
+      menu(t('Qualidade'), Q.map((x) => ({ label: x.label, sub: t('{n} fontes', { n: count(x.id) }), value: x.id, checked: x.id === qual })), {
+        onPick: (v) => {
+          qual = v;
+          store.saveSettings({ sourceQuality: v });
+          applyFilter();
+        },
+      });
+    }
+
     function applyFilter() {
       groups.forEach((g) => (g.el.style.display = filter === 'all' || filter === g.addon.transportUrl ? '' : 'none'));
+      applyQuality(list);
       list.scrollTop = 0;
       status();
       const first = firstVisibleItem();
@@ -803,7 +842,10 @@ function DetailsView(type, id, opts) {
             g.streams = streams;
             streams.forEach((s) => {
               all.push(s);
-              g.el.appendChild(streamItem(s, video, serverOk, all));
+              const item = streamItem(s, video, serverOk, all);
+              item.__q = qualityOf(s);
+              if (!qualityShown(item)) item.style.display = 'none';
+              g.el.appendChild(item);
             });
           }
           // Mantém o foco na primeira fonte (a de maior prioridade) enquanto o usuário não mexer.

@@ -1452,4 +1452,7 @@ export const EN = {
   "Ou abra no navegador (mesma rede Wi-Fi): {url}": "Or open it in a browser (same Wi-Fi): {url}",
   "Número secreto: {pin}": "Secret number: {pin}",
   "O Seekr não tem imagens para este título.": "Seekr has no pictures for this title.",
+  "Todas as qualidades": "All qualities",
+  "Qualidade": "Quality",
+  "Dica: com a chave Seekr (Ajustes → Integrações) a prévia fica instantânea.": "Tip: with the Seekr key (Settings → Integrations) the preview is instant.",
 };

@@ -281,7 +281,6 @@ function PlayerView(opts) {
       .then((res) => {
         if (!alive) return;
         destroyPreview();
-        prevBroken = false;
         mediaUrl = res.url;
         viaServer = res.viaServer;
         log.info('Tocando', mediaUrl);
@@ -1134,7 +1133,7 @@ function PlayerView(opts) {
       { label: '☾  ' + t('Dormir') + (sleepOn ? '  ·  ' + t('Ligado') : ''), value: 'sleep' },
       { label: '◷  ' + t('Hora'), value: 'clock' },
       { label: '⏱  ' + t('Tempo no fim da barra') + ': ' + (s.timeDisplay === 'remaining' ? t('quanto falta') : t('duração total')), value: 'time' },
-      { label: '🖼  ' + t('Prévia ao avançar') + ': ' + (s.seekPreview === false ? t('Desligado') : s.seekPreviewCopy === true ? t('Seekr + cópia do vídeo') : t('Seekr (recomendado)')), value: 'preview' },
+      { label: '🖼  ' + t('Prévia ao avançar') + ': ' + (s.seekPreview === false ? t('Desligado') : t('Ligado')), value: 'preview' },
       { label: 'ℹ  ' + t('Info') + (statsTimer ? '  ·  ' + t('Ligado') : ''), value: 'info' },
     ];
     menu(t('Mais'), items, {
@@ -1148,52 +1147,35 @@ function PlayerView(opts) {
           store.saveSettings({ timeDisplay: store.settings().timeDisplay === 'remaining' ? 'total' : 'remaining' });
           updateTimes();
         } else if (v === 'preview') {
-          const cur = s.seekPreview === false ? 'off' : s.seekPreviewCopy === true ? 'copy' : 'seekr';
-          menu(t('Prévia ao avançar'), [
-            { label: t('Seekr (recomendado)'), sub: seekr.key() ? t('Imagens prontas, instantâneas e leves') : t('Precisa da chave Seekr em Ajustes → Integrações'), value: 'seekr', checked: cur === 'seekr' },
-            { label: t('Seekr + cópia do vídeo'), sub: t('Sem imagem no Seekr, abre uma cópia do vídeo (pesado para a TV)'), value: 'copy', checked: cur === 'copy' },
-            { label: t('Desligado'), value: 'off', checked: cur === 'off' },
-          ], {
-            onPick: (m) => {
-              store.saveSettings({ seekPreview: m !== 'off', seekPreviewCopy: m === 'copy' });
-              if (m !== 'copy') destroyPreview();
-              if (m === 'seekr' && !seekr.key()) toast(t('Coloque a chave Seekr em Ajustes → Integrações (grátis em app.seekr.tv).'), 6000);
-            },
-          });
+          const on = store.settings().seekPreview !== false;
+          store.saveSettings({ seekPreview: !on });
+          if (on) destroyPreview();
+          toast(on ? t('Prévia desligada') : t('Prévia ligada'));
+          if (!on && !seekr.key()) toast(t('Dica: com a chave Seekr (Ajustes → Integrações) a prévia fica instantânea.'), 6000);
         }
       },
     });
   }
 
-  // ---------- Seek preview ----------
-  let prevVid = null;
+  // ---------- Seek preview (no second copy of the video, so nothing extra for the TV) ----------
+  // 1) Seekr.tv picture strips when the user has a key and Seekr knows the title;
+  // 2) frames grabbed from what was already watched (browser player only), instant when going back;
+  // 3) otherwise the video itself jumps as you press, so the screen shows the spot.
   let prevTimer = null;
-  let prevFree = null;
-  let prevBroken = false;
-  let prevWant = 0;
+  let liveTimer = null;
+  let frameTimer = null;
   function previewOn() {
-    // The video-copy preview is heavy for the TV: only when turned on (More → Preview while seeking).
-    return store.settings().seekPreviewCopy === true && store.settings().seekPreview !== false && !prevBroken && !isLive && !!mediaUrl;
+    return store.settings().seekPreview !== false && !isLive;
   }
   function destroyPreview() {
     clearTimeout(prevTimer);
-    clearTimeout(prevFree);
+    clearTimeout(liveTimer);
     prevBox.classList.remove('show');
-    if (!prevVid) return;
-    try {
-      prevVid.removeAttribute('src');
-      prevVid.load();
-    } catch (e) {
-      /* ignore */
-    }
-    if (prevVid.parentNode) prevVid.parentNode.removeChild(prevVid);
-    prevVid = null;
   }
   // Seekr.tv picture strips (when the user has a key): instant, no second copy of the video.
   let seekrCues = null;
   let seekrFor = null;
   let seekrNone = false;
-  let seekrTold = false;
   const tileEl = h('div.seek-tile');
   function loadSeekr() {
     const d = videoEl.duration;
@@ -1201,7 +1183,6 @@ function PlayerView(opts) {
     seekrFor = video;
     seekrCues = null;
     seekrNone = false;
-    seekrTold = false;
     const forVideo = video;
     seekr.lookup(meta, video, opts.isSeries, d).then((cues) => {
       if (!alive || forVideo !== video) return;
@@ -1217,77 +1198,113 @@ function PlayerView(opts) {
       });
     });
   }
-  function showTile(sec, pct) {
-    const c = seekr.cueAt(seekrCues, sec);
-    if (!c) return false;
-    if (prevVid) destroyPreview();
-    if (tileEl.parentNode !== prevBox) prevBox.appendChild(tileEl);
-    tileEl.style.width = c.w + 'px';
-    tileEl.style.height = c.h + 'px';
-    tileEl.style.backgroundImage = 'url("' + c.url + '")';
-    tileEl.style.backgroundPosition = -c.x + 'px ' + -c.y + 'px';
-    const sc = 320 / c.w;
-    tileEl.style.transform = tileEl.style.webkitTransform = 'scale(' + sc + ',' + 180 / c.h + ')';
-    placePreview(pct);
-    prevBox.classList.add('show');
-    return true;
-  }
   // Keeps the 320 px box on screen near the start and the end of the bar.
   function placePreview(pct) {
     const w = bar.offsetWidth || 1;
     const x = Math.max(160, Math.min(w - 160, (pct / 100) * w));
     prevBox.style.left = x + 'px';
   }
-  function showPreview(sec, pct) {
-    if (store.settings().seekPreview === false || isLive) return;
-    if (seekrCues && showTile(sec, pct)) return;
-    // Say once why nothing shows: Seekr has no pictures for this title (and the copy is off).
-    if (seekrNone && !seekrTold && store.settings().seekPreviewCopy !== true) {
-      seekrTold = true;
-      toast(t('O Seekr não tem imagens para este título.'), 3500);
-    }
-    if (!previewOn()) return;
-    if (tileEl.parentNode) tileEl.parentNode.removeChild(tileEl);
-    clearTimeout(prevFree);
-    if (!prevVid) {
-      prevVid = document.createElement('video');
-      prevVid.muted = true;
-      prevVid.preload = 'auto';
-      prevVid.setAttribute('playsinline', '');
-      prevVid.addEventListener('error', () => {
-        // The TV can't open a second copy (one decoder only, or the source refuses): stop trying.
-        prevBroken = true;
-        destroyPreview();
-      });
-      // A fresh copy can't seek before it knows the length: apply the wanted spot once it does.
-      prevVid.addEventListener('loadedmetadata', () => {
-        try {
-          if (prevVid) prevVid.currentTime = prevWant;
-        } catch (e) {
-          /* ignore */
-        }
-      });
-      prevVid.src = mediaUrl;
-      prevBox.appendChild(prevVid);
-    }
-    prevWant = sec;
+  function showOnly(el) {
+    Array.prototype.forEach.call(prevBox.children, (c) => c !== el && prevBox.removeChild(c));
+    if (el.parentNode !== prevBox) prevBox.appendChild(el);
+  }
+  function showTile(sec, pct) {
+    const c = seekr.cueAt(seekrCues, sec);
+    if (!c) return false;
+    showOnly(tileEl);
+    tileEl.style.width = c.w + 'px';
+    tileEl.style.height = c.h + 'px';
+    tileEl.style.backgroundImage = 'url("' + c.url + '")';
+    tileEl.style.backgroundPosition = -c.x + 'px ' + -c.y + 'px';
+    tileEl.style.transform = tileEl.style.webkitTransform = 'scale(' + 320 / c.w + ',' + 180 / c.h + ')';
     placePreview(pct);
     prevBox.classList.add('show');
-    clearTimeout(prevTimer);
-    prevTimer = setTimeout(() => {
+    return true;
+  }
+
+  // 2) Frames of the parts already watched: one small picture every 10 s, taken from the playing
+  // video (the browser player only; Samsung's player draws on its own layer, out of reach).
+  const FRAME_STEP = 10;
+  const FRAME_MAX = 300; // 128x72 each: about 11 MB at most
+  let frames = {};
+  let frameCount = 0;
+  let framesFor = null;
+  let framesBroken = false;
+  const frameView = document.createElement('canvas');
+  frameView.width = 320;
+  frameView.height = 180;
+  frameView.className = 'seek-frame';
+  function grabFrame() {
+    if (framesBroken || videoEl.isAVPlay || isLive || videoEl.paused || seekTarget !== null) return;
+    if (framesFor !== video) {
+      frames = {};
+      frameCount = 0;
+      framesFor = video;
+    }
+    const w = videoEl.videoWidth;
+    if (!w) return;
+    const slot = Math.floor(videoEl.currentTime / FRAME_STEP);
+    if (frames[slot]) return;
+    try {
+      const c = document.createElement('canvas');
+      c.width = 128;
+      c.height = 72;
+      c.getContext('2d').drawImage(videoEl, 0, 0, 128, 72);
+      frames[slot] = c;
+      frameCount++;
+      if (frameCount > FRAME_MAX) {
+        // Drop the one farthest from where we are now.
+        let far = null;
+        Object.keys(frames).forEach((k) => {
+          if (far === null || Math.abs(k - slot) > Math.abs(far - slot)) far = k;
+        });
+        delete frames[far];
+        frameCount--;
+      }
+    } catch (e) {
+      framesBroken = true; // this TV's browser can't draw the video
+    }
+  }
+  function showFrame(sec, pct) {
+    if (framesFor !== video) return false;
+    const slot = Math.floor(sec / FRAME_STEP);
+    const f = frames[slot] || frames[slot - 1] || frames[slot + 1];
+    if (!f) return false;
+    try {
+      frameView.getContext('2d').drawImage(f, 0, 0, 320, 180);
+    } catch (e) {
+      return false;
+    }
+    showOnly(frameView);
+    placePreview(pct);
+    prevBox.classList.add('show');
+    return true;
+  }
+
+  // 3) No picture anywhere: the video itself goes to the spot while you press (one video, no copy).
+  function liveSeek(sec) {
+    prevBox.classList.remove('show');
+    clearTimeout(liveTimer);
+    liveTimer = setTimeout(() => {
+      if (seekTarget === null) return;
       try {
-        if (prevVid && prevVid.readyState >= 1) prevVid.currentTime = sec;
+        videoEl.currentTime = sec;
       } catch (e) {
         /* ignore */
       }
-    }, 180);
+    }, 350);
+  }
+
+  function showPreview(sec, pct) {
+    if (!previewOn()) return;
+    if (seekrCues && showTile(sec, pct)) return;
+    if (showFrame(sec, pct)) return;
+    liveSeek(sec);
   }
   function hidePreview() {
     clearTimeout(prevTimer);
+    clearTimeout(liveTimer);
     prevBox.classList.remove('show');
-    // Free the second copy a little later (seeking again soon reuses it).
-    clearTimeout(prevFree);
-    prevFree = setTimeout(destroyPreview, 8000);
   }
 
   function updatePlayBtn() {
@@ -1422,8 +1439,9 @@ function PlayerView(opts) {
 
   function commitSeek() {
     if (seekTarget === null) return;
+    // Already there when the preview moved the video itself (no second seek).
     try {
-      videoEl.currentTime = seekTarget;
+      if (Math.abs(videoEl.currentTime - seekTarget) > 1) videoEl.currentTime = seekTarget;
     } catch (e) {
       /* ignore */
     }
@@ -2068,6 +2086,7 @@ function PlayerView(opts) {
           if (!videoEl.paused) saveProgress();
         }, SAVE_MS);
         watchTimer = setInterval(watchdog, 2000);
+        frameTimer = setInterval(grabFrame, 2000);
         // Build de desenvolvimento: estado do buffer a cada 10s no log remoto.
         if (__KAI_DEVLOG__) statusTimer = setInterval(() => !videoEl.paused && diag('status'), 10000);
       }
@@ -2104,6 +2123,7 @@ function PlayerView(opts) {
       clearInterval(ticker);
       clearInterval(saveTimer);
       clearInterval(watchTimer);
+      clearInterval(frameTimer);
       clearInterval(statusTimer);
       clearTimeout(hideTimer);
       clearTimeout(seekCommitTimer);

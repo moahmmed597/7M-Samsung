@@ -6341,7 +6341,10 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Chave Seekr (recomendado)": "Seekr key (recommended)",
     "Ou abra no navegador (mesma rede Wi-Fi): {url}": "Or open it in a browser (same Wi-Fi): {url}",
     "Número secreto: {pin}": "Secret number: {pin}",
-    "O Seekr não tem imagens para este título.": "Seekr has no pictures for this title."
+    "O Seekr não tem imagens para este título.": "Seekr has no pictures for this title.",
+    "Todas as qualidades": "All qualities",
+    "Qualidade": "Quality",
+    "Dica: com a chave Seekr (Ajustes → Integrações) a prévia fica instantânea.": "Tip: with the Seekr key (Settings → Integrations) the preview is instant."
   };
 
   // src/js/lib/i18n-ar.js
@@ -7789,7 +7792,10 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Chave Seekr (recomendado)": "مفتاح Seekr (موصى به)",
     "Ou abra no navegador (mesma rede Wi-Fi): {url}": "أو افتحه في المتصفح (نفس الواي فاي): {url}",
     "Número secreto: {pin}": "الرقم السري: {pin}",
-    "O Seekr não tem imagens para este título.": "Seekr ما عنده صور لهذا العمل."
+    "O Seekr não tem imagens para este título.": "Seekr ما عنده صور لهذا العمل.",
+    "Todas as qualidades": "كل الجودات",
+    "Qualidade": "الجودة",
+    "Dica: com a chave Seekr (Ajustes → Integrações) a prévia fica instantânea.": "نصيحة: مع مفتاح Seekr (الإعدادات ← التكاملات) تصير الصورة فورية."
   };
 
   // src/js/lib/i18n-es.js
@@ -15501,7 +15507,6 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       toPlayable(stream, seriesInfo()).then(function (res) {
         if (!alive) return;
         destroyPreview();
-        prevBroken = false;
         mediaUrl = res.url;
         viaServer = res.viaServer;
         log.info("Tocando", mediaUrl);
@@ -16428,7 +16433,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         label: "⏱  " + t("Tempo no fim da barra") + ": " + (s.timeDisplay === "remaining" ? t("quanto falta") : t("duração total")),
         value: "time"
       }, {
-        label: "🖼  " + t("Prévia ao avançar") + ": " + (s.seekPreview === false ? t("Desligado") : s.seekPreviewCopy === true ? t("Seekr + cópia do vídeo") : t("Seekr (recomendado)")),
+        label: "🖼  " + t("Prévia ao avançar") + ": " + (s.seekPreview === false ? t("Desligado") : t("Ligado")),
         value: "preview"
       }, {
         label: "ℹ  " + t("Info") + (statsTimer ? "  ·  " + t("Ligado") : ""),
@@ -16442,59 +16447,31 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
             });
             updateTimes();
           } else if (v === "preview") {
-            var cur = s.seekPreview === false ? "off" : s.seekPreviewCopy === true ? "copy" : "seekr";
-            menu(t("Prévia ao avançar"), [{
-              label: t("Seekr (recomendado)"),
-              sub: key2() ? t("Imagens prontas, instantâneas e leves") : t("Precisa da chave Seekr em Ajustes → Integrações"),
-              value: "seekr",
-              checked: cur === "seekr"
-            }, {
-              label: t("Seekr + cópia do vídeo"),
-              sub: t("Sem imagem no Seekr, abre uma cópia do vídeo (pesado para a TV)"),
-              value: "copy",
-              checked: cur === "copy"
-            }, {
-              label: t("Desligado"),
-              value: "off",
-              checked: cur === "off"
-            }], {
-              onPick: function onPick(m) {
-                saveSettings({
-                  seekPreview: m !== "off",
-                  seekPreviewCopy: m === "copy"
-                });
-                if (m !== "copy") destroyPreview();
-                if (m === "seekr" && !key2()) toast(t("Coloque a chave Seekr em Ajustes → Integrações (grátis em app.seekr.tv)."), 6e3);
-              }
+            var on2 = settings().seekPreview !== false;
+            saveSettings({
+              seekPreview: !on2
             });
+            if (on2) destroyPreview();
+            toast(on2 ? t("Prévia desligada") : t("Prévia ligada"));
+            if (!on2 && !key2()) toast(t("Dica: com a chave Seekr (Ajustes → Integrações) a prévia fica instantânea."), 6e3);
           }
         }
       });
     }
-    var prevVid = null;
     var prevTimer = null;
-    var prevFree = null;
-    var prevBroken = false;
-    var prevWant = 0;
+    var liveTimer = null;
+    var frameTimer = null;
     function previewOn() {
-      return settings().seekPreviewCopy === true && settings().seekPreview !== false && !prevBroken && !isLive && !!mediaUrl;
+      return settings().seekPreview !== false && !isLive;
     }
     function destroyPreview() {
       clearTimeout(prevTimer);
-      clearTimeout(prevFree);
+      clearTimeout(liveTimer);
       prevBox.classList.remove("show");
-      if (!prevVid) return;
-      try {
-        prevVid.removeAttribute("src");
-        prevVid.load();
-      } catch (e) {}
-      if (prevVid.parentNode) prevVid.parentNode.removeChild(prevVid);
-      prevVid = null;
     }
     var seekrCues = null;
     var seekrFor = null;
     var seekrNone = false;
-    var seekrTold = false;
     var tileEl = h("div.seek-tile");
     function loadSeekr() {
       var d = videoEl.duration;
@@ -16502,7 +16479,6 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       seekrFor = video;
       seekrCues = null;
       seekrNone = false;
-      seekrTold = false;
       var forVideo = video;
       lookup(meta, video, opts.isSeries, d).then(function (cues) {
         if (!alive || forVideo !== video) return;
@@ -16517,68 +16493,105 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         });
       });
     }
-    function showTile(sec, pct) {
-      var c = cueAt(seekrCues, sec);
-      if (!c) return false;
-      if (prevVid) destroyPreview();
-      if (tileEl.parentNode !== prevBox) prevBox.appendChild(tileEl);
-      tileEl.style.width = c.w + "px";
-      tileEl.style.height = c.h + "px";
-      tileEl.style.backgroundImage = 'url("' + c.url + '")';
-      tileEl.style.backgroundPosition = -c.x + "px " + -c.y + "px";
-      var sc = 320 / c.w;
-      tileEl.style.transform = tileEl.style.webkitTransform = "scale(" + sc + "," + 180 / c.h + ")";
-      placePreview(pct);
-      prevBox.classList.add("show");
-      return true;
-    }
     function placePreview(pct) {
       var w = bar.offsetWidth || 1;
       var x = Math.max(160, Math.min(w - 160, pct / 100 * w));
       prevBox.style.left = x + "px";
     }
-    function showPreview(sec, pct) {
-      if (settings().seekPreview === false || isLive) return;
-      if (seekrCues && showTile(sec, pct)) return;
-      if (seekrNone && !seekrTold && settings().seekPreviewCopy !== true) {
-        seekrTold = true;
-        toast(t("O Seekr não tem imagens para este título."), 3500);
-      }
-      if (!previewOn()) return;
-      if (tileEl.parentNode) tileEl.parentNode.removeChild(tileEl);
-      clearTimeout(prevFree);
-      if (!prevVid) {
-        prevVid = document.createElement("video");
-        prevVid.muted = true;
-        prevVid.preload = "auto";
-        prevVid.setAttribute("playsinline", "");
-        prevVid.addEventListener("error", function () {
-          prevBroken = true;
-          destroyPreview();
-        });
-        prevVid.addEventListener("loadedmetadata", function () {
-          try {
-            if (prevVid) prevVid.currentTime = prevWant;
-          } catch (e) {}
-        });
-        prevVid.src = mediaUrl;
-        prevBox.appendChild(prevVid);
-      }
-      prevWant = sec;
+    function showOnly(el2) {
+      Array.prototype.forEach.call(prevBox.children, function (c) {
+        return c !== el2 && prevBox.removeChild(c);
+      });
+      if (el2.parentNode !== prevBox) prevBox.appendChild(el2);
+    }
+    function showTile(sec, pct) {
+      var c = cueAt(seekrCues, sec);
+      if (!c) return false;
+      showOnly(tileEl);
+      tileEl.style.width = c.w + "px";
+      tileEl.style.height = c.h + "px";
+      tileEl.style.backgroundImage = 'url("' + c.url + '")';
+      tileEl.style.backgroundPosition = -c.x + "px " + -c.y + "px";
+      tileEl.style.transform = tileEl.style.webkitTransform = "scale(" + 320 / c.w + "," + 180 / c.h + ")";
       placePreview(pct);
       prevBox.classList.add("show");
-      clearTimeout(prevTimer);
-      prevTimer = setTimeout(function () {
+      return true;
+    }
+    var FRAME_STEP = 10;
+    var FRAME_MAX = 300;
+    var frames = {};
+    var frameCount = 0;
+    var framesFor = null;
+    var framesBroken = false;
+    var frameView = document.createElement("canvas");
+    frameView.width = 320;
+    frameView.height = 180;
+    frameView.className = "seek-frame";
+    function grabFrame() {
+      if (framesBroken || videoEl.isAVPlay || isLive || videoEl.paused || seekTarget !== null) return;
+      if (framesFor !== video) {
+        frames = {};
+        frameCount = 0;
+        framesFor = video;
+      }
+      var w = videoEl.videoWidth;
+      if (!w) return;
+      var slot = Math.floor(videoEl.currentTime / FRAME_STEP);
+      if (frames[slot]) return;
+      try {
+        var c = document.createElement("canvas");
+        c.width = 128;
+        c.height = 72;
+        c.getContext("2d").drawImage(videoEl, 0, 0, 128, 72);
+        frames[slot] = c;
+        frameCount++;
+        if (frameCount > FRAME_MAX) {
+          var far = null;
+          Object.keys(frames).forEach(function (k) {
+            if (far === null || Math.abs(k - slot) > Math.abs(far - slot)) far = k;
+          });
+          delete frames[far];
+          frameCount--;
+        }
+      } catch (e) {
+        framesBroken = true;
+      }
+    }
+    function showFrame(sec, pct) {
+      if (framesFor !== video) return false;
+      var slot = Math.floor(sec / FRAME_STEP);
+      var f = frames[slot] || frames[slot - 1] || frames[slot + 1];
+      if (!f) return false;
+      try {
+        frameView.getContext("2d").drawImage(f, 0, 0, 320, 180);
+      } catch (e) {
+        return false;
+      }
+      showOnly(frameView);
+      placePreview(pct);
+      prevBox.classList.add("show");
+      return true;
+    }
+    function liveSeek(sec) {
+      prevBox.classList.remove("show");
+      clearTimeout(liveTimer);
+      liveTimer = setTimeout(function () {
+        if (seekTarget === null) return;
         try {
-          if (prevVid && prevVid.readyState >= 1) prevVid.currentTime = sec;
+          videoEl.currentTime = sec;
         } catch (e) {}
-      }, 180);
+      }, 350);
+    }
+    function showPreview(sec, pct) {
+      if (!previewOn()) return;
+      if (seekrCues && showTile(sec, pct)) return;
+      if (showFrame(sec, pct)) return;
+      liveSeek(sec);
     }
     function hidePreview() {
       clearTimeout(prevTimer);
+      clearTimeout(liveTimer);
       prevBox.classList.remove("show");
-      clearTimeout(prevFree);
-      prevFree = setTimeout(destroyPreview, 8e3);
     }
     function updatePlayBtn() {
       playBtn.innerHTML = videoEl.paused ? '<span class="ico">▶</span>' + t("Tocar") : '<span class="ico">❚❚</span>' + t("Pausar");
@@ -16708,7 +16721,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     function commitSeek() {
       if (seekTarget === null) return;
       try {
-        videoEl.currentTime = seekTarget;
+        if (Math.abs(videoEl.currentTime - seekTarget) > 1) videoEl.currentTime = seekTarget;
       } catch (e) {}
       seekTarget = null;
       bar.classList.remove("seeking");
@@ -17437,6 +17450,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
             if (!videoEl.paused) saveProgress2();
           }, SAVE_MS);
           watchTimer = setInterval(watchdog, 2e3);
+          frameTimer = setInterval(grabFrame, 2e3);
           if ("") statusTimer = setInterval(function () {
             return !videoEl.paused && diag("status");
           }, 1e4);
@@ -17473,6 +17487,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         clearInterval(ticker);
         clearInterval(saveTimer);
         clearInterval(watchTimer);
+        clearInterval(frameTimer);
         clearInterval(statusTimer);
         clearTimeout(hideTimer);
         clearTimeout(seekCommitTimer);
@@ -25251,6 +25266,14 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   function openDetails(type, id, opts) {
     push(DetailsView(type, id, opts || {}));
   }
+  function qualityOf(s) {
+    var text = (s.name || "") + " " + (s.title || s.description || "") + " " + (s.behaviorHints && s.behaviorHints.filename || "");
+    if (/2160p|4k|uhd/i.test(text)) return "4k";
+    if (/1080p|fhd|full.?hd/i.test(text)) return "1080";
+    if (/720p|hd/i.test(text)) return "720";
+    if (/480p|576p|360p|sd/i.test(text)) return "480";
+    return "";
+  }
   function isArabicDub(s) {
     var txt = [s.name, s.title, s.description].filter(Boolean).join(" ");
     return /(^|[^a-z])(arabic|arab|ara)([^a-z]|$)|عربي|مدبلج/i.test(txt);
@@ -26060,11 +26083,18 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           return filterMenu();
         }
       });
+      var qualBtn = h("div.btn.small.qual-btn", {
+        focusable: true,
+        text: "",
+        onSelect: function onSelect() {
+          return qualityMenu();
+        }
+      });
       panel.appendChild(h("div.panel-head", {
         "data-group": ""
       }, [h("h2", {
         text: head
-      }), filterBtn]));
+      }), qualBtn, filterBtn]));
       var sub = h("div.panel-sub");
       var barFill = h("i");
       panel.appendChild(sub);
@@ -26106,6 +26136,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       var loadingLine = spinnerLine(t("Buscando fontes nos addons..."));
       list4.appendChild(loadingLine);
       var filter3 = "all";
+      var qual = settings().sourceQuality || "all";
       var pendingCount = srcs.length;
       var all3 = [];
       var autoFocused = null;
@@ -26135,12 +26166,12 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
             });
             out.push({
               s: s,
-              key: [preferArabic && isArabicDub(s) ? 0 : 1, isPack(s) ? 1 : 0, needs ? 1 : 0, warn ? 1 : 0, heavy ? 1 : 0, gi, si]
+              key: [qual === "all" || qualityOf(s) === qual ? 0 : 1, preferArabic && isArabicDub(s) ? 0 : 1, isPack(s) ? 1 : 0, needs ? 1 : 0, warn ? 1 : 0, heavy ? 1 : 0, gi, si]
             });
           });
         });
         out.sort(function (x, y) {
-          for (var i = 0; i < 7; i++) if (x.key[i] !== y.key[i]) return x.key[i] - y.key[i];
+          for (var i = 0; i < 8; i++) if (x.key[i] !== y.key[i]) return x.key[i] - y.key[i];
           return 0;
         });
         return out.map(function (c) {
@@ -26186,16 +26217,73 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           return x.addon.transportUrl === filter3;
         });
         filterBtn.textContent = (g ? g.addon.manifest.name : t("Todos")) + " ▾";
+        qualBtn.textContent = ({
+          all: t("Qualidade"),
+          "4k": "4K",
+          "1080": "1080p",
+          "720": "720p",
+          "480": "480p"
+        }[qual] || t("Qualidade")) + " ▾";
       }
       function firstVisibleItem() {
         var items3 = list4.querySelectorAll(".stream");
         for (var i = 0; i < items3.length; i++) if (items3[i].offsetParent !== null && !items3[i].classList.contains("disabled")) return items3[i];
         return null;
       }
+      function qualityShown(el2) {
+        return qual === "all" || el2.__q === qual;
+      }
+      function applyQuality(root2) {
+        Array.prototype.forEach.call(root2.querySelectorAll(".stream"), function (el2) {
+          return el2.style.display = qualityShown(el2) ? "" : "none";
+        });
+      }
+      function qualityMenu() {
+        var count = function count(q2) {
+          return all3.filter(function (s) {
+            return q2 === "all" || qualityOf(s) === q2;
+          }).length;
+        };
+        var Q = [{
+          id: "all",
+          label: t("Todas as qualidades")
+        }, {
+          id: "4k",
+          label: "4K"
+        }, {
+          id: "1080",
+          label: "1080p (Full HD)"
+        }, {
+          id: "720",
+          label: "720p"
+        }, {
+          id: "480",
+          label: "480p"
+        }];
+        menu(t("Qualidade"), Q.map(function (x) {
+          return {
+            label: x.label,
+            sub: t("{n} fontes", {
+              n: count(x.id)
+            }),
+            value: x.id,
+            checked: x.id === qual
+          };
+        }), {
+          onPick: function onPick(v) {
+            qual = v;
+            saveSettings({
+              sourceQuality: v
+            });
+            applyFilter();
+          }
+        });
+      }
       function applyFilter() {
         groups.forEach(function (g) {
           return g.el.style.display = filter3 === "all" || filter3 === g.addon.transportUrl ? "" : "none";
         });
+        applyQuality(list4);
         list4.scrollTop = 0;
         status2();
         var first = firstVisibleItem();
@@ -26251,7 +26339,10 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
             g.streams = streams2;
             streams2.forEach(function (s) {
               all3.push(s);
-              g.el.appendChild(streamItem(s, video, serverOk, all3));
+              var item2 = streamItem(s, video, serverOk, all3);
+              item2.__q = qualityOf(s);
+              if (!qualityShown(item2)) item2.style.display = "none";
+              g.el.appendChild(item2);
             });
           }
           if (focusFirst2 && (!autoFocused || current2() === autoFocused)) {
@@ -31068,7 +31159,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var REPO = "moahmmed597/7M-Samsung";
   var REPO_URL = "https://github.com/" + REPO;
   var VERSION = "1.2.0";
-  var BUILD = "2026-12-03T01:53:51.202Z";
+  var BUILD = "2026-12-03T02:01:22.628Z";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
   var PURGE = "https://purge.jsdelivr.net/gh/" + REPO + "/";
   var FILES = ["package.json", "dist/index.html", "dist/loader.js", "dist/app.js", "dist/app.css", "dist/remote-service.js", "dist/build.json"];
