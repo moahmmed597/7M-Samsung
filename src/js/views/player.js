@@ -108,7 +108,9 @@ function PlayerView(opts) {
   const bufEl = h('div.buf');
   const knobEl = h('div.knob');
   const seekLabel = h('div.seek-label');
-  const bar = h('div.p-bar', { focusable: true, onSelect: () => togglePlay() }, [bufEl, posEl, knobEl, seekLabel]);
+  // Picture of the spot you're seeking to (a second, muted copy of the video), above the time label.
+  const prevBox = h('div.seek-preview');
+  const bar = h('div.p-bar', { focusable: true, onSelect: () => togglePlay() }, [bufEl, posEl, knobEl, prevBox, seekLabel]);
   const curTimeEl = h('span');
   const durEl = h('span');
   const playBtn = h('div.btn', { focusable: true, onSelect: () => togglePlay() });
@@ -121,7 +123,9 @@ function PlayerView(opts) {
   const clockBtn = h('div.btn', { focusable: true, html: '<span class="ico">◷</span>' + t('Hora'), onSelect: () => clockMenu() });
   const statsBtn = h('div.btn', { focusable: true, html: '<span class="ico">ℹ</span>' + t('Info'), onSelect: () => toggleStats() });
   const fitBtn = h('div.btn', { focusable: true, html: '<span class="ico">⛶</span>' + t('Tela'), onSelect: () => fitMenu() });
-  const buttons = h('div.p-buttons', { 'data-group': '' }, [playBtn, audioBtn, subsBtn, srcBtn, chapBtn, fitBtn, sleepBtn, clockBtn, statsBtn, nextBtn]);
+  // Screen, chapters, sleep, clock, info and the time display live together under "More".
+  const moreBtn = h('div.btn', { focusable: true, html: '<span class="ico">⋯</span>' + t('Mais'), onSelect: () => moreMenu() });
+  const buttons = h('div.p-buttons', { 'data-group': '' }, [playBtn, audioBtn, subsBtn, srcBtn, moreBtn, nextBtn]);
   const spinner = h('div.p-center', null, h('div.spinner'));
   const msgEl = h('div.p-msg');
   const skipFill = h('i');
@@ -275,6 +279,8 @@ function PlayerView(opts) {
       .toPlayable(stream, seriesInfo())
       .then((res) => {
         if (!alive) return;
+        destroyPreview();
+        prevBroken = false;
         mediaUrl = res.url;
         viaServer = res.viaServer;
         log.info('Tocando', mediaUrl);
@@ -1118,6 +1124,105 @@ function PlayerView(opts) {
     showControls();
   }
 
+  function moreMenu() {
+    const s = store.settings();
+    const sleepOn = sleepBtn.classList.contains('on');
+    const items = [
+      { label: '⛶  ' + t('Tela'), value: 'fit' },
+      { label: '☰  ' + t('Capítulos'), value: 'chap' },
+      { label: '☾  ' + t('Dormir') + (sleepOn ? '  ·  ' + t('Ligado') : ''), value: 'sleep' },
+      { label: '◷  ' + t('Hora'), value: 'clock' },
+      { label: '⏱  ' + t('Tempo no fim da barra') + ': ' + (s.timeDisplay === 'remaining' ? t('quanto falta') : t('duração total')), value: 'time' },
+      { label: '🖼  ' + t('Prévia ao avançar') + ': ' + (s.seekPreview === false ? t('Desligado') : t('Ligado')), value: 'preview' },
+      { label: 'ℹ  ' + t('Info') + (statsTimer ? '  ·  ' + t('Ligado') : ''), value: 'info' },
+    ];
+    menu(t('Mais'), items, {
+      onPick: (v) => {
+        if (v === 'fit') fitMenu();
+        else if (v === 'chap') chaptersMenu();
+        else if (v === 'sleep') sleepMenu();
+        else if (v === 'clock') clockMenu();
+        else if (v === 'info') toggleStats();
+        else if (v === 'time') {
+          store.saveSettings({ timeDisplay: store.settings().timeDisplay === 'remaining' ? 'total' : 'remaining' });
+          updateTimes();
+        } else if (v === 'preview') {
+          const off = store.settings().seekPreview !== false;
+          store.saveSettings({ seekPreview: !off });
+          if (off) destroyPreview();
+          toast(off ? t('Prévia desligada') : t('Prévia ligada'));
+        }
+      },
+    });
+  }
+
+  // ---------- Seek preview ----------
+  let prevVid = null;
+  let prevTimer = null;
+  let prevFree = null;
+  let prevBroken = false;
+  let prevWant = 0;
+  function previewOn() {
+    return store.settings().seekPreview !== false && !prevBroken && !isLive && !!mediaUrl;
+  }
+  function destroyPreview() {
+    clearTimeout(prevTimer);
+    clearTimeout(prevFree);
+    prevBox.classList.remove('show');
+    if (!prevVid) return;
+    try {
+      prevVid.removeAttribute('src');
+      prevVid.load();
+    } catch (e) {
+      /* ignore */
+    }
+    if (prevVid.parentNode) prevVid.parentNode.removeChild(prevVid);
+    prevVid = null;
+  }
+  function showPreview(sec, pct) {
+    if (!previewOn()) return;
+    clearTimeout(prevFree);
+    if (!prevVid) {
+      prevVid = document.createElement('video');
+      prevVid.muted = true;
+      prevVid.preload = 'auto';
+      prevVid.setAttribute('playsinline', '');
+      prevVid.addEventListener('error', () => {
+        // The TV can't open a second copy (one decoder only, or the source refuses): stop trying.
+        prevBroken = true;
+        destroyPreview();
+      });
+      // A fresh copy can't seek before it knows the length: apply the wanted spot once it does.
+      prevVid.addEventListener('loadedmetadata', () => {
+        try {
+          if (prevVid) prevVid.currentTime = prevWant;
+        } catch (e) {
+          /* ignore */
+        }
+      });
+      prevVid.src = mediaUrl;
+      prevBox.appendChild(prevVid);
+    }
+    prevWant = sec;
+    prevBox.style.left = pct + '%';
+    prevBox.classList.add('show');
+    clearTimeout(prevTimer);
+    prevTimer = setTimeout(() => {
+      try {
+        if (prevVid && prevVid.readyState >= 1) prevVid.currentTime = sec;
+      } catch (e) {
+        /* ignore */
+      }
+    }, 180);
+  }
+  function hidePreview() {
+    clearTimeout(prevTimer);
+    prevBox.classList.remove('show');
+    // Free the second copy a little later (seeking again soon reuses it).
+    clearTimeout(prevFree);
+    prevFree = setTimeout(destroyPreview, 8000);
+  }
+
   function updatePlayBtn() {
     playBtn.innerHTML = videoEl.paused ? '<span class="ico">▶</span>' + t('Tocar') : '<span class="ico">❚❚</span>' + t('Pausar');
   }
@@ -1130,7 +1235,10 @@ function PlayerView(opts) {
     knobEl.style.left = pct + '%';
     seekLabel.style.left = pct + '%';
     curTimeEl.textContent = fmtTime(pos);
-    durEl.textContent = isFinite(d) ? fmtTime(d) : '--:--';
+    // End of the bar: the full length, or what is left (Settings via the More menu).
+    if (!isFinite(d)) durEl.textContent = '--:--';
+    else if (store.settings().timeDisplay === 'remaining') durEl.textContent = '−' + fmtTime(Math.max(0, d - pos));
+    else durEl.textContent = fmtTime(d);
     try {
       const b = videoEl.buffered;
       for (let i = 0; i < b.length; i++) {
@@ -1233,6 +1341,7 @@ function PlayerView(opts) {
     seekTarget = Math.max(0, Math.min(d - 2, seekTarget + dir * step));
     bar.classList.add('seeking');
     seekLabel.textContent = fmtTime(seekTarget);
+    showPreview(seekTarget, Math.min(100, (seekTarget / d) * 100));
     showControls(bar);
     updateTimes();
     clearTimeout(seekCommitTimer);
@@ -1248,6 +1357,7 @@ function PlayerView(opts) {
     }
     seekTarget = null;
     bar.classList.remove('seeking');
+    hidePreview();
     if (videoEl.paused) videoEl.play();
     scheduleHide();
   }
@@ -1256,6 +1366,7 @@ function PlayerView(opts) {
     clearTimeout(seekCommitTimer);
     seekTarget = null;
     bar.classList.remove('seeking');
+    hidePreview();
     updateTimes();
   }
 
@@ -1905,6 +2016,7 @@ function PlayerView(opts) {
       pendingErr = null;
       if (errMenu) errMenu.close();
       clearInterval(timeTimer);
+      destroyPreview();
       // Rate after watching: a film watched to the end (once per film).
       try {
         const d = videoEl.duration;

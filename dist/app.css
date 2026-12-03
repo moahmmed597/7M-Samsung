@@ -1075,3 +1075,6 @@ body.glow-on .card .poster-wrap { z-index: 1; }
 .resume-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: rgba(255,255,255,0.1); }
 .resume-bar i { display: block; height: 100%; width: 100%; background: #2f5bd3; }
 [dir="rtl"] .resume-card { right: auto; left: 48px; }
+.seek-preview { position: absolute; bottom: 64px; width: 320px; height: 180px; margin-left: -160px; border-radius: 10px; overflow: hidden; background: #000; border: 3px solid rgba(255,255,255,0.85); display: none; box-shadow: 0 6px 20px rgba(0,0,0,0.6); }
+.seek-preview.show { display: block; }
+.seek-preview video { width: 100%; height: 100%; object-fit: cover; display: block; }

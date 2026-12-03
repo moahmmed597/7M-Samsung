@@ -1433,4 +1433,11 @@ export const AR = {
   "Mostrar de novo": "إظهار",
   "Botão Esconder nos títulos": "زر «إخفاء» في صفحة الأعمال",
   "Mostra o botão 🚫 Esconder na página de cada título (pede confirmação)": "يطلّع زر 🚫 إخفاء في صفحة كل عمل (يطلب تأكيد)",
+  "Mais": "المزيد",
+  "Tempo no fim da barra": "الوقت آخر الشريط",
+  "quanto falta": "كم باقي",
+  "duração total": "المدة كاملة",
+  "Prévia ao avançar": "صورة وقت التقديم",
+  "Prévia desligada": "انطفت الصورة وقت التقديم",
+  "Prévia ligada": "اشتغلت الصورة وقت التقديم",
 };

@@ -1433,4 +1433,11 @@ export const EN = {
   "Mostrar de novo": "Unhide",
   "Botão Esconder nos títulos": "Hide button on titles",
   "Mostra o botão 🚫 Esconder na página de cada título (pede confirmação)": "Shows the 🚫 Hide button on every title's page (asks to confirm)",
+  "Mais": "More",
+  "Tempo no fim da barra": "Time at the end of the bar",
+  "quanto falta": "time left",
+  "duração total": "full length",
+  "Prévia ao avançar": "Preview while seeking",
+  "Prévia desligada": "Preview off",
+  "Prévia ligada": "Preview on",
 };

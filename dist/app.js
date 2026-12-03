@@ -6322,7 +6322,14 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Ao abrir o app, um cartão no canto pergunta se quer voltar ao último título (some em 12 s)": "When the app opens, a corner card asks whether to resume the last title (gone after 12 s)",
     "Mostrar de novo": "Unhide",
     "Botão Esconder nos títulos": "Hide button on titles",
-    "Mostra o botão 🚫 Esconder na página de cada título (pede confirmação)": "Shows the 🚫 Hide button on every title's page (asks to confirm)"
+    "Mostra o botão 🚫 Esconder na página de cada título (pede confirmação)": "Shows the 🚫 Hide button on every title's page (asks to confirm)",
+    "Mais": "More",
+    "Tempo no fim da barra": "Time at the end of the bar",
+    "quanto falta": "time left",
+    "duração total": "full length",
+    "Prévia ao avançar": "Preview while seeking",
+    "Prévia desligada": "Preview off",
+    "Prévia ligada": "Preview on"
   };
 
   // src/js/lib/i18n-ar.js
@@ -7751,7 +7758,14 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Ao abrir o app, um cartão no canto pergunta se quer voltar ao último título (some em 12 s)": "لما تفتح التطبيق يطلع كرت في الزاوية يسألك تكمل آخر شي شفته (يختفي بعد 12 ثانية)",
     "Mostrar de novo": "إظهار",
     "Botão Esconder nos títulos": "زر «إخفاء» في صفحة الأعمال",
-    "Mostra o botão 🚫 Esconder na página de cada título (pede confirmação)": "يطلّع زر 🚫 إخفاء في صفحة كل عمل (يطلب تأكيد)"
+    "Mostra o botão 🚫 Esconder na página de cada título (pede confirmação)": "يطلّع زر 🚫 إخفاء في صفحة كل عمل (يطلب تأكيد)",
+    "Mais": "المزيد",
+    "Tempo no fim da barra": "الوقت آخر الشريط",
+    "quanto falta": "كم باقي",
+    "duração total": "المدة كاملة",
+    "Prévia ao avançar": "صورة وقت التقديم",
+    "Prévia desligada": "انطفت الصورة وقت التقديم",
+    "Prévia ligada": "اشتغلت الصورة وقت التقديم"
   };
 
   // src/js/lib/i18n-es.js
@@ -15065,12 +15079,13 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     var bufEl = h("div.buf");
     var knobEl = h("div.knob");
     var seekLabel = h("div.seek-label");
+    var prevBox = h("div.seek-preview");
     var bar = h("div.p-bar", {
       focusable: true,
       onSelect: function onSelect() {
         return togglePlay();
       }
-    }, [bufEl, posEl, knobEl, seekLabel]);
+    }, [bufEl, posEl, knobEl, prevBox, seekLabel]);
     var curTimeEl = h("span");
     var durEl = h("span");
     var playBtn = h("div.btn", {
@@ -15142,9 +15157,16 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         return fitMenu();
       }
     });
+    var moreBtn = h("div.btn", {
+      focusable: true,
+      html: '<span class="ico">⋯</span>' + t("Mais"),
+      onSelect: function onSelect() {
+        return moreMenu();
+      }
+    });
     var buttons = h("div.p-buttons", {
       "data-group": ""
-    }, [playBtn, audioBtn, subsBtn, srcBtn, chapBtn, fitBtn, sleepBtn, clockBtn, statsBtn, nextBtn]);
+    }, [playBtn, audioBtn, subsBtn, srcBtn, moreBtn, nextBtn]);
     var spinner = h("div.p-center", null, h("div.spinner"));
     var msgEl = h("div.p-msg");
     var skipFill = h("i");
@@ -15353,6 +15375,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       hideSkip();
       toPlayable(stream, seriesInfo()).then(function (res) {
         if (!alive) return;
+        destroyPreview();
+        prevBroken = false;
         mediaUrl = res.url;
         viaServer = res.viaServer;
         log.info("Tocando", mediaUrl);
@@ -16260,6 +16284,105 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       if (videoEl.paused) videoEl.play();else videoEl.pause();
       showControls();
     }
+    function moreMenu() {
+      var s = settings();
+      var sleepOn = sleepBtn.classList.contains("on");
+      var items3 = [{
+        label: "⛶  " + t("Tela"),
+        value: "fit"
+      }, {
+        label: "☰  " + t("Capítulos"),
+        value: "chap"
+      }, {
+        label: "☾  " + t("Dormir") + (sleepOn ? "  ·  " + t("Ligado") : ""),
+        value: "sleep"
+      }, {
+        label: "◷  " + t("Hora"),
+        value: "clock"
+      }, {
+        label: "⏱  " + t("Tempo no fim da barra") + ": " + (s.timeDisplay === "remaining" ? t("quanto falta") : t("duração total")),
+        value: "time"
+      }, {
+        label: "🖼  " + t("Prévia ao avançar") + ": " + (s.seekPreview === false ? t("Desligado") : t("Ligado")),
+        value: "preview"
+      }, {
+        label: "ℹ  " + t("Info") + (statsTimer ? "  ·  " + t("Ligado") : ""),
+        value: "info"
+      }];
+      menu(t("Mais"), items3, {
+        onPick: function onPick(v) {
+          if (v === "fit") fitMenu();else if (v === "chap") chaptersMenu();else if (v === "sleep") sleepMenu();else if (v === "clock") clockMenu();else if (v === "info") toggleStats();else if (v === "time") {
+            saveSettings({
+              timeDisplay: settings().timeDisplay === "remaining" ? "total" : "remaining"
+            });
+            updateTimes();
+          } else if (v === "preview") {
+            var off = settings().seekPreview !== false;
+            saveSettings({
+              seekPreview: !off
+            });
+            if (off) destroyPreview();
+            toast(off ? t("Prévia desligada") : t("Prévia ligada"));
+          }
+        }
+      });
+    }
+    var prevVid = null;
+    var prevTimer = null;
+    var prevFree = null;
+    var prevBroken = false;
+    var prevWant = 0;
+    function previewOn() {
+      return settings().seekPreview !== false && !prevBroken && !isLive && !!mediaUrl;
+    }
+    function destroyPreview() {
+      clearTimeout(prevTimer);
+      clearTimeout(prevFree);
+      prevBox.classList.remove("show");
+      if (!prevVid) return;
+      try {
+        prevVid.removeAttribute("src");
+        prevVid.load();
+      } catch (e) {}
+      if (prevVid.parentNode) prevVid.parentNode.removeChild(prevVid);
+      prevVid = null;
+    }
+    function showPreview(sec, pct) {
+      if (!previewOn()) return;
+      clearTimeout(prevFree);
+      if (!prevVid) {
+        prevVid = document.createElement("video");
+        prevVid.muted = true;
+        prevVid.preload = "auto";
+        prevVid.setAttribute("playsinline", "");
+        prevVid.addEventListener("error", function () {
+          prevBroken = true;
+          destroyPreview();
+        });
+        prevVid.addEventListener("loadedmetadata", function () {
+          try {
+            if (prevVid) prevVid.currentTime = prevWant;
+          } catch (e) {}
+        });
+        prevVid.src = mediaUrl;
+        prevBox.appendChild(prevVid);
+      }
+      prevWant = sec;
+      prevBox.style.left = pct + "%";
+      prevBox.classList.add("show");
+      clearTimeout(prevTimer);
+      prevTimer = setTimeout(function () {
+        try {
+          if (prevVid && prevVid.readyState >= 1) prevVid.currentTime = sec;
+        } catch (e) {}
+      }, 180);
+    }
+    function hidePreview() {
+      clearTimeout(prevTimer);
+      prevBox.classList.remove("show");
+      clearTimeout(prevFree);
+      prevFree = setTimeout(destroyPreview, 8e3);
+    }
     function updatePlayBtn() {
       playBtn.innerHTML = videoEl.paused ? '<span class="ico">▶</span>' + t("Tocar") : '<span class="ico">❚❚</span>' + t("Pausar");
     }
@@ -16271,7 +16394,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       knobEl.style.left = pct + "%";
       seekLabel.style.left = pct + "%";
       curTimeEl.textContent = fmtTime(pos);
-      durEl.textContent = isFinite(d) ? fmtTime(d) : "--:--";
+      if (!isFinite(d)) durEl.textContent = "--:--";else if (settings().timeDisplay === "remaining") durEl.textContent = "−" + fmtTime(Math.max(0, d - pos));else durEl.textContent = fmtTime(d);
       try {
         var b = videoEl.buffered;
         for (var i = 0; i < b.length; i++) {
@@ -16376,6 +16499,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       seekTarget = Math.max(0, Math.min(d - 2, seekTarget + dir * step));
       bar.classList.add("seeking");
       seekLabel.textContent = fmtTime(seekTarget);
+      showPreview(seekTarget, Math.min(100, seekTarget / d * 100));
       showControls(bar);
       updateTimes();
       clearTimeout(seekCommitTimer);
@@ -16388,6 +16512,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       } catch (e) {}
       seekTarget = null;
       bar.classList.remove("seeking");
+      hidePreview();
       if (videoEl.paused) videoEl.play();
       scheduleHide();
     }
@@ -16395,6 +16520,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       clearTimeout(seekCommitTimer);
       seekTarget = null;
       bar.classList.remove("seeking");
+      hidePreview();
       updateTimes();
     }
     function mediaId() {
@@ -17132,6 +17258,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         pendingErr = null;
         if (errMenu) errMenu.close();
         clearInterval(timeTimer);
+        destroyPreview();
         try {
           var d = videoEl.duration;
           if (!opts.isSeries && !isLive && d > 0 && videoEl.currentTime / d >= 0.9) setTimeout(function () {
@@ -30727,7 +30854,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var REPO = "moahmmed597/7M-Samsung";
   var REPO_URL = "https://github.com/" + REPO;
   var VERSION = "1.2.0";
-  var BUILD = "2026-11-30T21:34:24.886Z";
+  var BUILD = "2026-12-03T01:13:27.106Z";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
   var PURGE = "https://purge.jsdelivr.net/gh/" + REPO + "/";
   var FILES = ["package.json", "dist/index.html", "dist/loader.js", "dist/app.js", "dist/app.css", "dist/remote-service.js", "dist/build.json"];
