@@ -1455,4 +1455,6 @@ export const EN = {
   "Todas as qualidades": "All qualities",
   "Qualidade": "Quality",
   "Dica: com a chave Seekr (Ajustes → Integrações) a prévia fica instantânea.": "Tip: with the Seekr key (Settings → Integrations) the preview is instant.",
+  "Prévia com cópia do vídeo (muito pesado)": "Preview with a video copy (very heavy)",
+  "Abre uma segunda cópia do vídeo para mostrar a imagem ao avançar. Deixa a TV e os apps muito lentos: use se quiser, por sua conta.": "Opens a second copy of the video to show the picture while seeking. Makes the TV and apps very slow: use it if you want, at your own choice.",
 };

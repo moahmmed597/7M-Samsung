@@ -281,6 +281,7 @@ function PlayerView(opts) {
       .then((res) => {
         if (!alive) return;
         destroyPreview();
+        copyBroken = false;
         mediaUrl = res.url;
         viaServer = res.viaServer;
         log.info('Tocando', mediaUrl);
@@ -1151,7 +1152,6 @@ function PlayerView(opts) {
           store.saveSettings({ seekPreview: !on });
           if (on) destroyPreview();
           toast(on ? t('Prévia desligada') : t('Prévia ligada'));
-          if (!on && !seekr.key()) toast(t('Dica: com a chave Seekr (Ajustes → Integrações) a prévia fica instantânea.'), 6000);
         }
       },
     });
@@ -1170,7 +1170,58 @@ function PlayerView(opts) {
   function destroyPreview() {
     clearTimeout(prevTimer);
     clearTimeout(liveTimer);
+    clearTimeout(copyFree);
     prevBox.classList.remove('show');
+    if (!copyVid) return;
+    try {
+      copyVid.removeAttribute('src');
+      copyVid.load();
+    } catch (e) {
+      /* ignore */
+    }
+    if (copyVid.parentNode) copyVid.parentNode.removeChild(copyVid);
+    copyVid = null;
+  }
+
+  // Optional and very heavy (Settings → Player): a second, muted copy of the video shows the spot.
+  let copyVid = null;
+  let copyFree = null;
+  let copyBroken = false;
+  let copyWant = 0;
+  function copyOn() {
+    return store.settings().seekPreviewCopy === true && !copyBroken && !!mediaUrl;
+  }
+  function showCopy(sec, pct) {
+    clearTimeout(copyFree);
+    if (!copyVid) {
+      copyVid = document.createElement('video');
+      copyVid.muted = true;
+      copyVid.preload = 'auto';
+      copyVid.addEventListener('error', () => {
+        copyBroken = true;
+        destroyPreview();
+      });
+      copyVid.addEventListener('loadedmetadata', () => {
+        try {
+          if (copyVid) copyVid.currentTime = copyWant;
+        } catch (e) {
+          /* ignore */
+        }
+      });
+      copyVid.src = mediaUrl;
+    }
+    copyWant = sec;
+    showOnly(copyVid);
+    placePreview(pct);
+    prevBox.classList.add('show');
+    clearTimeout(prevTimer);
+    prevTimer = setTimeout(() => {
+      try {
+        if (copyVid && copyVid.readyState >= 1) copyVid.currentTime = sec;
+      } catch (e) {
+        /* ignore */
+      }
+    }, 180);
   }
   // Seekr.tv picture strips (when the user has a key): instant, no second copy of the video.
   let seekrCues = null;
@@ -1299,12 +1350,16 @@ function PlayerView(opts) {
     if (!previewOn()) return;
     if (seekrCues && showTile(sec, pct)) return;
     if (showFrame(sec, pct)) return;
+    if (copyOn()) return showCopy(sec, pct);
     liveSeek(sec);
   }
   function hidePreview() {
     clearTimeout(prevTimer);
     clearTimeout(liveTimer);
     prevBox.classList.remove('show');
+    // Free the copy a little later (seeking again soon reuses it).
+    clearTimeout(copyFree);
+    if (copyVid) copyFree = setTimeout(destroyPreview, 8000);
   }
 
   function updatePlayBtn() {

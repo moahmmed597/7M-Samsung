@@ -6344,7 +6344,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "O Seekr não tem imagens para este título.": "Seekr has no pictures for this title.",
     "Todas as qualidades": "All qualities",
     "Qualidade": "Quality",
-    "Dica: com a chave Seekr (Ajustes → Integrações) a prévia fica instantânea.": "Tip: with the Seekr key (Settings → Integrations) the preview is instant."
+    "Dica: com a chave Seekr (Ajustes → Integrações) a prévia fica instantânea.": "Tip: with the Seekr key (Settings → Integrations) the preview is instant.",
+    "Prévia com cópia do vídeo (muito pesado)": "Preview with a video copy (very heavy)",
+    "Abre uma segunda cópia do vídeo para mostrar a imagem ao avançar. Deixa a TV e os apps muito lentos: use se quiser, por sua conta.": "Opens a second copy of the video to show the picture while seeking. Makes the TV and apps very slow: use it if you want, at your own choice."
   };
 
   // src/js/lib/i18n-ar.js
@@ -7795,7 +7797,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "O Seekr não tem imagens para este título.": "Seekr ما عنده صور لهذا العمل.",
     "Todas as qualidades": "كل الجودات",
     "Qualidade": "الجودة",
-    "Dica: com a chave Seekr (Ajustes → Integrações) a prévia fica instantânea.": "نصيحة: مع مفتاح Seekr (الإعدادات ← التكاملات) تصير الصورة فورية."
+    "Dica: com a chave Seekr (Ajustes → Integrações) a prévia fica instantânea.": "نصيحة: مع مفتاح Seekr (الإعدادات ← التكاملات) تصير الصورة فورية.",
+    "Prévia com cópia do vídeo (muito pesado)": "صورة التقديم بنسخة من الفيديو (ثقيلة مرة)",
+    "Abre uma segunda cópia do vídeo para mostrar a imagem ao avançar. Deixa a TV e os apps muito lentos: use se quiser, por sua conta.": "يفتح نسخة ثانية من الفيديو عشان يطلع الصورة وقت التقديم. يثقّل التلفزيون والتطبيقات مرة: اللي يبيه يستخدمه على كيفه."
   };
 
   // src/js/lib/i18n-es.js
@@ -15507,6 +15511,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       toPlayable(stream, seriesInfo()).then(function (res) {
         if (!alive) return;
         destroyPreview();
+        copyBroken = false;
         mediaUrl = res.url;
         viaServer = res.viaServer;
         log.info("Tocando", mediaUrl);
@@ -16453,7 +16458,6 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
             });
             if (on2) destroyPreview();
             toast(on2 ? t("Prévia desligada") : t("Prévia ligada"));
-            if (!on2 && !key2()) toast(t("Dica: com a chave Seekr (Ajustes → Integrações) a prévia fica instantânea."), 6e3);
           }
         }
       });
@@ -16467,7 +16471,50 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     function destroyPreview() {
       clearTimeout(prevTimer);
       clearTimeout(liveTimer);
+      clearTimeout(copyFree);
       prevBox.classList.remove("show");
+      if (!copyVid) return;
+      try {
+        copyVid.removeAttribute("src");
+        copyVid.load();
+      } catch (e) {}
+      if (copyVid.parentNode) copyVid.parentNode.removeChild(copyVid);
+      copyVid = null;
+    }
+    var copyVid = null;
+    var copyFree = null;
+    var copyBroken = false;
+    var copyWant = 0;
+    function copyOn() {
+      return settings().seekPreviewCopy === true && !copyBroken && !!mediaUrl;
+    }
+    function showCopy(sec, pct) {
+      clearTimeout(copyFree);
+      if (!copyVid) {
+        copyVid = document.createElement("video");
+        copyVid.muted = true;
+        copyVid.preload = "auto";
+        copyVid.addEventListener("error", function () {
+          copyBroken = true;
+          destroyPreview();
+        });
+        copyVid.addEventListener("loadedmetadata", function () {
+          try {
+            if (copyVid) copyVid.currentTime = copyWant;
+          } catch (e) {}
+        });
+        copyVid.src = mediaUrl;
+      }
+      copyWant = sec;
+      showOnly(copyVid);
+      placePreview(pct);
+      prevBox.classList.add("show");
+      clearTimeout(prevTimer);
+      prevTimer = setTimeout(function () {
+        try {
+          if (copyVid && copyVid.readyState >= 1) copyVid.currentTime = sec;
+        } catch (e) {}
+      }, 180);
     }
     var seekrCues = null;
     var seekrFor = null;
@@ -16586,12 +16633,15 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       if (!previewOn()) return;
       if (seekrCues && showTile(sec, pct)) return;
       if (showFrame(sec, pct)) return;
+      if (copyOn()) return showCopy(sec, pct);
       liveSeek(sec);
     }
     function hidePreview() {
       clearTimeout(prevTimer);
       clearTimeout(liveTimer);
       prevBox.classList.remove("show");
+      clearTimeout(copyFree);
+      if (copyVid) copyFree = setTimeout(destroyPreview, 8e3);
     }
     function updatePlayBtn() {
       playBtn.innerHTML = videoEl.paused ? '<span class="ico">▶</span>' + t("Tocar") : '<span class="ico">❚❚</span>' + t("Pausar");
@@ -31159,7 +31209,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var REPO = "moahmmed597/7M-Samsung";
   var REPO_URL = "https://github.com/" + REPO;
   var VERSION = "1.2.0";
-  var BUILD = "2026-12-03T02:01:22.628Z";
+  var BUILD = "2026-12-03T02:06:04.490Z";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
   var PURGE = "https://purge.jsdelivr.net/gh/" + REPO + "/";
   var FILES = ["package.json", "dist/index.html", "dist/loader.js", "dist/app.js", "dist/app.css", "dist/remote-service.js", "dist/build.json"];
@@ -33802,6 +33852,12 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           });
           render();
         }, toggle(s.preferArabicDub === true)));
+        body.appendChild(row3(t("Prévia com cópia do vídeo (muito pesado)"), t("Abre uma segunda cópia do vídeo para mostrar a imagem ao avançar. Deixa a TV e os apps muito lentos: use se quiser, por sua conta."), "", function () {
+          saveSettings({
+            seekPreviewCopy: settings().seekPreviewCopy !== true
+          });
+          render();
+        }, toggle(s.seekPreviewCopy === true)));
         body.appendChild(row3(t("Trocar de fonte sozinho"), t("Se a fonte escolhida não tocar, tenta as próximas da lista"), "", function () {
           saveSettings({
             autoFallback: settings().autoFallback !== true
@@ -33982,7 +34038,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         body.appendChild(phoneKeyRow("mdblistKey", "MDBList"));
         keyRow(t("Chave RPDB"), t("Pôsteres com as notas desenhadas (ratingposterdb.com)"), "rpdbKey", "API key");
         body.appendChild(phoneKeyRow("rpdbKey", "RPDB"));
-        keyRow(t("Chave Seekr (recomendado)"), t("Prévia instantânea ao avançar, como no YouTube (chave grátis em app.seekr.tv)"), "seekrKey", "API key");
+        keyRow(t("Chave Seekr"), t("Prévia instantânea ao avançar, como no YouTube (chave grátis em app.seekr.tv)"), "seekrKey", "API key");
         body.appendChild(phoneKeyRow("seekrKey", "Seekr"));
         keyRow(t("Chave OMDb"), t("Prêmios (Oscar, Emmy...) na página do título (grátis em omdbapi.com)"), "omdbKey", "API key");
         body.appendChild(phoneKeyRow("omdbKey", "OMDb"));

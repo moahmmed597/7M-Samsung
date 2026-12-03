@@ -1455,4 +1455,6 @@ export const AR = {
   "Todas as qualidades": "كل الجودات",
   "Qualidade": "الجودة",
   "Dica: com a chave Seekr (Ajustes → Integrações) a prévia fica instantânea.": "نصيحة: مع مفتاح Seekr (الإعدادات ← التكاملات) تصير الصورة فورية.",
+  "Prévia com cópia do vídeo (muito pesado)": "صورة التقديم بنسخة من الفيديو (ثقيلة مرة)",
+  "Abre uma segunda cópia do vídeo para mostrar a imagem ao avançar. Deixa a TV e os apps muito lentos: use se quiser, por sua conta.": "يفتح نسخة ثانية من الفيديو عشان يطلع الصورة وقت التقديم. يثقّل التلفزيون والتطبيقات مرة: اللي يبيه يستخدمه على كيفه.",
 };

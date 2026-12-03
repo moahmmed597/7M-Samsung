@@ -1534,6 +1534,12 @@ export function SettingsView() {
         }, toggle(s.preferArabicDub === true))
       );
       body.appendChild(
+        row(t('Prévia com cópia do vídeo (muito pesado)'), t('Abre uma segunda cópia do vídeo para mostrar a imagem ao avançar. Deixa a TV e os apps muito lentos: use se quiser, por sua conta.'), '', () => {
+          store.saveSettings({ seekPreviewCopy: store.settings().seekPreviewCopy !== true });
+          render();
+        }, toggle(s.seekPreviewCopy === true))
+      );
+      body.appendChild(
         row(t('Trocar de fonte sozinho'), t('Se a fonte escolhida não tocar, tenta as próximas da lista'), '', () => {
           store.saveSettings({ autoFallback: store.settings().autoFallback !== true });
           render();
@@ -1666,7 +1672,7 @@ export function SettingsView() {
       body.appendChild(phoneKeyRow('mdblistKey', 'MDBList'));
       keyRow(t('Chave RPDB'), t('Pôsteres com as notas desenhadas (ratingposterdb.com)'), 'rpdbKey', 'API key');
       body.appendChild(phoneKeyRow('rpdbKey', 'RPDB'));
-      keyRow(t('Chave Seekr (recomendado)'), t('Prévia instantânea ao avançar, como no YouTube (chave grátis em app.seekr.tv)'), 'seekrKey', 'API key');
+      keyRow(t('Chave Seekr'), t('Prévia instantânea ao avançar, como no YouTube (chave grátis em app.seekr.tv)'), 'seekrKey', 'API key');
       body.appendChild(phoneKeyRow('seekrKey', 'Seekr'));
       keyRow(t('Chave OMDb'), t('Prêmios (Oscar, Emmy...) na página do título (grátis em omdbapi.com)'), 'omdbKey', 'API key');
       body.appendChild(phoneKeyRow('omdbKey', 'OMDb'));
