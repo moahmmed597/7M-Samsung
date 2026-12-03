@@ -1442,4 +1442,11 @@ export const AR = {
   "Prévia ligada": "اشتغلت الصورة وقت التقديم",
   "Chave Seekr": "مفتاح Seekr",
   "Prévia instantânea ao avançar, como no YouTube (chave grátis em app.seekr.tv)": "صورة فورية وقت التقديم مثل يوتيوب (مفتاح مجاني من app.seekr.tv)",
+  "Seekr + cópia do vídeo": "Seekr + نسخة من الفيديو",
+  "Seekr (recomendado)": "Seekr (موصى به)",
+  "Imagens prontas, instantâneas e leves": "صور جاهزة، فورية وخفيفة",
+  "Precisa da chave Seekr em Ajustes → Integrações": "يحتاج مفتاح Seekr في الإعدادات ← التكاملات",
+  "Sem imagem no Seekr, abre uma cópia do vídeo (pesado para a TV)": "إذا ما فيه صورة في Seekr، يفتح نسخة من الفيديو (ثقيل على التلفزيون)",
+  "Coloque a chave Seekr em Ajustes → Integrações (grátis em app.seekr.tv).": "حط مفتاح Seekr في الإعدادات ← التكاملات (مجاني من app.seekr.tv).",
+  "Chave Seekr (recomendado)": "مفتاح Seekr (موصى به)",
 };

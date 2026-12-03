@@ -1442,4 +1442,11 @@ export const EN = {
   "Prévia ligada": "Preview on",
   "Chave Seekr": "Seekr key",
   "Prévia instantânea ao avançar, como no YouTube (chave grátis em app.seekr.tv)": "Instant preview while seeking, like YouTube (free key at app.seekr.tv)",
+  "Seekr + cópia do vídeo": "Seekr + video copy",
+  "Seekr (recomendado)": "Seekr (recommended)",
+  "Imagens prontas, instantâneas e leves": "Ready-made pictures, instant and light",
+  "Precisa da chave Seekr em Ajustes → Integrações": "Needs the Seekr key in Settings → Integrations",
+  "Sem imagem no Seekr, abre uma cópia do vídeo (pesado para a TV)": "When Seekr has no picture, opens a copy of the video (heavy for the TV)",
+  "Coloque a chave Seekr em Ajustes → Integrações (grátis em app.seekr.tv).": "Add the Seekr key in Settings → Integrations (free at app.seekr.tv).",
+  "Chave Seekr (recomendado)": "Seekr key (recommended)",
 };

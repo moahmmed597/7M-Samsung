@@ -6331,7 +6331,14 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Prévia desligada": "Preview off",
     "Prévia ligada": "Preview on",
     "Chave Seekr": "Seekr key",
-    "Prévia instantânea ao avançar, como no YouTube (chave grátis em app.seekr.tv)": "Instant preview while seeking, like YouTube (free key at app.seekr.tv)"
+    "Prévia instantânea ao avançar, como no YouTube (chave grátis em app.seekr.tv)": "Instant preview while seeking, like YouTube (free key at app.seekr.tv)",
+    "Seekr + cópia do vídeo": "Seekr + video copy",
+    "Seekr (recomendado)": "Seekr (recommended)",
+    "Imagens prontas, instantâneas e leves": "Ready-made pictures, instant and light",
+    "Precisa da chave Seekr em Ajustes → Integrações": "Needs the Seekr key in Settings → Integrations",
+    "Sem imagem no Seekr, abre uma cópia do vídeo (pesado para a TV)": "When Seekr has no picture, opens a copy of the video (heavy for the TV)",
+    "Coloque a chave Seekr em Ajustes → Integrações (grátis em app.seekr.tv).": "Add the Seekr key in Settings → Integrations (free at app.seekr.tv).",
+    "Chave Seekr (recomendado)": "Seekr key (recommended)"
   };
 
   // src/js/lib/i18n-ar.js
@@ -7769,7 +7776,14 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Prévia desligada": "انطفت الصورة وقت التقديم",
     "Prévia ligada": "اشتغلت الصورة وقت التقديم",
     "Chave Seekr": "مفتاح Seekr",
-    "Prévia instantânea ao avançar, como no YouTube (chave grátis em app.seekr.tv)": "صورة فورية وقت التقديم مثل يوتيوب (مفتاح مجاني من app.seekr.tv)"
+    "Prévia instantânea ao avançar, como no YouTube (chave grátis em app.seekr.tv)": "صورة فورية وقت التقديم مثل يوتيوب (مفتاح مجاني من app.seekr.tv)",
+    "Seekr + cópia do vídeo": "Seekr + نسخة من الفيديو",
+    "Seekr (recomendado)": "Seekr (موصى به)",
+    "Imagens prontas, instantâneas e leves": "صور جاهزة، فورية وخفيفة",
+    "Precisa da chave Seekr em Ajustes → Integrações": "يحتاج مفتاح Seekr في الإعدادات ← التكاملات",
+    "Sem imagem no Seekr, abre uma cópia do vídeo (pesado para a TV)": "إذا ما فيه صورة في Seekr، يفتح نسخة من الفيديو (ثقيل على التلفزيون)",
+    "Coloque a chave Seekr em Ajustes → Integrações (grátis em app.seekr.tv).": "حط مفتاح Seekr في الإعدادات ← التكاملات (مجاني من app.seekr.tv).",
+    "Chave Seekr (recomendado)": "مفتاح Seekr (موصى به)"
   };
 
   // src/js/lib/i18n-es.js
@@ -16408,7 +16422,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         label: "⏱  " + t("Tempo no fim da barra") + ": " + (s.timeDisplay === "remaining" ? t("quanto falta") : t("duração total")),
         value: "time"
       }, {
-        label: "🖼  " + t("Prévia ao avançar") + ": " + (s.seekPreview === false ? t("Desligado") : t("Ligado")),
+        label: "🖼  " + t("Prévia ao avançar") + ": " + (s.seekPreview === false ? t("Desligado") : s.seekPreviewCopy === true ? t("Seekr + cópia do vídeo") : t("Seekr (recomendado)")),
         value: "preview"
       }, {
         label: "ℹ  " + t("Info") + (statsTimer ? "  ·  " + t("Ligado") : ""),
@@ -16422,12 +16436,31 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
             });
             updateTimes();
           } else if (v === "preview") {
-            var off = settings().seekPreview !== false;
-            saveSettings({
-              seekPreview: !off
+            var cur = s.seekPreview === false ? "off" : s.seekPreviewCopy === true ? "copy" : "seekr";
+            menu(t("Prévia ao avançar"), [{
+              label: t("Seekr (recomendado)"),
+              sub: key2() ? t("Imagens prontas, instantâneas e leves") : t("Precisa da chave Seekr em Ajustes → Integrações"),
+              value: "seekr",
+              checked: cur === "seekr"
+            }, {
+              label: t("Seekr + cópia do vídeo"),
+              sub: t("Sem imagem no Seekr, abre uma cópia do vídeo (pesado para a TV)"),
+              value: "copy",
+              checked: cur === "copy"
+            }, {
+              label: t("Desligado"),
+              value: "off",
+              checked: cur === "off"
+            }], {
+              onPick: function onPick(m) {
+                saveSettings({
+                  seekPreview: m !== "off",
+                  seekPreviewCopy: m === "copy"
+                });
+                if (m !== "copy") destroyPreview();
+                if (m === "seekr" && !key2()) toast(t("Coloque a chave Seekr em Ajustes → Integrações (grátis em app.seekr.tv)."), 6e3);
+              }
             });
-            if (off) destroyPreview();
-            toast(off ? t("Prévia desligada") : t("Prévia ligada"));
           }
         }
       });
@@ -16438,7 +16471,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     var prevBroken = false;
     var prevWant = 0;
     function previewOn() {
-      return settings().seekPreview !== false && !prevBroken && !isLive && !!mediaUrl;
+      return settings().seekPreviewCopy === true && settings().seekPreview !== false && !prevBroken && !isLive && !!mediaUrl;
     }
     function destroyPreview() {
       clearTimeout(prevTimer);
@@ -31007,7 +31040,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var REPO = "moahmmed597/7M-Samsung";
   var REPO_URL = "https://github.com/" + REPO;
   var VERSION = "1.2.0";
-  var BUILD = "2026-12-03T01:30:13.354Z";
+  var BUILD = "2026-12-03T01:35:43.527Z";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
   var PURGE = "https://purge.jsdelivr.net/gh/" + REPO + "/";
   var FILES = ["package.json", "dist/index.html", "dist/loader.js", "dist/app.js", "dist/app.css", "dist/remote-service.js", "dist/build.json"];
@@ -33820,7 +33853,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         body.appendChild(phoneKeyRow("mdblistKey", "MDBList"));
         keyRow(t("Chave RPDB"), t("Pôsteres com as notas desenhadas (ratingposterdb.com)"), "rpdbKey", "API key");
         body.appendChild(phoneKeyRow("rpdbKey", "RPDB"));
-        keyRow(t("Chave Seekr"), t("Prévia instantânea ao avançar, como no YouTube (chave grátis em app.seekr.tv)"), "seekrKey", "API key");
+        keyRow(t("Chave Seekr (recomendado)"), t("Prévia instantânea ao avançar, como no YouTube (chave grátis em app.seekr.tv)"), "seekrKey", "API key");
         body.appendChild(phoneKeyRow("seekrKey", "Seekr"));
         keyRow(t("Chave OMDb"), t("Prêmios (Oscar, Emmy...) na página do título (grátis em omdbapi.com)"), "omdbKey", "API key");
         body.appendChild(phoneKeyRow("omdbKey", "OMDb"));

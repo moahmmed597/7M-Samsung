@@ -1134,7 +1134,7 @@ function PlayerView(opts) {
       { label: '☾  ' + t('Dormir') + (sleepOn ? '  ·  ' + t('Ligado') : ''), value: 'sleep' },
       { label: '◷  ' + t('Hora'), value: 'clock' },
       { label: '⏱  ' + t('Tempo no fim da barra') + ': ' + (s.timeDisplay === 'remaining' ? t('quanto falta') : t('duração total')), value: 'time' },
-      { label: '🖼  ' + t('Prévia ao avançar') + ': ' + (s.seekPreview === false ? t('Desligado') : t('Ligado')), value: 'preview' },
+      { label: '🖼  ' + t('Prévia ao avançar') + ': ' + (s.seekPreview === false ? t('Desligado') : s.seekPreviewCopy === true ? t('Seekr + cópia do vídeo') : t('Seekr (recomendado)')), value: 'preview' },
       { label: 'ℹ  ' + t('Info') + (statsTimer ? '  ·  ' + t('Ligado') : ''), value: 'info' },
     ];
     menu(t('Mais'), items, {
@@ -1148,10 +1148,18 @@ function PlayerView(opts) {
           store.saveSettings({ timeDisplay: store.settings().timeDisplay === 'remaining' ? 'total' : 'remaining' });
           updateTimes();
         } else if (v === 'preview') {
-          const off = store.settings().seekPreview !== false;
-          store.saveSettings({ seekPreview: !off });
-          if (off) destroyPreview();
-          toast(off ? t('Prévia desligada') : t('Prévia ligada'));
+          const cur = s.seekPreview === false ? 'off' : s.seekPreviewCopy === true ? 'copy' : 'seekr';
+          menu(t('Prévia ao avançar'), [
+            { label: t('Seekr (recomendado)'), sub: seekr.key() ? t('Imagens prontas, instantâneas e leves') : t('Precisa da chave Seekr em Ajustes → Integrações'), value: 'seekr', checked: cur === 'seekr' },
+            { label: t('Seekr + cópia do vídeo'), sub: t('Sem imagem no Seekr, abre uma cópia do vídeo (pesado para a TV)'), value: 'copy', checked: cur === 'copy' },
+            { label: t('Desligado'), value: 'off', checked: cur === 'off' },
+          ], {
+            onPick: (m) => {
+              store.saveSettings({ seekPreview: m !== 'off', seekPreviewCopy: m === 'copy' });
+              if (m !== 'copy') destroyPreview();
+              if (m === 'seekr' && !seekr.key()) toast(t('Coloque a chave Seekr em Ajustes → Integrações (grátis em app.seekr.tv).'), 6000);
+            },
+          });
         }
       },
     });
@@ -1164,7 +1172,8 @@ function PlayerView(opts) {
   let prevBroken = false;
   let prevWant = 0;
   function previewOn() {
-    return store.settings().seekPreview !== false && !prevBroken && !isLive && !!mediaUrl;
+    // The video-copy preview is heavy for the TV: only when turned on (More → Preview while seeking).
+    return store.settings().seekPreviewCopy === true && store.settings().seekPreview !== false && !prevBroken && !isLive && !!mediaUrl;
   }
   function destroyPreview() {
     clearTimeout(prevTimer);
