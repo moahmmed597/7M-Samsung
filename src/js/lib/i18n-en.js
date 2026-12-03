@@ -1449,4 +1449,6 @@ export const EN = {
   "Sem imagem no Seekr, abre uma cópia do vídeo (pesado para a TV)": "When Seekr has no picture, opens a copy of the video (heavy for the TV)",
   "Coloque a chave Seekr em Ajustes → Integrações (grátis em app.seekr.tv).": "Add the Seekr key in Settings → Integrations (free at app.seekr.tv).",
   "Chave Seekr (recomendado)": "Seekr key (recommended)",
+  "Ou abra no navegador (mesma rede Wi-Fi): {url}": "Or open it in a browser (same Wi-Fi): {url}",
+  "Número secreto: {pin}": "Secret number: {pin}",
 };

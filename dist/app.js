@@ -6338,7 +6338,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Precisa da chave Seekr em Ajustes → Integrações": "Needs the Seekr key in Settings → Integrations",
     "Sem imagem no Seekr, abre uma cópia do vídeo (pesado para a TV)": "When Seekr has no picture, opens a copy of the video (heavy for the TV)",
     "Coloque a chave Seekr em Ajustes → Integrações (grátis em app.seekr.tv).": "Add the Seekr key in Settings → Integrations (free at app.seekr.tv).",
-    "Chave Seekr (recomendado)": "Seekr key (recommended)"
+    "Chave Seekr (recomendado)": "Seekr key (recommended)",
+    "Ou abra no navegador (mesma rede Wi-Fi): {url}": "Or open it in a browser (same Wi-Fi): {url}",
+    "Número secreto: {pin}": "Secret number: {pin}"
   };
 
   // src/js/lib/i18n-ar.js
@@ -7783,7 +7785,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Precisa da chave Seekr em Ajustes → Integrações": "يحتاج مفتاح Seekr في الإعدادات ← التكاملات",
     "Sem imagem no Seekr, abre uma cópia do vídeo (pesado para a TV)": "إذا ما فيه صورة في Seekr، يفتح نسخة من الفيديو (ثقيل على التلفزيون)",
     "Coloque a chave Seekr em Ajustes → Integrações (grátis em app.seekr.tv).": "حط مفتاح Seekr في الإعدادات ← التكاملات (مجاني من app.seekr.tv).",
-    "Chave Seekr (recomendado)": "مفتاح Seekr (موصى به)"
+    "Chave Seekr (recomendado)": "مفتاح Seekr (موصى به)",
+    "Ou abra no navegador (mesma rede Wi-Fi): {url}": "أو افتحه في المتصفح (نفس الواي فاي): {url}",
+    "Número secreto: {pin}": "الرقم السري: {pin}"
   };
 
   // src/js/lib/i18n-es.js
@@ -31040,7 +31044,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var REPO = "moahmmed597/7M-Samsung";
   var REPO_URL = "https://github.com/" + REPO;
   var VERSION = "1.2.0";
-  var BUILD = "2026-12-03T01:35:43.527Z";
+  var BUILD = "2026-12-03T01:42:49.478Z";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
   var PURGE = "https://purge.jsdelivr.net/gh/" + REPO + "/";
   var FILES = ["package.json", "dist/index.html", "dist/loader.js", "dist/app.js", "dist/app.css", "dist/remote-service.js", "dist/build.json"];
@@ -32145,6 +32149,16 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           alt: ""
         }), h("div.modal-text", {
           text: t("Aponte a câmera: abra a página da chave, copie, cole e envie.")
+        }),
+        // Same page by typing the address on a phone or PC on the same Wi-Fi (when the QR won't open).
+        h("div.modal-text.qr-url", {
+          text: t("Ou abra no navegador (mesma rede Wi-Fi): {url}", {
+            url: url2.split("#")[0]
+          })
+        }), h("div.modal-text.qr-url", {
+          text: t("Número secreto: {pin}", {
+            pin: i.pin
+          })
         }), h("div.modal-actions", null, close2)]);
         var modal = h("div.modal", null, box2);
         document.getElementById("app").appendChild(modal);

@@ -1449,4 +1449,6 @@ export const AR = {
   "Sem imagem no Seekr, abre uma cópia do vídeo (pesado para a TV)": "إذا ما فيه صورة في Seekr، يفتح نسخة من الفيديو (ثقيل على التلفزيون)",
   "Coloque a chave Seekr em Ajustes → Integrações (grátis em app.seekr.tv).": "حط مفتاح Seekr في الإعدادات ← التكاملات (مجاني من app.seekr.tv).",
   "Chave Seekr (recomendado)": "مفتاح Seekr (موصى به)",
+  "Ou abra no navegador (mesma rede Wi-Fi): {url}": "أو افتحه في المتصفح (نفس الواي فاي): {url}",
+  "Número secreto: {pin}": "الرقم السري: {pin}",
 };

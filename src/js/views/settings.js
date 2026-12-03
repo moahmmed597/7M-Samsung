@@ -404,6 +404,9 @@ export function SettingsView() {
         h('h3', { text: name }),
         h('img.phone-qr', { src: phone.qrImage(url + '&only=' + key, 320), alt: '' }),
         h('div.modal-text', { text: t('Aponte a câmera: abra a página da chave, copie, cole e envie.') }),
+        // Same page by typing the address on a phone or PC on the same Wi-Fi (when the QR won't open).
+        h('div.modal-text.qr-url', { text: t('Ou abra no navegador (mesma rede Wi-Fi): {url}', { url: url.split('#')[0] }) }),
+        h('div.modal-text.qr-url', { text: t('Número secreto: {pin}', { pin: i.pin }) }),
         h('div.modal-actions', null, close),
       ]);
       const modal = h('div.modal', null, box);
