@@ -6319,7 +6319,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "{name} voltou para as listas": "{name} is back in the lists",
     "Os que você escondeu pelo botão Esconder": "The ones you hid with the Hide button",
     "Perguntar se quer continuar": "Ask to continue",
-    "Ao abrir o app, um cartão no canto pergunta se quer voltar ao último título (some em 12 s)": "When the app opens, a corner card asks whether to resume the last title (gone after 12 s)",
+    "Ao abrir o app, um cartão no canto pergunta se quer voltar ao último título (some em 15 s)": "When the app opens, a corner card asks whether to resume the last title (gone after 15 s)",
     "Mostrar de novo": "Unhide",
     "Botão Esconder nos títulos": "Hide button on titles",
     "Mostra o botão 🚫 Esconder na página de cada título (pede confirmação)": "Shows the 🚫 Hide button on every title's page (asks to confirm)",
@@ -7755,7 +7755,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "{name} voltou para as listas": "{name} رجع للقوائم",
     "Os que você escondeu pelo botão Esconder": "اللي خفيتها بزر «إخفاء»",
     "Perguntar se quer continuar": "سؤال «تكمل؟»",
-    "Ao abrir o app, um cartão no canto pergunta se quer voltar ao último título (some em 12 s)": "لما تفتح التطبيق يطلع كرت في الزاوية يسألك تكمل آخر شي شفته (يختفي بعد 12 ثانية)",
+    "Ao abrir o app, um cartão no canto pergunta se quer voltar ao último título (some em 15 s)": "لما تفتح التطبيق يطلع كرت في الزاوية يسألك تكمل آخر شي شفته (يختفي بعد 15 ثانية)",
     "Mostrar de novo": "إظهار",
     "Botão Esconder nos títulos": "زر «إخفاء» في صفحة الأعمال",
     "Mostra o botão 🚫 Esconder na página de cada título (pede confirmação)": "يطلّع زر 🚫 إخفاء في صفحة كل عمل (يطلب تأكيد)",
@@ -17132,7 +17132,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       onProgress(videoEl.currentTime / d);
       saveProgress(meta, video.id, videoEl.currentTime * 1e3, d * 1e3, delta);
     }
-    function onKey(e) {
+    function onKey2(e) {
       var k = e.keyCode;
       var cur = current2();
       if (upNextTimer && (k === KEY.BACK || k === KEY.ESC || k === KEY.BACKSPACE)) {
@@ -17221,7 +17221,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     }
     return {
       el: el,
-      onKey: onKey,
+      onKey: onKey2,
       onShow: function onShow() {
         if (!ticker) {
           start4();
@@ -19667,7 +19667,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         n: Math.round(ZOOMS[zi] * 100)
       }));
     }
-    function onKey(e) {
+    function onKey2(e) {
       var k = e.keyCode;
       var z = size();
       var panX = z.w > W + 1;
@@ -19737,7 +19737,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     loadChapter(ci, opts.startPage || 0);
     return {
       el: el,
-      onKey: onKey,
+      onKey: onKey2,
       onBack: function onBack() {
         if (zi > 0) {
           zi = 0;
@@ -29347,13 +29347,27 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   }
 
   // src/js/views/resume.js
-  var SHOW_MS = 12e3;
+  var SHOW_MS = 15e3;
   var shownThisLaunch = false;
   var box = null;
   var timer = null;
   var before = null;
-  function isOpen() {
-    return !!box;
+  var host = null;
+  function _onKey(e, KEY6) {
+    if (!box) return false;
+    var k = e.keyCode;
+    var onCard = box.contains(current2());
+    if (k === KEY6.BACK || k === KEY6.ESC || k === KEY6.BACKSPACE) {
+      close();
+      return true;
+    }
+    if (!onCard) return false;
+    if (k === KEY6.UP || k === KEY6.LEFT) {
+      close();
+      return true;
+    }
+    if (k === KEY6.DOWN || k === KEY6.RIGHT) return true;
+    return false;
   }
   function close() {
     clearTimeout(timer);
@@ -29361,11 +29375,13 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     var wasFocused = box.contains(current2());
     if (box.parentNode) box.parentNode.removeChild(box);
     box = null;
-    if (wasFocused && before && document.body.contains(before)) focus(before, {
+    if (!wasFocused) return;
+    var target = host && host.querySelector(".btn.primary") || (before && document.body.contains(before) ? before : null);
+    if (target) focus(target, {
       noScroll: true
     });
   }
-  function maybeShow() {
+  function maybeShow(parent) {
     if (shownThisLaunch || settings().resumePrompt === false) return;
     shownThisLaunch = true;
     var kidsOn = on();
@@ -29405,7 +29421,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         time: fmtTime(s.timeOffset / 1e3)
       }) : ""
     }), btn]), h("div.resume-bar", null, fill)]);
-    document.body.appendChild(box);
+    host = parent || null;
+    (parent || document.body).appendChild(box);
     before = current2();
     focus(btn, {
       noScroll: true
@@ -30065,7 +30082,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         loadVisibleImages(el);
         setTimeout(function () {
           var cv = currentView();
-          if (cv && cv.tabId === "home") maybeShow();
+          if (cv && cv.tabId === "home") maybeShow(el);
         }, 1500);
       },
       onHide: function onHide() {
@@ -30084,10 +30101,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         loadedBoard = false;
       },
       onKey: function onKey(e) {
-        if (isOpen() && (e.keyCode === KEY.BACK || e.keyCode === KEY.ESC || e.keyCode === KEY.BACKSPACE)) {
-          close();
-          return true;
-        }
+        if (_onKey(e, KEY)) return true;
         return heroUi.onKey(e);
       },
       reload: function reload() {
@@ -30854,7 +30868,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var REPO = "moahmmed597/7M-Samsung";
   var REPO_URL = "https://github.com/" + REPO;
   var VERSION = "1.2.0";
-  var BUILD = "2026-12-03T01:13:27.106Z";
+  var BUILD = "2026-12-03T01:28:13.544Z";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
   var PURGE = "https://purge.jsdelivr.net/gh/" + REPO + "/";
   var FILES = ["package.json", "dist/index.html", "dist/loader.js", "dist/app.js", "dist/app.css", "dist/remote-service.js", "dist/build.json"];
@@ -33075,7 +33089,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         });
       }
       if (page3 === "c-appearance") {
-        body.appendChild(row3(t("Perguntar se quer continuar"), t("Ao abrir o app, um cartão no canto pergunta se quer voltar ao último título (some em 12 s)"), "", function () {
+        body.appendChild(row3(t("Perguntar se quer continuar"), t("Ao abrir o app, um cartão no canto pergunta se quer voltar ao último título (some em 15 s)"), "", function () {
           saveSettings({
             resumePrompt: settings().resumePrompt === false
           });
@@ -34517,14 +34531,14 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     }, 8e3);
     onKeys(function (keys2) {
       if (keys2.iptvHost && keys2.iptvUser && keys2.iptvPass) {
-        var host = keys2.iptvHost.replace(/\/+$/, "");
+        var host2 = keys2.iptvHost.replace(/\/+$/, "");
         var src = {
           id: "x" + Date.now(),
           type: "xtream",
-          url: host,
+          url: host2,
           user: keys2.iptvUser,
           pass: keys2.iptvPass,
-          name: host.replace(/^https?:\/\//, "").split(/[:/]/)[0],
+          name: host2.replace(/^https?:\/\//, "").split(/[:/]/)[0],
           format: "m3u8"
         };
         checkXtream(src).then(function (info3) {

@@ -1222,7 +1222,7 @@ export function SettingsView() {
 
     if (page === 'c-appearance') {
       body.appendChild(
-        row(t('Perguntar se quer continuar'), t('Ao abrir o app, um cartão no canto pergunta se quer voltar ao último título (some em 12 s)'), '', () => {
+        row(t('Perguntar se quer continuar'), t('Ao abrir o app, um cartão no canto pergunta se quer voltar ao último título (some em 15 s)'), '', () => {
           store.saveSettings({ resumePrompt: store.settings().resumePrompt === false });
           render();
         }, toggle(s.resumePrompt !== false))

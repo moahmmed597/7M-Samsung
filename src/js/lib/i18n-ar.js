@@ -1429,7 +1429,7 @@ export const AR = {
   "{name} voltou para as listas": "{name} رجع للقوائم",
   "Os que você escondeu pelo botão Esconder": "اللي خفيتها بزر «إخفاء»",
   "Perguntar se quer continuar": "سؤال «تكمل؟»",
-  "Ao abrir o app, um cartão no canto pergunta se quer voltar ao último título (some em 12 s)": "لما تفتح التطبيق يطلع كرت في الزاوية يسألك تكمل آخر شي شفته (يختفي بعد 12 ثانية)",
+  "Ao abrir o app, um cartão no canto pergunta se quer voltar ao último título (some em 15 s)": "لما تفتح التطبيق يطلع كرت في الزاوية يسألك تكمل آخر شي شفته (يختفي بعد 15 ثانية)",
   "Mostrar de novo": "إظهار",
   "Botão Esconder nos títulos": "زر «إخفاء» في صفحة الأعمال",
   "Mostra o botão 🚫 Esconder na página de cada título (pede confirmação)": "يطلّع زر 🚫 إخفاء في صفحة كل عمل (يطلب تأكيد)",

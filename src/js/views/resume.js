@@ -12,14 +12,34 @@ import { openDetails } from './details.js';
 import * as kids from '../lib/kids.js';
 import * as blocked from '../lib/blocked.js';
 
-const SHOW_MS = 12000;
+const SHOW_MS = 15000;
 let shownThisLaunch = false;
 let box = null;
 let timer = null;
 let before = null;
+let host = null;
 
 export function isOpen() {
   return !!box;
+}
+
+// Keys while the card is up: it holds the focus (OK continues). Up, Left or Back closes it and
+// returns to the page; Down and Right stay on the card.
+export function onKey(e, KEY) {
+  if (!box) return false;
+  const k = e.keyCode;
+  const onCard = box.contains(nav.current());
+  if (k === KEY.BACK || k === KEY.ESC || k === KEY.BACKSPACE) {
+    close();
+    return true;
+  }
+  if (!onCard) return false;
+  if (k === KEY.UP || k === KEY.LEFT) {
+    close();
+    return true;
+  }
+  if (k === KEY.DOWN || k === KEY.RIGHT) return true;
+  return false;
 }
 
 export function close() {
@@ -28,10 +48,14 @@ export function close() {
   const wasFocused = box.contains(nav.current());
   if (box.parentNode) box.parentNode.removeChild(box);
   box = null;
-  if (wasFocused && before && document.body.contains(before)) nav.focus(before, { noScroll: true });
+  if (!wasFocused) return;
+  // Back to the page: the hero's Watch button, else whatever had the focus before.
+  const target = (host && host.querySelector('.btn.primary')) || (before && document.body.contains(before) ? before : null);
+  if (target) nav.focus(target, { noScroll: true });
 }
 
-export function maybeShow() {
+// parent: the home view's element, so the remote's arrows can reach the card (they only move inside the view).
+export function maybeShow(parent) {
   if (shownThisLaunch || store.settings().resumePrompt === false) return;
   shownThisLaunch = true;
   const kidsOn = kids.on();
@@ -59,7 +83,8 @@ export function maybeShow() {
     ]),
     h('div.resume-bar', null, fill),
   ]);
-  document.body.appendChild(box);
+  host = parent || null;
+  (parent || document.body).appendChild(box);
   before = nav.current();
   nav.focus(btn, { noScroll: true });
   // The bar empties while the card waits.

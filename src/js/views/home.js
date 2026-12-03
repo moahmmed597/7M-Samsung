@@ -318,7 +318,7 @@ export function HomeView() {
       if (!loadedBoard) renderBoard();
       heroUi.resume();
       loadVisibleImages(el);
-      setTimeout(() => { const cv = router.currentView(); if (cv && cv.tabId === 'home') resume.maybeShow(); }, 1500);
+      setTimeout(() => { const cv = router.currentView(); if (cv && cv.tabId === 'home') resume.maybeShow(el); }, 1500);
     },
     onHide: () => {
       heroUi.pause();
@@ -335,10 +335,7 @@ export function HomeView() {
     },
     onKey: (e) => {
       // Back closes the "Continue?" card first.
-      if (resume.isOpen() && (e.keyCode === KEY.BACK || e.keyCode === KEY.ESC || e.keyCode === KEY.BACKSPACE)) {
-        resume.close();
-        return true;
-      }
+      if (resume.onKey(e, KEY)) return true;
       return heroUi.onKey(e);
     },
     reload: () => {
