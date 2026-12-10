@@ -192,8 +192,9 @@ body.oled .details-shade { background: linear-gradient(to right, #000 25%, rgba(
 .p-clock small { display: block; font-size: 21px; font-weight: 600; color: rgba(255,255,255,0.7); }
 .p-bottom { position: absolute; left: 0; right: 0; bottom: 0; height: 260px; padding: 80px 96px 0; background: linear-gradient(to top, rgba(0,0,0,0.92), rgba(0,0,0,0)); }
 .p-bar { position: relative; height: 10px; border-radius: 5px; background: rgba(255,255,255,0.22); margin-bottom: 14px; border: 0; }
-.p-bar .buf { position: absolute; left: 0; top: 0; height: 10px; border-radius: 5px; background: rgba(255,255,255,0.35); }
-.p-bar .pos { position: absolute; left: 0; top: 0; height: 10px; border-radius: 5px; background: #e6e8ee; }
+.p-bar .buf { position: absolute; left: 0; top: 0; height: 100%; border-radius: 5px; background: rgba(255,255,255,0.52); -webkit-transition: width 0.4s linear; transition: width 0.4s linear; }
+.p-bar.has-usb .buf { background: rgba(143,227,170,0.58); }
+.p-bar .pos { position: absolute; left: 0; top: 0; height: 100%; border-radius: 5px; background: #ffffff; }
 .p-bar .knob { position: absolute; top: -9px; width: 28px; height: 28px; margin-left: -14px; border-radius: 14px; background: #fff; display: none; }
 .p-bar.focused { height: 14px; margin-top: -2px; }
 .p-bar.focused .knob { display: block; }

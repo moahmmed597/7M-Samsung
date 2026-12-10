@@ -277,8 +277,8 @@ function PlayerView(opts) {
   }
   function startCachePoll() {
     clearInterval(cacheTimer);
-    cacheTimer = setInterval(pollCache, 2500);
-    setTimeout(pollCache, 1200);
+    cacheTimer = setInterval(pollCache, 1500);
+    setTimeout(pollCache, 800);
   }
   function makePlayUrl(rawUrl) {
     stopCache();
@@ -1598,7 +1598,7 @@ function PlayerView(opts) {
     if (seekrCues && showTile(sec, pct)) return;
     if (showFrame(sec, pct)) return;
     if (copyOn()) return showCopy(sec, pct);
-    liveSeek(sec);
+    if (!videoEl.isAVPlay) liveSeek(sec);
   }
   function hidePreview() {
     clearTimeout(prevTimer);
@@ -1641,10 +1641,15 @@ function PlayerView(opts) {
     } catch (e) {
       /* ignore */
     }
+    const curPct = d > 0 && isFinite(d) ? Math.min(100, ((videoEl.currentTime || 0) / d) * 100) : pct;
     if (cacheInfo && cacheInfo.active && cacheInfo.totalBytes > 0) {
       const ahead = cacheInfo.cachedAheadBytes || 0;
-      const cachePct = Math.min(100, ((cacheInfo.readByte + ahead) / cacheInfo.totalBytes) * 100);
+      const aheadPct = (ahead / cacheInfo.totalBytes) * 100;
+      // Anchor the YouTube-style light buffer bar right ahead of the current playback position
+      // (so VBR byte vs time skew never hides the shaded buffer behind the played bar).
+      const cachePct = Math.min(100, curPct + aheadPct);
       if (cachePct > bufPct) bufPct = cachePct;
+      bar.classList.toggle('has-usb', ahead > 0);
       const mb = Math.round(ahead / 1048576);
       const sz = mb >= 1024 ? (mb / 1024).toFixed(1) + ' GB' : mb + ' MB';
       let mins = '';
@@ -1657,6 +1662,7 @@ function PlayerView(opts) {
       const spd = playSpeed !== 1 ? ' · ' + playSpeed + 'x' : '';
       bufBadgeEl.textContent = '⚡ ' + where + '+' + sz + mins + rate + spd;
     } else {
+      bar.classList.remove('has-usb');
       bufBadgeEl.textContent = (cacheSid ? '⚡ USB ...' : '') + (playSpeed !== 1 ? ' ⏩ ' + playSpeed + 'x' : '');
     }
     bufEl.style.width = bufPct + '%';

@@ -1107,7 +1107,7 @@ function serveFromCache(req, res, sess) {
   var pos = start;
   var done = false;
   var readingDisk = false;
-  var SLICE = 65536;
+  var SLICE = 262144;
   req.on('close', function () { done = true; });
   res.on('error', function () { done = true; });
 

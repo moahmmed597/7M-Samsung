@@ -15867,8 +15867,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     }
     function startCachePoll() {
       clearInterval(cacheTimer);
-      cacheTimer = setInterval(pollCache, 2500);
-      setTimeout(pollCache, 1200);
+      cacheTimer = setInterval(pollCache, 1500);
+      setTimeout(pollCache, 800);
     }
     function makePlayUrl(rawUrl) {
       stopCache();
@@ -17283,7 +17283,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       if (seekrCues && showTile(sec, pct)) return;
       if (showFrame(sec, pct)) return;
       if (copyOn()) return showCopy(sec, pct);
-      liveSeek(sec);
+      if (!videoEl.isAVPlay) liveSeek(sec);
     }
     function hidePreview() {
       clearTimeout(prevTimer);
@@ -17316,10 +17316,13 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           }
         }
       } catch (e) {}
+      var curPct = d > 0 && isFinite(d) ? Math.min(100, (videoEl.currentTime || 0) / d * 100) : pct;
       if (cacheInfo && cacheInfo.active && cacheInfo.totalBytes > 0) {
         var ahead = cacheInfo.cachedAheadBytes || 0;
-        var cachePct = Math.min(100, (cacheInfo.readByte + ahead) / cacheInfo.totalBytes * 100);
+        var aheadPct = ahead / cacheInfo.totalBytes * 100;
+        var cachePct = Math.min(100, curPct + aheadPct);
         if (cachePct > bufPct) bufPct = cachePct;
+        bar.classList.toggle("has-usb", ahead > 0);
         var mb = Math.round(ahead / 1048576);
         var sz = mb >= 1024 ? (mb / 1024).toFixed(1) + " GB" : mb + " MB";
         var mins = "";
@@ -17332,6 +17335,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         var spd = playSpeed !== 1 ? " · " + playSpeed + "x" : "";
         bufBadgeEl.textContent = "⚡ " + where + "+" + sz + mins + rate2 + spd;
       } else {
+        bar.classList.remove("has-usb");
         bufBadgeEl.textContent = (cacheSid ? "⚡ USB ..." : "") + (playSpeed !== 1 ? " ⏩ " + playSpeed + "x" : "");
       }
       bufEl.style.width = bufPct + "%";
@@ -32310,7 +32314,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var REPO = "moahmmed597/7M-Samsung";
   var REPO_URL = "https://github.com/" + REPO;
   var VERSION = "1.2.0";
-  var BUILD = "2026-12-10T12:49:07.226Z";
+  var BUILD = "2026-12-10T12:53:37.903Z";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
   var PURGE = "https://purge.jsdelivr.net/gh/" + REPO + "/";
   var FILES = ["package.json", "dist/index.html", "dist/loader.js", "dist/app.js", "dist/app.css", "dist/remote-service.js", "dist/build.json"];
