@@ -1536,4 +1536,5 @@ export const EN = {
   "Verifica se o serviço da TV (v15), USB ou memória interna estão prontos": "Checks whether the TV service (v15), USB drive, or internal storage is ready",
   "Verifica se o serviço da TV (v16), USB ou memória interna estão prontos": "Checks whether the TV service (v16), USB drive, or internal storage is ready",
   "Verifica se o serviço da TV (v17), USB ou memória interna estão prontos": "Checks whether the TV service (v17), USB drive, or internal storage is ready",
+  "Verifica se o serviço da TV (v18), USB ou memória interna estão prontos": "Checks whether the TV service (v18), USB drive, or internal storage is ready",
 };

@@ -6425,7 +6425,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Verifica se o serviço da TV (v14), USB ou memória interna estão prontos": "Checks whether the TV service (v14), USB drive, or internal storage is ready",
     "Verifica se o serviço da TV (v15), USB ou memória interna estão prontos": "Checks whether the TV service (v15), USB drive, or internal storage is ready",
     "Verifica se o serviço da TV (v16), USB ou memória interna estão prontos": "Checks whether the TV service (v16), USB drive, or internal storage is ready",
-    "Verifica se o serviço da TV (v17), USB ou memória interna estão prontos": "Checks whether the TV service (v17), USB drive, or internal storage is ready"
+    "Verifica se o serviço da TV (v17), USB ou memória interna estão prontos": "Checks whether the TV service (v17), USB drive, or internal storage is ready",
+    "Verifica se o serviço da TV (v18), USB ou memória interna estão prontos": "Checks whether the TV service (v18), USB drive, or internal storage is ready"
   };
 
   // src/js/lib/i18n-ar.js
@@ -7957,7 +7958,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Verifica se o serviço da TV (v14), USB ou memória interna estão prontos": "يتأكد هل خدمة التلفزيون (v14) والفلاش USB أو التخزين جاهزين للكتابة",
     "Verifica se o serviço da TV (v15), USB ou memória interna estão prontos": "يتأكد هل خدمة التلفزيون (v15) والفلاش USB أو التخزين جاهزين للكتابة",
     "Verifica se o serviço da TV (v16), USB ou memória interna estão prontos": "يتأكد هل خدمة التلفزيون (v16) والفلاش USB أو التخزين جاهزين للكتابة",
-    "Verifica se o serviço da TV (v17), USB ou memória interna estão prontos": "يتأكد هل خدمة التلفزيون (v17) والفلاش USB أو التخزين جاهزين للكتابة"
+    "Verifica se o serviço da TV (v17), USB ou memória interna estão prontos": "يتأكد هل خدمة التلفزيون (v17) والفلاش USB أو التخزين جاهزين للكتابة",
+    "Verifica se o serviço da TV (v18), USB ou memória interna estão prontos": "يتأكد هل خدمة التلفزيون (v18) والفلاش USB أو التخزين جاهزين للكتابة"
   };
 
   // src/js/lib/i18n-es.js
@@ -10556,7 +10558,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     started = true;
     request2(BASE + "/api/info", 3e3).then(function (r) {
       applyInfo(r);
-      if (svcVersion < 17) {
+      if (svcVersion < 18) {
         request2(BASE + "/api/exit", 3e3).then(function () {
           return setTimeout(function () {
             startService();
@@ -32314,7 +32316,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var REPO = "moahmmed597/7M-Samsung";
   var REPO_URL = "https://github.com/" + REPO;
   var VERSION = "1.2.0";
-  var BUILD = "2026-12-10T12:53:37.903Z";
+  var BUILD = "2026-12-10T12:57:43.522Z";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
   var PURGE = "https://purge.jsdelivr.net/gh/" + REPO + "/";
   var FILES = ["package.json", "dist/index.html", "dist/loader.js", "dist/app.js", "dist/app.css", "dist/remote-service.js", "dist/build.json"];
@@ -35057,7 +35059,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           });
           render();
         }, toggle2(s.cacheUseUsb !== false)));
-        var cacheProbeRow = row3(t("Testar cache 4K e armazenamento"), t("Verifica se o serviço da TV (v17), USB ou memória interna estão prontos"), "", function () {
+        var cacheProbeRow = row3(t("Testar cache 4K e armazenamento"), t("Verifica se o serviço da TV (v18), USB ou memória interna estão prontos"), "", function () {
           if (probingCache) return;
           probingCache = true;
           var v = cacheProbeRow.querySelector(".value");

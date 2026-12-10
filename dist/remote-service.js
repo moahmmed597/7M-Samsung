@@ -11,7 +11,7 @@ var http = require('http');
 var os = require('os');
 
 // Bump when the service changes: a running copy compares it with the newest one on GitHub.
-var SERVICE_VERSION = 17;
+var SERVICE_VERSION = 18;
 var PORT = 8095;
 var HOLD_MS = 25000; // long-poll hold time
 var KEEP = 50; // events kept for late pollers
@@ -1043,6 +1043,38 @@ function pipeDirectRange(finalUrl, rangeHeader, contentType, res, hops) {
   r.end();
 }
 
+function pipeRemainderDirect(finalUrl, pos, end, res, req, hops) {
+  var target = require('url').parse(finalUrl);
+  var mod = target.protocol === 'http:' ? require('http') : require('https');
+  var closed = false;
+  var r = mod.request({
+    method: 'GET',
+    hostname: target.hostname,
+    port: target.port || (target.protocol === 'http:' ? 80 : 443),
+    path: target.path,
+    headers: { 'User-Agent': BROWSER_UA, Range: 'bytes=' + pos + '-' + end, Accept: '*/*' }
+  }, function (resp) {
+    if (closed) { resp.resume(); return; }
+    var loc = resp.headers.location;
+    if (resp.statusCode >= 300 && resp.statusCode < 400 && loc && (hops || 0) < 5) {
+      resp.resume();
+      var next = require('url').resolve(target.protocol + '//' + target.host + target.path, loc);
+      return pipeRemainderDirect(next, pos, end, res, req, (hops || 0) + 1);
+    }
+    if (resp.statusCode !== 206 && !(resp.statusCode === 200 && pos === 0)) {
+      resp.resume();
+      try { res.end(); } catch (e) {}
+      return;
+    }
+    resp.pipe(res);
+  });
+  req.on('close', function () { closed = true; try { r.abort(); } catch (e) {} });
+  res.on('error', function () { closed = true; try { r.abort(); } catch (e) {} });
+  r.on('error', function () { if (!closed) try { res.end(); } catch (e) {} });
+  if (typeof r.setTimeout === 'function') r.setTimeout(25000, function () { try { r.abort(); } catch (e) {} });
+  r.end();
+}
+
 function serveFromCache(req, res, sess) {
   sess.lastTouch = Date.now();
   sess.httpReqs++;
@@ -1188,8 +1220,15 @@ function serveFromCache(req, res, sess) {
         }
       }
       // 4) Wait for the single continuous upstream stream to deliver the next TCP packet.
-      // NEVER kill an active socket just because another Range request arrived!
-      if (myGen === sess.streamGen) ensureStreamFor(sess, c);
+      // If a newer seek/playback socket took over the ring buffer (myGen !== sess.streamGen) and
+      // this secondary socket needs uncached bytes, stream its remainder directly instead of hanging
+      // or killing the socket!
+      if (myGen !== sess.streamGen) {
+        done = true;
+        pipeRemainderDirect(sess.finalUrl, pos, end, res, req, 0);
+        return;
+      }
+      ensureStreamFor(sess, c);
       sess.waiters.push(function () { if (!done) pump(); });
       return;
     }

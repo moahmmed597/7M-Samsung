@@ -1536,4 +1536,5 @@ export const AR = {
   "Verifica se o serviço da TV (v15), USB ou memória interna estão prontos": "يتأكد هل خدمة التلفزيون (v15) والفلاش USB أو التخزين جاهزين للكتابة",
   "Verifica se o serviço da TV (v16), USB ou memória interna estão prontos": "يتأكد هل خدمة التلفزيون (v16) والفلاش USB أو التخزين جاهزين للكتابة",
   "Verifica se o serviço da TV (v17), USB ou memória interna estão prontos": "يتأكد هل خدمة التلفزيون (v17) والفلاش USB أو التخزين جاهزين للكتابة",
+  "Verifica se o serviço da TV (v18), USB ou memória interna estão prontos": "يتأكد هل خدمة التلفزيون (v18) والفلاش USB أو التخزين جاهزين للكتابة",
 };
