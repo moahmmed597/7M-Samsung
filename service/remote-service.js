@@ -8,7 +8,7 @@ var http = require('http');
 var os = require('os');
 
 // Bump when the service changes: a running copy compares it with the newest one on GitHub.
-var SERVICE_VERSION = 11;
+var SERVICE_VERSION = 12;
 var PORT = 8095;
 var HOLD_MS = 25000; // long-poll hold time
 var KEEP = 50; // events kept for late pollers
@@ -455,15 +455,31 @@ function allocBuf(n) {
 function usbMountDirs() {
   var fs = require('fs');
   var path = require('path');
-  var roots = ['/opt/usr/media/USB', '/dtv/usb', '/mnt/usb', '/media'];
   var out = [];
+  var add = function (p) { if (p && out.indexOf(p) < 0) out.push(p); };
+  // 1) Parse /proc/mounts to discover real USB mount points on any Samsung Tizen version.
+  try {
+    var lines = fs.readFileSync('/proc/mounts', 'utf8').split('\n');
+    for (var m = 0; m < lines.length; m++) {
+      var parts = lines[m].trim().split(/\s+/);
+      if (parts.length < 3) continue;
+      var dev = parts[0];
+      var mp = parts[1].replace(/\\040/g, ' ');
+      var fstype = parts[2].toLowerCase();
+      if (/^\/dev\/sd[a-z]/i.test(dev) || /usb/i.test(mp) || fstype === 'exfat' || fstype === 'vfat' || fstype === 'ntfs' || fstype === 'fuseblk') {
+        if (/^\/(opt\/usr\/media|opt\/storage|dtv\/usb|mnt|media|run\/media)/i.test(mp)) add(mp);
+      }
+    }
+  } catch (eM) {}
+  // 2) Scan known Samsung Tizen USB parent folders as well.
+  var roots = ['/opt/usr/media/USB', '/opt/storage/usb', '/dtv/usb', '/mnt/usb', '/media'];
   for (var i = 0; i < roots.length; i++) {
     try {
       var list = fs.readdirSync(roots[i]);
       for (var j = 0; j < list.length; j++) {
         var p = path.join(roots[i], list[j]);
         try {
-          if (fs.statSync(p).isDirectory()) out.push(p);
+          if (fs.statSync(p).isDirectory()) add(p);
         } catch (e1) {}
       }
     } catch (e0) {}
@@ -472,7 +488,29 @@ function usbMountDirs() {
 }
 
 function internalCacheDirs() {
-  var list = [process.env.HOME, '/home/owner', '/opt/usr/home/owner', '/tmp', os.tmpdir && os.tmpdir()];
+  var path = require('path');
+  var baseDir = typeof __dirname === 'string' && __dirname && __dirname !== '.' ? __dirname : '';
+  var cwd = '';
+  try { cwd = process.cwd(); } catch (e) {}
+  var list = [
+    // Samsung Tizen sandbox-writable app data directories (allowed without extra privileges).
+    '/opt/usr/home/owner/apps_rw/St7MSmsung/data',
+    '/home/owner/apps_rw/St7MSmsung/data',
+    '/opt/usr/home/owner/apps_rw/St7MSmsung/shared/data',
+    '/home/owner/apps_rw/St7MSmsung/shared/data',
+    '/opt/usr/apps/St7MSmsung/data',
+    baseDir ? path.resolve(baseDir, '../data') : '',
+    baseDir ? path.resolve(baseDir, '../../data') : '',
+    baseDir ? path.resolve(baseDir, '../shared/data') : '',
+    cwd ? path.resolve(cwd, 'data') : '',
+    cwd ? path.resolve(cwd, '../data') : '',
+    cwd,
+    process.env.HOME,
+    '/home/owner',
+    '/opt/usr/home/owner',
+    '/tmp',
+    os.tmpdir && os.tmpdir()
+  ];
   var out = [];
   for (var i = 0; i < list.length; i++) {
     if (list[i] && out.indexOf(list[i]) < 0) out.push(list[i]);
@@ -484,9 +522,9 @@ function cacheFileCandidates(useUsb) {
   var path = require('path');
   var out = [];
   if (useUsb) {
-    usbMountDirs().forEach(function (d) { out.push({ file: path.join(d, '.stremio7m-cache.bin'), storage: 'usb' }); });
+    usbMountDirs().forEach(function (d) { out.push({ file: path.join(d, '.stremio7m-cache.bin'), dir: d, storage: 'usb' }); });
   }
-  internalCacheDirs().forEach(function (d) { out.push({ file: path.join(d, '.stremio7m-cache.bin'), storage: 'internal' }); });
+  internalCacheDirs().forEach(function (d) { out.push({ file: path.join(d, '.stremio7m-cache.bin'), dir: d, storage: 'internal' }); });
   return out;
 }
 
@@ -519,6 +557,7 @@ function destroyCacheSess(sess) {
     try { require('fs').unlinkSync(sess.file); } catch (e) {}
     sess.file = '';
   }
+  sess.memSlots = null;
   if (cacheSess === sess) cacheSess = null;
 }
 
@@ -539,7 +578,8 @@ function openCacheFile(useUsb) {
       return { fd: fd, file: list[i].file, storage: list[i].storage };
     } catch (e) { /* try next writable folder */ }
   }
-  return null;
+  // Fallback: service-side RAM ring buffer (up to 80 MB, separate from the browser's RAM).
+  return { fd: null, file: '', storage: 'ram' };
 }
 
 function probeDiskCache(useUsb) {
@@ -549,7 +589,9 @@ function probeDiskCache(useUsb) {
   var all = usbDirs.map(function (d) { return { dir: d, storage: 'usb' }; }).concat(
     internalCacheDirs().map(function (d) { return { dir: d, storage: 'internal' }; })
   );
-  var testBuf = allocBuf(2 * 1024 * 1024);
+  var testBuf = allocBuf(1024 * 1024); // 1 MB write probe
+  var usbErr = '';
+  var firstErr = '';
   for (var i = 0; i < all.length; i++) {
     var f = path.join(all[i].dir, '.stremio7m-probe.tmp');
     try {
@@ -564,14 +606,30 @@ function probeDiskCache(useUsb) {
         version: SERVICE_VERSION,
         storage: all[i].storage,
         usbFound: usbDirs.length > 0,
+        usbMounts: usbDirs.slice(0, 4),
+        usbErr: usbErr,
         path: all[i].dir,
         writeMbps: Math.round((testBuf.length * 8) / (ms / 1000) / 1e6)
       };
     } catch (e) {
+      var msg = (e && (e.code || e.message)) || 'err';
+      if (all[i].storage === 'usb' && !usbErr) usbErr = all[i].dir + ': ' + msg;
+      if (!firstErr) firstErr = all[i].dir + ': ' + msg;
       try { fs.unlinkSync(f); } catch (e2) {}
     }
   }
-  return { ok: false, version: SERVICE_VERSION, storage: 'none', usbFound: usbDirs.length > 0, path: '', writeMbps: 0 };
+  // Disk paths unavailable: RAM ring-buffer fallback (80 MB) still works in the Node service!
+  return {
+    ok: true,
+    version: SERVICE_VERSION,
+    storage: 'ram',
+    usbFound: usbDirs.length > 0,
+    usbMounts: usbDirs.slice(0, 4),
+    usbErr: usbErr,
+    firstErr: firstErr,
+    path: 'RAM (80 MB)',
+    writeMbps: 0
+  };
 }
 
 function probeMediaUrl(rawUrl, hops, done) {
@@ -644,7 +702,7 @@ function pruneFarWorkers(sess) {
 }
 
 function startChunkWorker(sess, c) {
-  if (sess.closed || sess.broken || sess.fd === null) return;
+  if (sess.closed || sess.broken || (sess.fd === null && !sess.memSlots)) return;
   var startByte = c * CACHE_CHUNK;
   var endByte = Math.min(sess.totalBytes - 1, startByte + CACHE_CHUNK - 1);
   var expectLen = endByte - startByte + 1;
@@ -700,12 +758,19 @@ function startChunkWorker(sess, c) {
       }
     });
     resp.on('end', function () {
-      if (finished || sess.closed || sess.broken || sess.fd === null) return done(false);
+      if (finished || sess.closed || sess.broken || (sess.fd === null && !sess.memSlots)) return done(false);
       if (accLen < expectLen) return done(false);
       // Guard: never overwrite the 25% backward buffer behind readChunk.
       if (c < sess.readChunk - sess.backSlots || c > sess.readChunk + sess.aheadSlots) return done(true);
       var buf = Buffer.concat(acc, accLen);
       var slot = c % sess.numSlots;
+      if (sess.memSlots) {
+        sess.memSlots[slot] = buf.length === expectLen ? buf : buf.slice(0, expectLen);
+        sess.slotChunk[slot] = c;
+        sess.slotLen[slot] = expectLen;
+        notifyCacheWaiters(sess);
+        return done(true);
+      }
       try {
         require('fs').writeSync(sess.fd, buf, 0, expectLen, slot * CACHE_CHUNK);
         sess.slotChunk[slot] = c;
@@ -770,7 +835,7 @@ function pipeDirectRange(finalUrl, rangeHeader, contentType, res) {
 
 function serveFromCache(req, res, sess) {
   sess.lastTouch = Date.now();
-  if (sess.broken || sess.fd === null) return pipeDirectRange(sess.finalUrl, req.headers.range, sess.contentType, res);
+  if (sess.broken || (sess.fd === null && !sess.memSlots)) return pipeDirectRange(sess.finalUrl, req.headers.range, sess.contentType, res);
   var total = sess.totalBytes;
   var hasRange = !!req.headers.range;
   var start = 0;
@@ -826,7 +891,7 @@ function serveFromCache(req, res, sess) {
 
   function pump() {
     while (!done && pos <= end) {
-      if (sess.closed || sess.broken || sess.fd === null) { done = true; try { res.end(); } catch (e) {} return; }
+      if (sess.closed || sess.broken || (sess.fd === null && !sess.memSlots)) { done = true; try { res.end(); } catch (e) {} return; }
       var c = Math.floor(pos / CACHE_CHUNK);
       var off = pos - c * CACHE_CHUNK;
       sess.readByte = pos;
@@ -844,11 +909,20 @@ function serveFromCache(req, res, sess) {
       var want = Math.min(SLICE, end - pos + 1, avail);
       if (want <= 0) { done = true; try { res.end(); } catch (e) {} return; }
       try {
-        var n = require('fs').readSync(sess.fd, buf, 0, want, slot * CACHE_CHUNK + off);
-        if (n <= 0) { done = true; try { res.end(); } catch (e) {} return; }
-        pos += n;
-        var out = allocBuf(n);
-        buf.copy(out, 0, 0, n);
+        var out;
+        if (sess.memSlots) {
+          var mbuf = sess.memSlots[slot];
+          if (!mbuf) { done = true; try { res.end(); } catch (e3) {} return; }
+          out = allocBuf(want);
+          mbuf.copy(out, 0, off, off + want);
+          pos += want;
+        } else {
+          var n = require('fs').readSync(sess.fd, buf, 0, want, slot * CACHE_CHUNK + off);
+          if (n <= 0) { done = true; try { res.end(); } catch (e) {} return; }
+          pos += n;
+          out = allocBuf(n);
+          buf.copy(out, 0, 0, n);
+        }
         if (!res.write(out)) {
           res.once('drain', function () { if (!done) pump(); });
           return;
@@ -1178,6 +1252,17 @@ function handle(req, res) {
       sObj.fd = opened.fd;
       sObj.file = opened.file;
       sObj.storage = opened.storage;
+      if (opened.storage === 'ram') {
+        // Cap service-side RAM ring buffer at 80 MB (40 x 2 MB slots) to stay safe on TVs.
+        var ramSlots = Math.min(sObj.numSlots, 40);
+        sObj.numSlots = ramSlots;
+        sObj.backSlots = Math.max(4, Math.floor(ramSlots * 0.25));
+        sObj.aheadSlots = Math.max(8, ramSlots - sObj.backSlots - 2);
+        sObj.slotChunk = new Array(ramSlots);
+        sObj.slotLen = new Array(ramSlots);
+        sObj.memSlots = new Array(ramSlots);
+        for (var ri = 0; ri < ramSlots; ri++) { sObj.slotChunk[ri] = -1; sObj.slotLen[ri] = 0; sObj.memSlots[ri] = null; }
+      }
       sObj.ready = true;
       var rw = sObj.readyWaiters; sObj.readyWaiters = [];
       rw.forEach(function (fn) { fn(null); });

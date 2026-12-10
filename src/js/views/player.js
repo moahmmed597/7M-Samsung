@@ -740,7 +740,7 @@ function PlayerView(opts) {
     if (cacheInfo && cacheInfo.active) {
       const aheadMB = Math.round((cacheInfo.cachedAheadBytes || 0) / 1048576);
       const backMB = Math.round((cacheInfo.cachedBackBytes || 0) / 1048576);
-      const where = cacheInfo.storage === 'usb' ? 'USB' : 'TV';
+      const where = cacheInfo.storage === 'usb' ? 'USB' : cacheInfo.storage === 'ram' ? 'RAM' : 'TV';
       add(t('Cache 4K na TV'), where + ' · +' + aheadMB + ' MB / -' + backMB + ' MB (' + Math.round((cacheInfo.maxBytes || 0) / 1048576) + ' MB)');
       if (cacheInfo.speedBps > 0) add(t('Download'), fmtRate(cacheInfo.speedBps * 8) + (cacheInfo.workers > 1 ? ' (' + cacheInfo.workers + 'x)' : ''));
     }
@@ -1621,7 +1621,7 @@ function PlayerView(opts) {
         const m = (ahead / cacheInfo.totalBytes) * (d / 60);
         if (m >= 0.5) mins = ' (~' + (m >= 10 ? Math.round(m) : m.toFixed(1)) + 'm)';
       }
-      const where = cacheInfo.storage === 'usb' ? 'USB ' : '';
+      const where = cacheInfo.storage === 'usb' ? 'USB ' : cacheInfo.storage === 'ram' ? 'RAM ' : '';
       const spd = playSpeed !== 1 ? ' · ' + playSpeed + 'x' : '';
       bufBadgeEl.textContent = (mb > 0 ? '⚡ ' + where + '+' + mb + ' MB' + mins : '') + spd;
     } else {

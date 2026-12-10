@@ -1578,7 +1578,7 @@ export function SettingsView() {
           render();
         }, toggle(s.cacheUseUsb !== false))
       );
-      const cacheProbeRow = row(t('Testar cache 4K e armazenamento'), t('Verifica se o serviço da TV (v11), USB ou memória interna estão prontos'), '', () => {
+      const cacheProbeRow = row(t('Testar cache 4K e armazenamento'), t('Verifica se o serviço da TV (v12), USB ou memória interna estão prontos'), '', () => {
         const v = cacheProbeRow.querySelector('.value');
         v.textContent = t('Verificando...');
         const usb = store.settings().cacheUseUsb === false ? '0' : '1';
@@ -1589,9 +1589,18 @@ export function SettingsView() {
           try {
             const r = JSON.parse(x.responseText || '{}');
             if (r && r.ok) {
-              const where = r.storage === 'usb' ? 'USB' : t('Memória da TV');
-              v.textContent = where + ' · v' + (r.version || '?') + ' · ' + (r.writeMbps || 0) + ' Mb/s';
-              toast(t('Cache 4K pronto ({where}): {path}', { where: where, path: r.path || '-' }), 6000);
+              const where = r.storage === 'usb' ? 'USB' : r.storage === 'ram' ? 'RAM (80 MB)' : t('Memória da TV');
+              v.textContent = where + ' · v' + (r.version || '?') + (r.writeMbps ? ' · ' + r.writeMbps + ' Mb/s' : '');
+              const details = [
+                { label: t('Armazenamento ativo') + ': ' + where, sub: r.path || '-' },
+                { label: t('Serviço da TV') + ': v' + (r.version || '?'), sub: r.writeMbps ? t('Velocidade de gravação: {n} Mb/s', { n: r.writeMbps }) : t('Cache em memória (sem disco)') },
+                {
+                  label: 'USB: ' + (r.usbFound ? t('Encontrado') : t('Não detectado')),
+                  sub: r.usbErr || (r.usbMounts && r.usbMounts.length ? r.usbMounts.join(', ') : t('Nenhum ponto USB montado visível ao serviço')),
+                },
+              ];
+              if (r.firstErr && r.storage === 'ram') details.push({ label: t('Erro de gravação no disco'), sub: r.firstErr });
+              menu(t('Diagnóstico do cache 4K'), details, { center: true });
             } else {
               v.textContent = t('Indisponível');
               toast(t('Não consegui gravar o arquivo de cache nesta TV.'), 5000);

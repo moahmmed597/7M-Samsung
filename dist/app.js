@@ -6409,7 +6409,17 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Esta TV não suporta {n}x no player AVPlay (tente 2x ou HTML5).": "This TV does not support {n}x in AVPlay (try 2x or HTML5).",
     "Não foi possível mudar a velocidade.": "Could not change playback speed.",
     "Mostrar todas as faixas ({n})": "Show all tracks ({n})",
-    "Mostrar todos os idiomas (+{n})": "Show all languages (+{n})"
+    "Mostrar todos os idiomas (+{n})": "Show all languages (+{n})",
+    "Verifica se o serviço da TV (v12), USB ou memória interna estão prontos": "Checks whether the TV service (v12), USB drive, or internal storage is ready",
+    "Armazenamento ativo": "Active storage",
+    "Serviço da TV": "TV service",
+    "Velocidade de gravação: {n} Mb/s": "Write speed: {n} Mb/s",
+    "Cache em memória (sem disco)": "In-memory cache (no disk)",
+    "Encontrado": "Detected",
+    "Não detectado": "Not detected",
+    "Nenhum ponto USB montado visível ao serviço": "No mounted USB path visible to the service",
+    "Erro de gravação no disco": "Disk write error",
+    "Diagnóstico do cache 4K": "4K Cache Diagnostics"
   };
 
   // src/js/lib/i18n-ar.js
@@ -7925,7 +7935,17 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Esta TV não suporta {n}x no player AVPlay (tente 2x ou HTML5).": "مشغّل سامسونج AVPlay ما يدعم {n}x على هالشاشة (جرب 2x أو HTML5).",
     "Não foi possível mudar a velocidade.": "تعذّر تغيير سرعة التشغيل.",
     "Mostrar todas as faixas ({n})": "إظهار كل المسارات ({n})",
-    "Mostrar todos os idiomas (+{n})": "إظهار كل اللغات (+{n})"
+    "Mostrar todos os idiomas (+{n})": "إظهار كل اللغات (+{n})",
+    "Verifica se o serviço da TV (v12), USB ou memória interna estão prontos": "يتأكد هل خدمة التلفزيون (v12) والفلاش USB أو التخزين جاهزين للكتابة",
+    "Armazenamento ativo": "التخزين النشط",
+    "Serviço da TV": "خدمة التلفزيون",
+    "Velocidade de gravação: {n} Mb/s": "سرعة الكتابة: {n} Mb/s",
+    "Cache em memória (sem disco)": "كاش في الذاكرة (بدون قرص)",
+    "Encontrado": "موجود",
+    "Não detectado": "غير ظاهر",
+    "Nenhum ponto USB montado visível ao serviço": "ما فيه مسار USB ظاهر لخدمة التطبيق",
+    "Erro de gravação no disco": "خطأ الكتابة على القرص",
+    "Diagnóstico do cache 4K": "تشخيص كاش 4K"
   };
 
   // src/js/lib/i18n-es.js
@@ -10453,7 +10473,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     request2(BASE + "/api/info", 3e3).then(function (r) {
       if (r) last = r.last || 0;
       svcVersion = r && r.version || 1;
-      if (svcVersion < 11) {
+      if (svcVersion < 12) {
         request2(BASE + "/api/exit", 3e3).then(function () {
           return setTimeout(startService, 1500);
         }, function () {});
@@ -16195,7 +16215,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       if (cacheInfo && cacheInfo.active) {
         var aheadMB = Math.round((cacheInfo.cachedAheadBytes || 0) / 1048576);
         var backMB = Math.round((cacheInfo.cachedBackBytes || 0) / 1048576);
-        var where = cacheInfo.storage === "usb" ? "USB" : "TV";
+        var where = cacheInfo.storage === "usb" ? "USB" : cacheInfo.storage === "ram" ? "RAM" : "TV";
         add2(t("Cache 4K na TV"), where + " · +" + aheadMB + " MB / -" + backMB + " MB (" + Math.round((cacheInfo.maxBytes || 0) / 1048576) + " MB)");
         if (cacheInfo.speedBps > 0) add2(t("Download"), fmtRate(cacheInfo.speedBps * 8) + (cacheInfo.workers > 1 ? " (" + cacheInfo.workers + "x)" : ""));
       }
@@ -17095,7 +17115,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           var m = ahead / cacheInfo.totalBytes * (d / 60);
           if (m >= 0.5) mins = " (~" + (m >= 10 ? Math.round(m) : m.toFixed(1)) + "m)";
         }
-        var where = cacheInfo.storage === "usb" ? "USB " : "";
+        var where = cacheInfo.storage === "usb" ? "USB " : cacheInfo.storage === "ram" ? "RAM " : "";
         var spd = playSpeed !== 1 ? " · " + playSpeed + "x" : "";
         bufBadgeEl.textContent = (mb > 0 ? "⚡ " + where + "+" + mb + " MB" + mins : "") + spd;
       } else {
@@ -32014,7 +32034,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var REPO = "moahmmed597/7M-Samsung";
   var REPO_URL = "https://github.com/" + REPO;
   var VERSION = "1.2.0";
-  var BUILD = "2026-12-10T11:34:53.566Z";
+  var BUILD = "2026-12-10T11:44:22.005Z";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
   var PURGE = "https://purge.jsdelivr.net/gh/" + REPO + "/";
   var FILES = ["package.json", "dist/index.html", "dist/loader.js", "dist/app.js", "dist/app.css", "dist/remote-service.js", "dist/build.json"];
@@ -34735,7 +34755,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           });
           render();
         }, toggle2(s.cacheUseUsb !== false)));
-        var cacheProbeRow = row3(t("Testar cache 4K e armazenamento"), t("Verifica se o serviço da TV (v11), USB ou memória interna estão prontos"), "", function () {
+        var cacheProbeRow = row3(t("Testar cache 4K e armazenamento"), t("Verifica se o serviço da TV (v12), USB ou memória interna estão prontos"), "", function () {
           var v = cacheProbeRow.querySelector(".value");
           v.textContent = t("Verificando...");
           var usb = settings().cacheUseUsb === false ? "0" : "1";
@@ -34746,12 +34766,27 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
             try {
               var r = JSON.parse(x.responseText || "{}");
               if (r && r.ok) {
-                var where = r.storage === "usb" ? "USB" : t("Memória da TV");
-                v.textContent = where + " · v" + (r.version || "?") + " · " + (r.writeMbps || 0) + " Mb/s";
-                toast(t("Cache 4K pronto ({where}): {path}", {
-                  where: where,
-                  path: r.path || "-"
-                }), 6e3);
+                var where = r.storage === "usb" ? "USB" : r.storage === "ram" ? "RAM (80 MB)" : t("Memória da TV");
+                v.textContent = where + " · v" + (r.version || "?") + (r.writeMbps ? " · " + r.writeMbps + " Mb/s" : "");
+                var details = [{
+                  label: t("Armazenamento ativo") + ": " + where,
+                  sub: r.path || "-"
+                }, {
+                  label: t("Serviço da TV") + ": v" + (r.version || "?"),
+                  sub: r.writeMbps ? t("Velocidade de gravação: {n} Mb/s", {
+                    n: r.writeMbps
+                  }) : t("Cache em memória (sem disco)")
+                }, {
+                  label: "USB: " + (r.usbFound ? t("Encontrado") : t("Não detectado")),
+                  sub: r.usbErr || (r.usbMounts && r.usbMounts.length ? r.usbMounts.join(", ") : t("Nenhum ponto USB montado visível ao serviço"))
+                }];
+                if (r.firstErr && r.storage === "ram") details.push({
+                  label: t("Erro de gravação no disco"),
+                  sub: r.firstErr
+                });
+                menu(t("Diagnóstico do cache 4K"), details, {
+                  center: true
+                });
               } else {
                 v.textContent = t("Indisponível");
                 toast(t("Não consegui gravar o arquivo de cache nesta TV."), 5e3);
