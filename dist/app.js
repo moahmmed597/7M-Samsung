@@ -15837,7 +15837,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     var cacheFallbackDone = false;
     function cacheLimitMB() {
       var v = settings().streamCacheMB;
-      return v === void 0 ? 512 : +v || 0;
+      return v === void 0 ? 0 : +v || 0;
     }
     function stopCache() {
       clearInterval(cacheTimer);
@@ -32310,7 +32310,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var REPO = "moahmmed597/7M-Samsung";
   var REPO_URL = "https://github.com/" + REPO;
   var VERSION = "1.2.0";
-  var BUILD = "2026-12-10T12:44:22.314Z";
+  var BUILD = "2026-12-10T12:49:07.226Z";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
   var PURGE = "https://purge.jsdelivr.net/gh/" + REPO + "/";
   var FILES = ["package.json", "dist/index.html", "dist/loader.js", "dist/app.js", "dist/app.css", "dist/remote-service.js", "dist/build.json"];
@@ -35042,10 +35042,10 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           id: 65536,
           label: "64 GB (USB)"
         }];
-        var cacheVal = s.streamCacheMB === void 0 ? 512 : +s.streamCacheMB || 0;
+        var cacheVal = s.streamCacheMB === void 0 ? 0 : +s.streamCacheMB || 0;
         var cCur = CACHE_OPTS.find(function (x) {
           return x.id === cacheVal;
-        }) || CACHE_OPTS[2];
+        }) || CACHE_OPTS[0];
         choose(t("Pré-carregamento 4K na TV"), t("Continua baixando à frente mesmo pausado (25% atrás, 75% à frente, 3 conexões paralelas) — apaga ao fechar o vídeo"), CACHE_OPTS, "streamCacheMB", cCur.id, cCur.label);
         body.appendChild(row3(t("Usar pen drive USB para o cache"), t("Se houver USB conectado na TV, guarda o cache nele automaticamente; sem USB, usa a memória da TV"), "", function () {
           saveSettings({

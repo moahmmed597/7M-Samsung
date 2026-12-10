@@ -248,7 +248,7 @@ function PlayerView(opts) {
   // ---------- Local TV 4K Disk Ring-Buffer Proxy (service/remote-service.js v10+) ----------
   function cacheLimitMB() {
     const v = store.settings().streamCacheMB;
-    return v === undefined ? 512 : +v || 0;
+    return v === undefined ? 0 : +v || 0;
   }
   function stopCache() {
     clearInterval(cacheTimer);

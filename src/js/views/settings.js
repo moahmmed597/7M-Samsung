@@ -1580,8 +1580,8 @@ export function SettingsView() {
         { id: 32768, label: '32 GB (USB)' },
         { id: 65536, label: '64 GB (USB)' },
       ];
-      const cacheVal = s.streamCacheMB === undefined ? 512 : +s.streamCacheMB || 0;
-      const cCur = CACHE_OPTS.find((x) => x.id === cacheVal) || CACHE_OPTS[2];
+      const cacheVal = s.streamCacheMB === undefined ? 0 : +s.streamCacheMB || 0;
+      const cCur = CACHE_OPTS.find((x) => x.id === cacheVal) || CACHE_OPTS[0];
       choose(
         t('Pré-carregamento 4K na TV'),
         t('Continua baixando à frente mesmo pausado (25% atrás, 75% à frente, 3 conexões paralelas) — apaga ao fechar o vídeo'),
