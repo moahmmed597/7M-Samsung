@@ -6346,7 +6346,17 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Qualidade": "Quality",
     "Dica: com a chave Seekr (Ajustes → Integrações) a prévia fica instantânea.": "Tip: with the Seekr key (Settings → Integrations) the preview is instant.",
     "Prévia com cópia do vídeo (muito pesado)": "Preview with a video copy (very heavy)",
-    "Abre uma segunda cópia do vídeo para mostrar a imagem ao avançar. Deixa a TV e os apps muito lentos: use se quiser, por sua conta.": "Opens a second copy of the video to show the picture while seeking. Makes the TV and apps very slow: use it if you want, at your own choice."
+    "Abre uma segunda cópia do vídeo para mostrar a imagem ao avançar. Deixa a TV e os apps muito lentos: use se quiser, por sua conta.": "Opens a second copy of the video to show the picture while seeking. Makes the TV and apps very slow: use it if you want, at your own choice.",
+    "Ainda sem conexão. Tente de novo ou feche o aviso.": "Still offline. Try again or close this notice.",
+    "Modo limpo": "Clean mode",
+    "Modo limpo ligado: aperte ▲ 3x ou Voltar para mostrar o menu": "Clean mode on: press ▲ 3x or Back to show menus",
+    "Menus visíveis novamente": "Menus visible again",
+    "Pré-carregamento 4K na TV": "TV 4K pre-buffer cache",
+    "Continua baixando à frente mesmo pausado (25% atrás, 75% à frente) usando espaço temporário da TV — apaga ao fechar o vídeo": "Keeps downloading ahead even while paused (25% back, 75% ahead) using temporary TV storage — deleted when you close the video",
+    "Pré-carregamento: {n} MB (vale no próximo vídeo)": "Pre-buffer: {n} MB (applies on next video)",
+    "Pré-carregamento desligado": "Pre-buffer off",
+    "Cache 4K na TV": "TV 4K cache",
+    "Direto + Cache TV": "Direct + TV cache"
   };
 
   // src/js/lib/i18n-ar.js
@@ -7799,7 +7809,17 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Qualidade": "الجودة",
     "Dica: com a chave Seekr (Ajustes → Integrações) a prévia fica instantânea.": "نصيحة: مع مفتاح Seekr (الإعدادات ← التكاملات) تصير الصورة فورية.",
     "Prévia com cópia do vídeo (muito pesado)": "صورة التقديم بنسخة من الفيديو (ثقيلة مرة)",
-    "Abre uma segunda cópia do vídeo para mostrar a imagem ao avançar. Deixa a TV e os apps muito lentos: use se quiser, por sua conta.": "يفتح نسخة ثانية من الفيديو عشان يطلع الصورة وقت التقديم. يثقّل التلفزيون والتطبيقات مرة: اللي يبيه يستخدمه على كيفه."
+    "Abre uma segunda cópia do vídeo para mostrar a imagem ao avançar. Deixa a TV e os apps muito lentos: use se quiser, por sua conta.": "يفتح نسخة ثانية من الفيديو عشان يطلع الصورة وقت التقديم. يثقّل التلفزيون والتطبيقات مرة: اللي يبيه يستخدمه على كيفه.",
+    "Ainda sem conexão. Tente de novo ou feche o aviso.": "النت لسه فاصل. جرب مرة ثانية أو سكّر الرسالة.",
+    "Modo limpo": "وضع صافي",
+    "Modo limpo ligado: aperte ▲ 3x ou Voltar para mostrar o menu": "الوضع الصافي شغال: اضغط ▲ 3 مرات أو رجوع لإظهار القوائم",
+    "Menus visíveis novamente": "رجعت القوائم",
+    "Pré-carregamento 4K na TV": "التحميل المسبق 4K على التلفزيون",
+    "Continua baixando à frente mesmo pausado (25% atrás, 75% à frente) usando espaço temporário da TV — apaga ao fechar o vídeo": "يكمّل تحميل قدام حتى وأنت موقف الفيلم (25% ورا، 75% قدام) على مساحة مؤقتة بالتلفزيون — وتنمسح أول ما تسكّر الفيديو",
+    "Pré-carregamento: {n} MB (vale no próximo vídeo)": "التحميل المسبق: {n} MB (يتطبق على الفيديو الجاي)",
+    "Pré-carregamento desligado": "التحميل المسبق مطفي",
+    "Cache 4K na TV": "كاش 4K بالتلفزيون",
+    "Direto + Cache TV": "مباشر + كاش التلفزيون"
   };
 
   // src/js/lib/i18n-es.js
@@ -8474,7 +8494,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   function set(key5, value) {
     rawSet(profileKey(activeProfile().id, key5), value);
   }
-  var DEVICE_KEYS = ["serverUrl", "tmdbKey", "mdblistKey", "smoothScroll", "perfMode", "devlogUrl", "lastUpdateCheck", "askProfile", "oledProtection", "wizardDone", "language", "traktClientId", "traktClientSecret", "simklClientId", "playerEngine", "animeSkipClientId", "animeSkip", "librarySource", "progressSource", "debridEnabled", "debridProvider", "realDebridKey", "torboxKey", "premiumizeKey", "mediaServer", "mediaServerEnabled", "mediaServerDeviceId", "rpdbKey", "parentalGuide", "subdlKey", "screensaver", "realDebridAuth", "appFont", "clock24", "omdbKey", "comicvineKey", "region", "mangaLangs", "readerMode", "suwayomiUrl", "suwayomiNsfw", "kidsMode", "kidsPin", "kidsMaxAge", "kidsLimitMin", "kidsUsage", "blockedTitles", "seekrKey"];
+  var DEVICE_KEYS = ["serverUrl", "tmdbKey", "mdblistKey", "smoothScroll", "perfMode", "devlogUrl", "lastUpdateCheck", "askProfile", "oledProtection", "wizardDone", "language", "traktClientId", "traktClientSecret", "simklClientId", "playerEngine", "animeSkipClientId", "animeSkip", "librarySource", "progressSource", "debridEnabled", "debridProvider", "realDebridKey", "torboxKey", "premiumizeKey", "mediaServer", "mediaServerEnabled", "mediaServerDeviceId", "rpdbKey", "parentalGuide", "subdlKey", "screensaver", "realDebridAuth", "appFont", "clock24", "omdbKey", "comicvineKey", "region", "mangaLangs", "readerMode", "suwayomiUrl", "suwayomiNsfw", "kidsMode", "kidsPin", "kidsMaxAge", "kidsLimitMin", "kidsUsage", "blockedTitles", "seekrKey", "streamCacheMB", "lastSpeedMbps"];
   var DEFAULT_SETTINGS = {
     // TV
     serverUrl: "",
@@ -8498,6 +8518,10 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     simklClientId: "",
     playerEngine: "auto",
     // 'auto' = Samsung AVPlay when present (audio track switching) | 'html5'
+    streamCacheMB: 512,
+    // 0 = off | 256 | 512 | 1024 | 2048 (local TV disk ring-buffer for 4K pause-to-buffer)
+    lastSpeedMbps: 0,
+    // last measured download speed from Settings -> Test internet
     askProfile: true,
     // "Quem está assistindo?" ao abrir
     oledProtection: false,
@@ -10315,7 +10339,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     request2(BASE + "/api/info", 3e3).then(function (r) {
       if (r) last = r.last || 0;
       svcVersion = r && r.version || 1;
-      if (svcVersion < 9) {
+      if (svcVersion < 10) {
         request2(BASE + "/api/exit", 3e3).then(function () {
           return setTimeout(startService, 1500);
         }, function () {});
@@ -11762,7 +11786,14 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       onBack: function onBack() {
         return back();
       },
-      onKey: view.onKey
+      onKey: function onKey(e) {
+        if (view.onKey && view.onKey(e)) return true;
+        if (e.keyCode === KEY.RED && view.tabId && view.tabId !== "search") {
+          goTab("search");
+          return true;
+        }
+        return false;
+      }
     });
     if (view.restoreFocus && document.body.contains(view.restoreFocus)) focus(view.restoreFocus, {
       noScroll: true
@@ -13454,6 +13485,12 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       try {
         AV.open(url2);
         opened = true;
+        try {
+          if (typeof AV.setBufferingParam === "function") {
+            AV.setBufferingParam("PLAYER_BUFFER_FOR_PLAY", "PLAYER_BUFFER_SIZE_IN_SECOND", 6);
+            AV.setBufferingParam("PLAYER_BUFFER_FOR_RESUME", "PLAYER_BUFFER_SIZE_IN_SECOND", 12);
+          }
+        } catch (eBuf) {}
         setListener(gen);
         applyFit();
       } catch (e) {
@@ -15222,6 +15259,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       }
     }, [bufEl, posEl, knobEl, prevBox, seekLabel]);
     var curTimeEl = h("span");
+    var bufBadgeEl = h("span.p-buf-badge");
     var durEl = h("span");
     var playBtn = h("div.btn", {
       focusable: true,
@@ -15248,6 +15286,13 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       html: '<span class="ico">⇄</span>' + t("Fontes"),
       onSelect: function onSelect() {
         return sourcesMenu();
+      }
+    });
+    var lockBtn = h("div.btn", {
+      focusable: true,
+      html: '<span class="ico">🔒</span>' + t("Modo limpo"),
+      onSelect: function onSelect() {
+        return enableCleanLock();
       }
     });
     var nextBtn = h("div.btn", {
@@ -15301,7 +15346,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     });
     var buttons = h("div.p-buttons", {
       "data-group": ""
-    }, [playBtn, audioBtn, subsBtn, srcBtn, moreBtn, nextBtn]);
+    }, [playBtn, audioBtn, subsBtn, srcBtn, lockBtn, moreBtn, nextBtn]);
     var spinner = h("div.p-center", null, h("div.spinner"));
     var msgEl = h("div.p-msg");
     var skipFill = h("i");
@@ -15312,7 +15357,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       }
     });
     var skipBox = h("div.p-skip", null, [skipBtn, h("div.bar", null, skipFill)]);
-    var overlay2 = h("div.p-overlay", null, [h("div.p-top", null, [titleEl]), h("div.p-bottom", null, [bar, h("div.p-times", null, [curTimeEl, h("div.spacer"), durEl]), buttons])]);
+    var overlay2 = h("div.p-overlay", null, [h("div.p-top", null, [titleEl]), h("div.p-bottom", null, [bar, h("div.p-times", null, [curTimeEl, bufBadgeEl, h("div.spacer"), durEl]), buttons])]);
     var upNextTitle = h("div.un-title");
     var upNextCount = h("div.un-count");
     var upNextPlay = h("div.btn.primary", {
@@ -15444,13 +15489,121 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     }
     var alive = true;
     var controlsOn = false;
+    var cleanLock = false;
+    var upTaps = [];
     var hideTimer = null;
     var ticker = null;
     var saveTimer = null;
     var watchTimer = null;
     var statusTimer = null;
     var mediaUrl = "";
+    var playSrc = "";
     var viaServer = false;
+    var cacheSid = "";
+    var cacheTimer = null;
+    var cacheInfo = null;
+    var cacheFallbackDone = false;
+    function cacheLimitMB() {
+      var v = settings().streamCacheMB;
+      return v === void 0 ? 512 : +v || 0;
+    }
+    function stopCache() {
+      clearInterval(cacheTimer);
+      cacheTimer = null;
+      cacheInfo = null;
+      bufBadgeEl.textContent = "";
+      if (!cacheSid) return;
+      var sid = cacheSid;
+      cacheSid = "";
+      try {
+        var x = new XMLHttpRequest();
+        x.open("POST", "http://127.0.0.1:" + PORT + "/api/cache-stop?id=" + encodeURIComponent(sid));
+        x.onerror = function () {};
+        x.send();
+      } catch (e) {}
+    }
+    function pollCache() {
+      if (!alive || !cacheSid) return;
+      getJSON("http://127.0.0.1:" + PORT + "/api/cache-status?id=" + encodeURIComponent(cacheSid), {
+        timeout: 4e3,
+        quiet: true
+      }).then(function (r) {
+        if (!alive || !cacheSid || !r) return;
+        cacheInfo = r;
+        if (controlsOn && !cleanLock) updateTimes();
+      }).catch(function () {});
+    }
+    function startCachePoll() {
+      clearInterval(cacheTimer);
+      cacheTimer = setInterval(pollCache, 2500);
+      setTimeout(pollCache, 1200);
+    }
+    function makePlayUrl(rawUrl) {
+      stopCache();
+      var mb = cacheLimitMB();
+      if (!viaServer && !isLive && !cacheFallbackDone && mb > 0 && serviceVersion() >= 10 && /^https?:\/\//i.test(rawUrl) && !/\.m3u8(\?|$)/i.test(rawUrl)) {
+        cacheSid = "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        startCachePoll();
+        return "http://127.0.0.1:" + PORT + "/api/cache-stream?id=" + encodeURIComponent(cacheSid) + "&mb=" + mb + "&url=" + encodeURIComponent(rawUrl);
+      }
+      return rawUrl;
+    }
+    function cacheMenu() {
+      var OPTS = [{
+        id: 0,
+        label: t("Desligado")
+      }, {
+        id: 256,
+        label: "256 MB"
+      }, {
+        id: 512,
+        label: "512 MB"
+      }, {
+        id: 1024,
+        label: "1 GB"
+      }, {
+        id: 2048,
+        label: "2 GB"
+      }];
+      var cur = cacheLimitMB();
+      menu(t("Pré-carregamento 4K na TV"), OPTS.map(function (x) {
+        return {
+          label: x.label,
+          value: x.id,
+          checked: x.id === cur
+        };
+      }), {
+        onPick: function onPick(v) {
+          saveSettings({
+            streamCacheMB: v
+          });
+          toast(v ? t("Pré-carregamento: {n} MB (vale no próximo vídeo)", {
+            n: v
+          }) : t("Pré-carregamento desligado"), 3500);
+        }
+      });
+    }
+    function enableCleanLock() {
+      cleanLock = true;
+      upTaps = [];
+      el.classList.add("clean-lock");
+      closeMenus();
+      hideControls();
+      hidePreview();
+      hideSkip();
+      upNextStop(false);
+      updateClock();
+      toast(t("Modo limpo ligado: aperte ▲ 3x ou Voltar para mostrar o menu"), 3500);
+    }
+    function disableCleanLock() {
+      if (!cleanLock) return;
+      cleanLock = false;
+      upTaps = [];
+      el.classList.remove("clean-lock");
+      updateClock();
+      showControls(bar);
+      toast(t("Menus visíveis novamente"), 2e3);
+    }
     var lastTick = 0;
     var watchedDelta = 0;
     var pendingStart = opts.startTime || 0;
@@ -15512,12 +15665,14 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         if (!alive) return;
         destroyPreview();
         copyBroken = false;
+        cacheFallbackDone = false;
         mediaUrl = res.url;
         viaServer = res.viaServer;
+        playSrc = makePlayUrl(mediaUrl);
         log.info("Tocando", mediaUrl);
         hasPlayed = false;
         videoEl.autoplay = true;
-        videoEl.src = mediaUrl;
+        videoEl.src = playSrc;
         freeBackgroundMemory();
         loadSubtitles();
       }).catch(function (e) {
@@ -15704,14 +15859,15 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     videoEl.addEventListener("pause", function () {
       if (!videoEl.ended && !isLive) onPause(frac());
       updatePlayBtn();
-      showControls();
+      if (!cleanLock) showControls();
       saveProgress2();
     });
     videoEl.addEventListener("waiting", function () {
       return showSpinner(true);
     });
     videoEl.addEventListener("canplay", function () {
-      return showSpinner(false);
+      showSpinner(false);
+      message("");
     });
     videoEl.addEventListener("timeupdate", function () {
       var now = Date.now();
@@ -15763,6 +15919,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
             }
           }));
         });
+        closeMenus();
         hideControls();
         postPlayOn = true;
         postBox.classList.add("show");
@@ -15831,7 +15988,13 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         var q2 = videoEl.getVideoPlaybackQuality && videoEl.getVideoPlaybackQuality();
         if (q2 && q2.totalVideoFrames) add2(t("Quadros perdidos"), q2.droppedVideoFrames + " / " + q2.totalVideoFrames);
       } catch (e) {}
-      add2(t("Fonte"), viaServer ? t("Torrent pelo PC") : t("Direto"));
+      if (cacheInfo && cacheInfo.active) {
+        var aheadMB = Math.round((cacheInfo.cachedAheadBytes || 0) / 1048576);
+        var backMB = Math.round((cacheInfo.cachedBackBytes || 0) / 1048576);
+        add2(t("Cache 4K na TV"), "+" + aheadMB + " MB / -" + backMB + " MB (" + Math.round((cacheInfo.maxBytes || 0) / 1048576) + " MB)");
+        if (cacheInfo.speedBps > 0) add2(t("Download"), fmtRate(cacheInfo.speedBps * 8));
+      }
+      add2(t("Fonte"), viaServer ? t("Torrent pelo PC") : cacheSid ? t("Direto + Cache TV") : t("Direto"));
       add2(t("Arquivo"), String(stream && (stream.title || stream.name) || "").split(String.fromCharCode(10))[0].slice(0, 70));
       clear(statsEl);
       lines.forEach(function (l) {
@@ -16022,7 +16185,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       return outro ? outro.start : d - UP_NEXT_SECONDS;
     }
     function checkNextFilm() {
-      if (filmCardShown || upNextCancelled || !nextFilm || seekTarget !== null || videoEl.paused) return;
+      if (cleanLock || filmCardShown || upNextCancelled || !nextFilm || seekTarget !== null || videoEl.paused) return;
       var d = videoEl.duration;
       if (!(d > 1200) || !isFinite(d)) return;
       var outro = segments.find(function (s) {
@@ -16032,6 +16195,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       showFilmCard();
     }
     function showFilmCard() {
+      if (cleanLock) return;
+      closeMenus();
       filmCardShown = true;
       hideSkip();
       upNextLabel.textContent = t("Próximo filme da saga");
@@ -16043,11 +16208,13 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       });
     }
     function checkUpNext() {
+      if (cleanLock) return;
       if (!opts.isSeries) return checkNextFilm();
       if (upNextTimer || upNextCancelled || !opts.isSeries || seekTarget !== null || videoEl.paused || settings2.autoNext === false || sleepAt === -1) return;
       var d = videoEl.duration;
       var nv = nextVideo();
       if (!nv || !(d > 300) || !isFinite(d) || videoEl.currentTime < upNextStart()) return;
+      closeMenus();
       hideSkip();
       upNextTitle.textContent = epLabel(nv.season, nv.episode) + (nv.name || nv.title ? " · " + (nv.name || nv.title) : "");
       upNextLeft = UP_NEXT_COUNT;
@@ -16129,6 +16296,14 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       var err = videoEl.error;
       log.warn("Erro de vídeo", err && err.code, err && err.message, mediaUrl);
       if (!alive) return;
+      if (cacheSid && !hasPlayed && !cacheFallbackDone && mediaUrl) {
+        cacheFallbackDone = true;
+        stopCache();
+        playSrc = mediaUrl;
+        videoEl.autoplay = true;
+        videoEl.src = mediaUrl;
+        return;
+      }
       if (videoEl.isAVPlay && !hasPlayed && err && /^open:/.test(err.message || "")) {
         saveSettings({
           playerEngine: "html5"
@@ -16178,7 +16353,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       return video.id + ":" + seg.type + ":" + seg.start;
     }
     function checkSkip() {
-      if (!segments.length || seekTarget !== null) return;
+      if (cleanLock || !segments.length || seekTarget !== null) return;
       var pos = videoEl.currentTime;
       var seg = segments.find(function (x) {
         return pos >= x.start && pos < x.end - 0.5;
@@ -16252,6 +16427,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     var gaveUp = false;
     var autoResume = false;
     videoEl.addEventListener("seeked", function () {
+      message("");
       if (autoResume) {
         autoResume = false;
         var p = videoEl.play();
@@ -16329,7 +16505,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         return;
       }
       var stuckFor = Date.now() - stuckSince;
-      if (stuckFor > 15e3) {
+      var stallLimit = cacheInfo && cacheInfo.speedBps > 5e4 ? 4e4 : 25e3;
+      if (stuckFor > stallLimit) {
         stuckSince = 0;
         if (recoveries >= 3) {
           diag("travado-desisti");
@@ -16347,7 +16524,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       showSpinner(true);
       toast(t("Reconectando ao vídeo..."));
       pendingStart = Math.max(0, pos - 1) * 1e3;
-      var src = videoEl.currentSrc || mediaUrl;
+      var src = playSrc || videoEl.currentSrc || mediaUrl;
       try {
         videoEl.pause();
         videoEl.removeAttribute("src");
@@ -16417,12 +16594,16 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     }
     function togglePlay() {
       if (videoEl.paused) videoEl.play();else videoEl.pause();
-      showControls();
+      if (!cleanLock) showControls();
     }
     function moreMenu() {
       var s = settings();
       var sleepOn = sleepBtn.classList.contains("on");
+      var cMb = cacheLimitMB();
       var items3 = [{
+        label: "⚡  " + t("Pré-carregamento 4K na TV") + ": " + (cMb ? cMb >= 1024 ? cMb / 1024 + " GB" : cMb + " MB" : t("Desligado")),
+        value: "cache"
+      }, {
         label: "⛶  " + t("Tela"),
         value: "fit"
       }, {
@@ -16446,7 +16627,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       }];
       menu(t("Mais"), items3, {
         onPick: function onPick(v) {
-          if (v === "fit") fitMenu();else if (v === "chap") chaptersMenu();else if (v === "sleep") sleepMenu();else if (v === "clock") clockMenu();else if (v === "info") toggleStats();else if (v === "time") {
+          if (v === "cache") cacheMenu();else if (v === "fit") fitMenu();else if (v === "chap") chaptersMenu();else if (v === "sleep") sleepMenu();else if (v === "clock") clockMenu();else if (v === "info") toggleStats();else if (v === "time") {
             saveSettings({
               timeDisplay: settings().timeDisplay === "remaining" ? "total" : "remaining"
             });
@@ -16658,14 +16839,30 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       seekLabel.style.left = pct + "%";
       curTimeEl.textContent = fmtTime(pos);
       if (!isFinite(d)) durEl.textContent = "--:--";else if (settings().timeDisplay === "remaining") durEl.textContent = "−" + fmtTime(Math.max(0, d - pos));else durEl.textContent = fmtTime(d);
+      var bufPct = 0;
       try {
         var b = videoEl.buffered;
         for (var i = 0; i < b.length; i++) {
           if (b.start(i) <= videoEl.currentTime + 1 && b.end(i) >= videoEl.currentTime) {
-            bufEl.style.width = (d > 0 ? Math.min(100, b.end(i) / d * 100) : 0) + "%";
+            bufPct = d > 0 ? Math.min(100, b.end(i) / d * 100) : 0;
           }
         }
       } catch (e) {}
+      if (cacheInfo && cacheInfo.active && cacheInfo.totalBytes > 0) {
+        var ahead = cacheInfo.cachedAheadBytes || 0;
+        var cachePct = Math.min(100, (cacheInfo.readByte + ahead) / cacheInfo.totalBytes * 100);
+        if (cachePct > bufPct) bufPct = cachePct;
+        var mb = Math.round(ahead / 1048576);
+        var mins = "";
+        if (d > 0 && isFinite(d) && ahead > 0) {
+          var m = ahead / cacheInfo.totalBytes * (d / 60);
+          if (m >= 0.5) mins = " (~" + (m >= 10 ? Math.round(m) : m.toFixed(1)) + "m)";
+        }
+        bufBadgeEl.textContent = mb > 0 ? "⚡ +" + mb + " MB" + mins : "";
+      } else {
+        bufBadgeEl.textContent = "";
+      }
+      bufEl.style.width = bufPct + "%";
       updateClock();
     }
     function clockMode() {
@@ -16700,6 +16897,10 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     }
     var clockKey = "";
     function updateClock() {
+      if (cleanLock) {
+        clockEl.style.display = "none";
+        return;
+      }
       var mode = clockMode();
       clockBtn.classList.toggle("on", mode !== "off");
       if (mode === "off" || mode === "controls" && !controlsOn) {
@@ -16722,6 +16923,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       }));
     }
     function showControls(focusEl) {
+      if (cleanLock) return;
       if (!controlsOn) {
         controlsOn = true;
         el.classList.add("controls-on");
@@ -16760,11 +16962,13 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       var base3 = +settings2.seekStep || 10;
       var step = seekRepeats > 20 ? 60 : seekRepeats > 10 ? 30 : seekRepeats > 5 ? Math.max(base3, 10) : base3;
       seekTarget = Math.max(0, Math.min(d - 2, seekTarget + dir * step));
-      bar.classList.add("seeking");
-      seekLabel.textContent = fmtTime(seekTarget);
-      showPreview(seekTarget, Math.min(100, seekTarget / d * 100));
-      showControls(bar);
-      updateTimes();
+      if (!cleanLock) {
+        bar.classList.add("seeking");
+        seekLabel.textContent = fmtTime(seekTarget);
+        showPreview(seekTarget, Math.min(100, seekTarget / d * 100));
+        showControls(bar);
+        updateTimes();
+      }
       clearTimeout(seekCommitTimer);
       seekCommitTimer = setTimeout(commitSeek, 700);
     }
@@ -17398,6 +17602,54 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     function onKey2(e) {
       var k = e.keyCode;
       var cur = current2();
+      if (cleanLock) {
+        if (k === KEY.BACK || k === KEY.ESC || k === KEY.BACKSPACE) {
+          disableCleanLock();
+          return true;
+        }
+        if (k === KEY.UP) {
+          var now = Date.now();
+          upTaps = upTaps.filter(function (t0) {
+            return now - t0 < 1800;
+          });
+          upTaps.push(now);
+          if (upTaps.length >= 3) disableCleanLock();
+          return true;
+        }
+        if (k === KEY.LEFT || k === KEY.RW) {
+          seekBy(-1);
+          return true;
+        }
+        if (k === KEY.RIGHT || k === KEY.FF) {
+          seekBy(1);
+          return true;
+        }
+        if (k === KEY.ENTER || k === KEY.PLAYPAUSE) {
+          togglePlay();
+          return true;
+        }
+        if (k === KEY.PLAY) {
+          videoEl.play();
+          return true;
+        }
+        if (k === KEY.PAUSE) {
+          videoEl.pause();
+          return true;
+        }
+        if (k === KEY.STOP) {
+          close2();
+          return true;
+        }
+        if (k === KEY.CH_UP || k === KEY.YELLOW) {
+          nudgeSubs(1);
+          return true;
+        }
+        if (k === KEY.CH_DOWN || k === KEY.BLUE) {
+          nudgeSubs(-1);
+          return true;
+        }
+        return true;
+      }
       if (upNextTimer && (k === KEY.BACK || k === KEY.ESC || k === KEY.BACKSPACE)) {
         upNextStop(true);
         return true;
@@ -17520,6 +17772,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       destroy: function destroy() {
         alive = false;
         pendingErr = null;
+        stopCache();
         if (errMenu) errMenu.close();
         clearInterval(timeTimer);
         destroyPreview();
@@ -26032,31 +26285,39 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         gb: unit === "TB" ? v * 1024 : unit === "GB" ? v : v / 1024
       };
     }
+    function formatSize(gb) {
+      if (!(gb > 0)) return "";
+      if (gb < 1) return Math.round(gb * 1024) + " MB";
+      if (gb >= 10) return Math.round(gb) + " GB";
+      var r = Math.round(gb * 10) / 10;
+      return (r % 1 === 0 ? String(Math.round(r)) : r.toFixed(1)) + " GB";
+    }
     function streamText(s) {
       return dots((s.name || "") + " " + (s.title || s.description || "") + " " + (s.behaviorHints && s.behaviorHints.filename || ""));
     }
-    function isPack(s) {
-      var si = sizeInfo(streamText(s));
-      return PACK_RE.test(streamText(s)) || !!(si && si.gb > 150);
-    }
     function streamSize(s) {
-      var si = sizeInfo(streamText(s));
+      var text = streamText(s);
+      var si = sizeInfo(text);
       if (!si) return null;
-      if (si.unit === "GB" && !si.hasSep && si.v >= 1e3 && !PACK_RE.test(streamText(s))) {
+      if (si.unit === "GB" && !si.hasSep && si.v >= 150 && si.v < 1e4 && !PACK_RE.test(text)) {
         var gb = si.v / 100;
         return {
           gb: gb,
           fixed: true,
           raw: si.raw,
-          shown: gb.toFixed(2) + " GB"
+          shown: formatSize(gb)
         };
       }
       return {
         gb: si.gb,
         fixed: false,
         raw: si.raw,
-        shown: si.raw
+        shown: formatSize(si.gb)
       };
+    }
+    function isPack(s) {
+      var sz = streamSize(s);
+      return PACK_RE.test(streamText(s)) || !!(sz && sz.gb > 150);
     }
     function streamBadges(s) {
       var text = (s.name || "") + " " + (s.title || s.description || "") + " " + (s.behaviorHints && s.behaviorHints.filename || "");
@@ -26111,12 +26372,14 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       if (sz) {
         var mb = sz.gb * 1024;
         add2("size", {
-          t: sz.gb >= 1 ? sz.gb.toFixed(2).replace(/\.?0+$/, "") + " GB" : Math.round(mb) + " MB"
+          t: sz.shown
         });
         var mbps = Math.round(mb * 8 / (runtimeMinutes() * 60));
+        var measured = +settings().lastSpeedMbps || 0;
+        var limit = measured > 0 ? Math.max(10, Math.round(measured * 0.85)) : 30;
         if (mbps > 0) add2("bitrate", {
           t: "~" + mbps + " Mbps",
-          warn: mbps > 30
+          warn: mbps > limit
         });
       }
       return out;
@@ -26446,7 +26709,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       }));
       var shownTitle = dots(s.title || s.description || "").trim();
       var fixedSize = streamSize(s);
-      if (fixedSize && fixedSize.fixed) shownTitle = shownTitle.replace(fixedSize.raw, fixedSize.shown);
+      if (fixedSize && fixedSize.raw && fixedSize.shown) shownTitle = shownTitle.replace(fixedSize.raw, fixedSize.shown);
       return h("div.stream", {
         focusable: true,
         cls: disabled ? "disabled" : "",
@@ -29703,11 +29966,16 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       return true;
     }
     if (!onCard) return false;
-    if (k === KEY6.UP || k === KEY6.LEFT) {
+    if (k === KEY6.UP) {
       close();
       return true;
     }
-    if (k === KEY6.DOWN || k === KEY6.RIGHT) return true;
+    var btns = box.querySelectorAll("[data-focus]");
+    if (k === KEY6.LEFT && current2() === btns[0]) {
+      close();
+      return true;
+    }
+    if (k === KEY6.DOWN) return true;
     return false;
   }
   function close() {
@@ -29747,6 +30015,10 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     }, [h("span.ico", {
       text: "▶"
     }), t("Continuar")]);
+    var closeBtn = h("div.btn.small", {
+      focusable: true,
+      onSelect: close
+    }, "✕ " + t("Fechar"));
     var fill = h("i");
     box = h("div.resume-card", {
       "data-group": ""
@@ -29761,7 +30033,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       text: s.timeOffset ? t("parou em {time}", {
         time: fmtTime(s.timeOffset / 1e3)
       }) : ""
-    }), btn]), h("div.resume-bar", null, fill)]);
+    }), h("div.resume-actions", {
+      "data-group": ""
+    }, [btn, closeBtn])]), h("div.resume-bar", null, fill)]);
     host = parent || null;
     (parent || document.body).appendChild(box);
     before = current2();
@@ -30561,6 +30835,14 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         return open2(false);
       }
     });
+    var searchBtn = h("div.btn.small.home-search", {
+      focusable: true,
+      onSelect: function onSelect() {
+        return goTab("search");
+      }
+    }, [h("span.ico", {
+      text: "🔍"
+    }), t("Buscar")]);
     var buttons = h("div.hero-buttons", {
       "data-group": ""
     }, [watchBtn, infoBtn]);
@@ -30568,7 +30850,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     var ambient = h("div.hero-ambient");
     var el = h("div.hero", {
       "data-anchor": "0"
-    }, [bgA, bgB, ambient, h("div.hero-shade-left"), h("div.hero-shade-bottom"), h("div.hero-info", null, [logo2, title, meta, desc, buttons, dots])]);
+    }, [bgA, bgB, ambient, h("div.hero-shade-left"), h("div.hero-shade-bottom"), searchBtn, h("div.hero-info", null, [logo2, title, meta, desc, buttons, dots])]);
     var items3 = [];
     var index2 = 0;
     var timer2 = null;
@@ -31209,7 +31491,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var REPO = "moahmmed597/7M-Samsung";
   var REPO_URL = "https://github.com/" + REPO;
   var VERSION = "1.2.0";
-  var BUILD = "2026-12-03T02:06:04.490Z";
+  var BUILD = "2026-12-10T11:13:05.821Z";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
   var PURGE = "https://purge.jsdelivr.net/gh/" + REPO + "/";
   var FILES = ["package.json", "dist/index.html", "dist/loader.js", "dist/app.js", "dist/app.css", "dist/remote-service.js", "dist/build.json"];
@@ -33840,6 +34122,27 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         if (s.playerEngine !== "html5" && !available() && !isAndroid()) body.appendChild(h("div.hint.warn-hint", {
           text: t("O player da Samsung (AVPlay) não carregou nesta TV, então o app usa o do navegador e não consegue trocar o áudio. Feche o app e abra de novo pelo TizenBrew; se continuar, avise.")
         }));
+        var CACHE_OPTS = [{
+          id: 0,
+          label: t("Desligado")
+        }, {
+          id: 256,
+          label: "256 MB"
+        }, {
+          id: 512,
+          label: "512 MB"
+        }, {
+          id: 1024,
+          label: "1 GB"
+        }, {
+          id: 2048,
+          label: "2 GB"
+        }];
+        var cacheVal = s.streamCacheMB === void 0 ? 512 : +s.streamCacheMB || 0;
+        var cCur = CACHE_OPTS.find(function (x) {
+          return x.id === cacheVal;
+        }) || CACHE_OPTS[2];
+        choose(t("Pré-carregamento 4K na TV"), t("Continua baixando à frente mesmo pausado (25% atrás, 75% à frente) usando espaço temporário da TV — apaga ao fechar o vídeo"), CACHE_OPTS, "streamCacheMB", cCur.id, cCur.label);
         body.appendChild(row3(t("Pedir nota no fim do filme"), t("Uma nota de 1 a 10 (vai também para o Trakt/Simkl)"), "", function () {
           saveSettings({
             askRating: settings().askRating === false
@@ -34131,12 +34434,15 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         }, [h("div.label", null, [t("Log remoto"), h("small", {
           text: t("npm run logs no PC")
         })]), logInput]));
-        var netRow = row3(t("Testar a internet"), t("Ping e velocidade de download (Cloudflare)"), "", function () {
+        var netRow = row3(t("Testar a internet"), t("Ping e velocidade de download (Cloudflare)"), s.lastSpeedMbps > 0 ? s.lastSpeedMbps + " Mbps" : "", function () {
           var v = netRow.querySelector(".value");
           v.textContent = t("Medindo o ping...");
           run2(function (step) {
             return v.textContent = step === "ping" ? t("Medindo o ping...") : t("Baixando arquivo de teste...");
           }).then(function (r) {
+            saveSettings({
+              lastSpeedMbps: r.mbps
+            });
             var verdict = r.mbps >= 40 ? t("dá para 4K") : r.mbps >= 15 ? t("bom para 1080p") : r.mbps >= 6 ? t("só 720p com folga") : t("lenta para vídeo");
             v.textContent = r.mbps + " Mbps · " + r.pingMs + " ms";
             toast(t("Internet: {mbps} Mbps, ping {ms} ms ({verdict})", {
@@ -34841,16 +35147,63 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     registerTizenKeys();
     var offline = document.createElement("div");
     offline.className = "offline-screen";
-    offline.innerHTML = '<div class="off-ico">⟲</div><div class="off-t"></div><div class="off-s"></div>';
+    offline.innerHTML = '<div class="off-ico">⟲</div><div class="off-t"></div><div class="off-s"></div><div class="off-actions" data-group=""><div class="btn primary off-retry" data-focus=""></div><div class="btn off-close" data-focus=""></div></div>';
     offline.querySelector(".off-t").textContent = t("Sem internet");
     offline.querySelector(".off-s").textContent = t("Confira o Wi-Fi da TV. O app volta sozinho quando a conexão voltar.");
+    var offRetry = offline.querySelector(".off-retry");
+    var offClose = offline.querySelector(".off-close");
+    offRetry.textContent = t("Tentar de novo");
+    offClose.textContent = "✕ " + t("Fechar");
     document.body.appendChild(offline);
-    var netCheck = function netCheck() {
-      return offline.classList.toggle("show", navigator.onLine === false);
+    var offlineLayer = null;
+    var offlineDismissed = false;
+    var closeOffline = function closeOffline(dismiss) {
+      if (dismiss) offlineDismissed = true;
+      offline.classList.remove("show");
+      if (offlineLayer) {
+        popLayer(offlineLayer);
+        offlineLayer = null;
+      }
     };
-    window.addEventListener("offline", netCheck);
-    window.addEventListener("online", function () {
+    var showOffline = function showOffline() {
+      if (offlineDismissed || offline.classList.contains("show")) return;
+      offline.classList.add("show");
+      offlineLayer = pushLayer(offline, {
+        onBack: function onBack() {
+          return closeOffline(true);
+        }
+      });
+      focus(offRetry, {
+        noScroll: true
+      });
+    };
+    offClose.__select = function () {
+      return closeOffline(true);
+    };
+    offRetry.__select = function () {
+      if (navigator.onLine === false) {
+        toast(t("Ainda sem conexão. Tente de novo ou feche o aviso."), 3e3);
+        return;
+      }
+      closeOffline(false);
+      try {
+        var v = currentView && currentView();
+        if (v && v.reload) v.reload();
+      } catch (e) {}
+    };
+    var netCheck = function netCheck() {
+      if (navigator.onLine === false) showOffline();else {
+        offlineDismissed = false;
+        closeOffline(false);
+      }
+    };
+    window.addEventListener("offline", function () {
+      offlineDismissed = false;
       netCheck();
+    });
+    window.addEventListener("online", function () {
+      offlineDismissed = false;
+      closeOffline(false);
       try {
         var v = currentView && currentView();
         if (v && v.reload) v.reload();
@@ -35007,9 +35360,14 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       refreshUser().catch(function () {});
       getLibrary().catch(function () {});
     }
-    Promise.all([check(), load().catch(function () {
+    var bootTimeout = new Promise(function (resolve2) {
+      return setTimeout(resolve2, 1e4);
+    });
+    Promise.race([Promise.all([check().catch(function () {
       return null;
-    })]).then(function () {
+    }), load().catch(function () {
+      return null;
+    })]), bootTimeout]).then(function () {
       var bootEl = document.getElementById("boot");
       if (bootEl) bootEl.parentNode.removeChild(bootEl);
       var initialTab = (window.location.hash || "").replace("#", "") || "home";

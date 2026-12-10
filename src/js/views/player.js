@@ -12,7 +12,7 @@ import * as server from '../api/server.js';
 import * as addons from '../api/addons.js';
 import * as stremio from '../api/stremio.js';
 import * as skip from '../api/skip.js';
-import { menu, toast, fmtTime, timeHM, card } from '../ui.js';
+import { menu, toast, fmtTime, timeHM, card, closeMenus } from '../ui.js';
 import * as extras from '../api/extras.js';
 import * as parental from '../api/parental.js';
 import * as router from '../router.js';
@@ -113,11 +113,13 @@ function PlayerView(opts) {
   const prevBox = h('div.seek-preview');
   const bar = h('div.p-bar', { focusable: true, onSelect: () => togglePlay() }, [bufEl, posEl, knobEl, prevBox, seekLabel]);
   const curTimeEl = h('span');
+  const bufBadgeEl = h('span.p-buf-badge');
   const durEl = h('span');
   const playBtn = h('div.btn', { focusable: true, onSelect: () => togglePlay() });
   const audioBtn = h('div.btn', { focusable: true, html: '<span class="ico">♫</span>' + t('Áudio'), onSelect: () => audioMenu() });
   const subsBtn = h('div.btn', { focusable: true, html: '<span class="ico">≡</span>' + t('Legendas'), onSelect: () => subsMenu() });
   const srcBtn = h('div.btn', { focusable: true, html: '<span class="ico">⇄</span>' + t('Fontes'), onSelect: () => sourcesMenu() });
+  const lockBtn = h('div.btn', { focusable: true, html: '<span class="ico">🔒</span>' + t('Modo limpo'), onSelect: () => enableCleanLock() });
   const nextBtn = h('div.btn', { focusable: true, html: '<span class="ico">⏭</span>' + t('Próximo'), onSelect: () => playNext() });
   const chapBtn = h('div.btn', { focusable: true, html: '<span class="ico">☰</span>' + t('Capítulos'), onSelect: () => chaptersMenu() });
   const sleepBtn = h('div.btn', { focusable: true, html: '<span class="ico">☾</span>' + t('Dormir'), onSelect: () => sleepMenu() });
@@ -126,7 +128,7 @@ function PlayerView(opts) {
   const fitBtn = h('div.btn', { focusable: true, html: '<span class="ico">⛶</span>' + t('Tela'), onSelect: () => fitMenu() });
   // Screen, chapters, sleep, clock, info and the time display live together under "More".
   const moreBtn = h('div.btn', { focusable: true, html: '<span class="ico">⋯</span>' + t('Mais'), onSelect: () => moreMenu() });
-  const buttons = h('div.p-buttons', { 'data-group': '' }, [playBtn, audioBtn, subsBtn, srcBtn, moreBtn, nextBtn]);
+  const buttons = h('div.p-buttons', { 'data-group': '' }, [playBtn, audioBtn, subsBtn, srcBtn, lockBtn, moreBtn, nextBtn]);
   const spinner = h('div.p-center', null, h('div.spinner'));
   const msgEl = h('div.p-msg');
   const skipFill = h('i');
@@ -134,7 +136,7 @@ function PlayerView(opts) {
   const skipBox = h('div.p-skip', null, [skipBtn, h('div.bar', null, skipFill)]);
   const overlay = h('div.p-overlay', null, [
     h('div.p-top', null, [titleEl]),
-    h('div.p-bottom', null, [bar, h('div.p-times', null, [curTimeEl, h('div.spacer'), durEl]), buttons]),
+    h('div.p-bottom', null, [bar, h('div.p-times', null, [curTimeEl, bufBadgeEl, h('div.spacer'), durEl]), buttons]),
   ]);
   // "Up next": a countdown card near the end of an episode.
   const upNextTitle = h('div.un-title');
@@ -218,13 +220,109 @@ function PlayerView(opts) {
 
   let alive = true;
   let controlsOn = false;
+  let cleanLock = false;
+  let upTaps = [];
   let hideTimer = null;
   let ticker = null;
   let saveTimer = null;
   let watchTimer = null;
   let statusTimer = null;
   let mediaUrl = '';
+  let playSrc = '';
   let viaServer = false;
+  let cacheSid = '';
+  let cacheTimer = null;
+  let cacheInfo = null;
+  let cacheFallbackDone = false;
+
+  // ---------- Local TV 4K Disk Ring-Buffer Proxy (service/remote-service.js v10+) ----------
+  function cacheLimitMB() {
+    const v = store.settings().streamCacheMB;
+    return v === undefined ? 512 : +v || 0;
+  }
+  function stopCache() {
+    clearInterval(cacheTimer);
+    cacheTimer = null;
+    cacheInfo = null;
+    bufBadgeEl.textContent = '';
+    if (!cacheSid) return;
+    const sid = cacheSid;
+    cacheSid = '';
+    try {
+      const x = new XMLHttpRequest();
+      x.open('POST', 'http://127.0.0.1:' + phone.PORT + '/api/cache-stop?id=' + encodeURIComponent(sid));
+      x.onerror = () => {};
+      x.send();
+    } catch (e) {}
+  }
+  function pollCache() {
+    if (!alive || !cacheSid) return;
+    getJSON('http://127.0.0.1:' + phone.PORT + '/api/cache-status?id=' + encodeURIComponent(cacheSid), { timeout: 4000, quiet: true })
+      .then((r) => {
+        if (!alive || !cacheSid || !r) return;
+        cacheInfo = r;
+        if (controlsOn && !cleanLock) updateTimes();
+      })
+      .catch(() => {});
+  }
+  function startCachePoll() {
+    clearInterval(cacheTimer);
+    cacheTimer = setInterval(pollCache, 2500);
+    setTimeout(pollCache, 1200);
+  }
+  function makePlayUrl(rawUrl) {
+    stopCache();
+    const mb = cacheLimitMB();
+    if (!viaServer && !isLive && !cacheFallbackDone && mb > 0 && phone.serviceVersion() >= 10 && /^https?:\/\//i.test(rawUrl) && !/\.m3u8(\?|$)/i.test(rawUrl)) {
+      cacheSid = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      startCachePoll();
+      return 'http://127.0.0.1:' + phone.PORT + '/api/cache-stream?id=' + encodeURIComponent(cacheSid) + '&mb=' + mb + '&url=' + encodeURIComponent(rawUrl);
+    }
+    return rawUrl;
+  }
+  function cacheMenu() {
+    const OPTS = [
+      { id: 0, label: t('Desligado') },
+      { id: 256, label: '256 MB' },
+      { id: 512, label: '512 MB' },
+      { id: 1024, label: '1 GB' },
+      { id: 2048, label: '2 GB' },
+    ];
+    const cur = cacheLimitMB();
+    menu(
+      t('Pré-carregamento 4K na TV'),
+      OPTS.map((x) => ({ label: x.label, value: x.id, checked: x.id === cur })),
+      {
+        onPick: (v) => {
+          store.saveSettings({ streamCacheMB: v });
+          toast(v ? t('Pré-carregamento: {n} MB (vale no próximo vídeo)', { n: v }) : t('Pré-carregamento desligado'), 3500);
+        },
+      }
+    );
+  }
+
+  // ---------- Clean Lock Mode (spoiler-free: hides all HUD even during pause/seek) ----------
+  function enableCleanLock() {
+    cleanLock = true;
+    upTaps = [];
+    el.classList.add('clean-lock');
+    closeMenus();
+    hideControls();
+    hidePreview();
+    hideSkip();
+    upNextStop(false);
+    updateClock();
+    toast(t('Modo limpo ligado: aperte ▲ 3x ou Voltar para mostrar o menu'), 3500);
+  }
+  function disableCleanLock() {
+    if (!cleanLock) return;
+    cleanLock = false;
+    upTaps = [];
+    el.classList.remove('clean-lock');
+    updateClock();
+    showControls(bar);
+    toast(t('Menus visíveis novamente'), 2000);
+  }
   let lastTick = 0;
   let watchedDelta = 0;
   let pendingStart = opts.startTime || 0;
@@ -282,14 +380,16 @@ function PlayerView(opts) {
         if (!alive) return;
         destroyPreview();
         copyBroken = false;
+        cacheFallbackDone = false;
         mediaUrl = res.url;
         viaServer = res.viaServer;
+        playSrc = makePlayUrl(mediaUrl);
         log.info('Tocando', mediaUrl);
         // Só src + autoplay, como o player oficial do Stremio no webOS: load()/play() extras
         // faziam a TV abrir o stream duas vezes.
         hasPlayed = false;
         videoEl.autoplay = true;
-        videoEl.src = mediaUrl;
+        videoEl.src = playSrc;
         freeBackgroundMemory();
         loadSubtitles();
         // Faixas embutidas só quando o usuário abre o menu: o ffprobe do servidor lê o arquivo
@@ -458,11 +558,14 @@ function PlayerView(opts) {
   videoEl.addEventListener('pause', () => {
     if (!videoEl.ended && !isLive) tracker.onPause(frac());
     updatePlayBtn();
-    showControls();
+    if (!cleanLock) showControls();
     saveProgress();
   });
   videoEl.addEventListener('waiting', () => showSpinner(true));
-  videoEl.addEventListener('canplay', () => showSpinner(false));
+  videoEl.addEventListener('canplay', () => {
+    showSpinner(false);
+    message('');
+  });
   videoEl.addEventListener('timeupdate', () => {
     const now = Date.now();
     if (!videoEl.paused && lastTick) {
@@ -512,6 +615,7 @@ function PlayerView(opts) {
             })
           )
         );
+        closeMenus();
         hideControls();
         postPlayOn = true;
         postBox.classList.add('show');
@@ -576,7 +680,13 @@ function PlayerView(opts) {
     } catch (e) {
       /* ignore */
     }
-    add(t('Fonte'), viaServer ? t('Torrent pelo PC') : t('Direto'));
+    if (cacheInfo && cacheInfo.active) {
+      const aheadMB = Math.round((cacheInfo.cachedAheadBytes || 0) / 1048576);
+      const backMB = Math.round((cacheInfo.cachedBackBytes || 0) / 1048576);
+      add(t('Cache 4K na TV'), '+' + aheadMB + ' MB / -' + backMB + ' MB (' + Math.round((cacheInfo.maxBytes || 0) / 1048576) + ' MB)');
+      if (cacheInfo.speedBps > 0) add(t('Download'), fmtRate(cacheInfo.speedBps * 8));
+    }
+    add(t('Fonte'), viaServer ? t('Torrent pelo PC') : cacheSid ? t('Direto + Cache TV') : t('Direto'));
     add(t('Arquivo'), String((stream && (stream.title || stream.name)) || '').split(String.fromCharCode(10))[0].slice(0, 70));
     clear(statsEl);
     lines.forEach((l) => statsEl.appendChild(h('div', null, [h('b', { text: l[0] + ': ' }), l[1]])));
@@ -728,7 +838,7 @@ function PlayerView(opts) {
 
   // A film: at the credits, the next one of its saga (no countdown: a new film is your choice).
   function checkNextFilm() {
-    if (filmCardShown || upNextCancelled || !nextFilm || seekTarget !== null || videoEl.paused) return;
+    if (cleanLock || filmCardShown || upNextCancelled || !nextFilm || seekTarget !== null || videoEl.paused) return;
     const d = videoEl.duration;
     if (!(d > 1200) || !isFinite(d)) return;
     const outro = segments.find((s) => s.type === 'outro');
@@ -736,6 +846,8 @@ function PlayerView(opts) {
     showFilmCard();
   }
   function showFilmCard() {
+    if (cleanLock) return;
+    closeMenus();
     filmCardShown = true;
     hideSkip();
     upNextLabel.textContent = t('Próximo filme da saga');
@@ -746,11 +858,13 @@ function PlayerView(opts) {
   }
 
   function checkUpNext() {
+    if (cleanLock) return;
     if (!opts.isSeries) return checkNextFilm();
     if (upNextTimer || upNextCancelled || !opts.isSeries || seekTarget !== null || videoEl.paused || settings.autoNext === false || sleepAt === -1) return;
     const d = videoEl.duration;
     const nv = nextVideo();
     if (!nv || !(d > 300) || !isFinite(d) || videoEl.currentTime < upNextStart()) return;
+    closeMenus();
     hideSkip();
     upNextTitle.textContent = epLabel(nv.season, nv.episode) + (nv.name || nv.title ? ' · ' + (nv.name || nv.title) : '');
     upNextLeft = UP_NEXT_COUNT;
@@ -831,6 +945,15 @@ function PlayerView(opts) {
     const err = videoEl.error;
     log.warn('Erro de vídeo', err && err.code, err && err.message, mediaUrl);
     if (!alive) return;
+    // Local disk cache proxy failed before playback started: fall back transparently to direct URL.
+    if (cacheSid && !hasPlayed && !cacheFallbackDone && mediaUrl) {
+      cacheFallbackDone = true;
+      stopCache();
+      playSrc = mediaUrl;
+      videoEl.autoplay = true;
+      videoEl.src = mediaUrl;
+      return;
+    }
     // AVPlay itself unusable on this TV (not just this file): use the browser player from now on.
     if (videoEl.isAVPlay && !hasPlayed && err && /^open:/.test(err.message || '')) {
       store.saveSettings({ playerEngine: 'html5' });
@@ -882,7 +1005,7 @@ function PlayerView(opts) {
   }
 
   function checkSkip() {
-    if (!segments.length || seekTarget !== null) return;
+    if (cleanLock || !segments.length || seekTarget !== null) return;
     const pos = videoEl.currentTime;
     const seg = segments.find((x) => pos >= x.start && pos < x.end - 0.5) || null;
     if (seg !== activeSeg) {
@@ -968,6 +1091,7 @@ function PlayerView(opts) {
   let gaveUp = false;
   let autoResume = false;
   videoEl.addEventListener('seeked', () => {
+    message('');
     if (autoResume) {
       autoResume = false;
       const p = videoEl.play();
@@ -1040,7 +1164,9 @@ function PlayerView(opts) {
       return;
     }
     const stuckFor = Date.now() - stuckSince;
-    if (stuckFor > 15000) {
+    // Give slow 4K lines more time while the TV cache is actively downloading instead of resetting the buffer.
+    const stallLimit = cacheInfo && cacheInfo.speedBps > 50000 ? 40000 : 25000;
+    if (stuckFor > stallLimit) {
       stuckSince = 0;
       if (recoveries >= 3) {
         diag('travado-desisti');
@@ -1059,7 +1185,7 @@ function PlayerView(opts) {
     showSpinner(true);
     toast(t('Reconectando ao vídeo...'));
     pendingStart = Math.max(0, pos - 1) * 1000;
-    const src = videoEl.currentSrc || mediaUrl;
+    const src = playSrc || videoEl.currentSrc || mediaUrl;
     try {
       videoEl.pause();
       videoEl.removeAttribute('src');
@@ -1122,13 +1248,15 @@ function PlayerView(opts) {
   function togglePlay() {
     if (videoEl.paused) videoEl.play();
     else videoEl.pause();
-    showControls();
+    if (!cleanLock) showControls();
   }
 
   function moreMenu() {
     const s = store.settings();
     const sleepOn = sleepBtn.classList.contains('on');
+    const cMb = cacheLimitMB();
     const items = [
+      { label: '⚡  ' + t('Pré-carregamento 4K na TV') + ': ' + (cMb ? (cMb >= 1024 ? cMb / 1024 + ' GB' : cMb + ' MB') : t('Desligado')), value: 'cache' },
       { label: '⛶  ' + t('Tela'), value: 'fit' },
       { label: '☰  ' + t('Capítulos'), value: 'chap' },
       { label: '☾  ' + t('Dormir') + (sleepOn ? '  ·  ' + t('Ligado') : ''), value: 'sleep' },
@@ -1139,7 +1267,8 @@ function PlayerView(opts) {
     ];
     menu(t('Mais'), items, {
       onPick: (v) => {
-        if (v === 'fit') fitMenu();
+        if (v === 'cache') cacheMenu();
+        else if (v === 'fit') fitMenu();
         else if (v === 'chap') chaptersMenu();
         else if (v === 'sleep') sleepMenu();
         else if (v === 'clock') clockMenu();
@@ -1383,16 +1512,32 @@ function PlayerView(opts) {
     if (!isFinite(d)) durEl.textContent = '--:--';
     else if (store.settings().timeDisplay === 'remaining') durEl.textContent = '−' + fmtTime(Math.max(0, d - pos));
     else durEl.textContent = fmtTime(d);
+    let bufPct = 0;
     try {
       const b = videoEl.buffered;
       for (let i = 0; i < b.length; i++) {
         if (b.start(i) <= videoEl.currentTime + 1 && b.end(i) >= videoEl.currentTime) {
-          bufEl.style.width = (d > 0 ? Math.min(100, (b.end(i) / d) * 100) : 0) + '%';
+          bufPct = d > 0 ? Math.min(100, (b.end(i) / d) * 100) : 0;
         }
       }
     } catch (e) {
       /* ignore */
     }
+    if (cacheInfo && cacheInfo.active && cacheInfo.totalBytes > 0) {
+      const ahead = cacheInfo.cachedAheadBytes || 0;
+      const cachePct = Math.min(100, ((cacheInfo.readByte + ahead) / cacheInfo.totalBytes) * 100);
+      if (cachePct > bufPct) bufPct = cachePct;
+      const mb = Math.round(ahead / 1048576);
+      let mins = '';
+      if (d > 0 && isFinite(d) && ahead > 0) {
+        const m = (ahead / cacheInfo.totalBytes) * (d / 60);
+        if (m >= 0.5) mins = ' (~' + (m >= 10 ? Math.round(m) : m.toFixed(1)) + 'm)';
+      }
+      bufBadgeEl.textContent = mb > 0 ? '⚡ +' + mb + ' MB' + mins : '';
+    } else {
+      bufBadgeEl.textContent = '';
+    }
+    bufEl.style.width = bufPct + '%';
     updateClock();
   }
 
@@ -1419,6 +1564,10 @@ function PlayerView(opts) {
   }
   let clockKey = '';
   function updateClock() {
+    if (cleanLock) {
+      clockEl.style.display = 'none';
+      return;
+    }
     const mode = clockMode();
     clockBtn.classList.toggle('on', mode !== 'off');
     if (mode === 'off' || (mode === 'controls' && !controlsOn)) {
@@ -1438,6 +1587,7 @@ function PlayerView(opts) {
   }
 
   function showControls(focusEl) {
+    if (cleanLock) return;
     if (!controlsOn) {
       controlsOn = true;
       el.classList.add('controls-on');
@@ -1483,11 +1633,13 @@ function PlayerView(opts) {
     const base = +settings.seekStep || 10;
     const step = seekRepeats > 20 ? 60 : seekRepeats > 10 ? 30 : seekRepeats > 5 ? Math.max(base, 10) : base;
     seekTarget = Math.max(0, Math.min(d - 2, seekTarget + dir * step));
-    bar.classList.add('seeking');
-    seekLabel.textContent = fmtTime(seekTarget);
-    showPreview(seekTarget, Math.min(100, (seekTarget / d) * 100));
-    showControls(bar);
-    updateTimes();
+    if (!cleanLock) {
+      bar.classList.add('seeking');
+      seekLabel.textContent = fmtTime(seekTarget);
+      showPreview(seekTarget, Math.min(100, (seekTarget / d) * 100));
+      showControls(bar);
+      updateTimes();
+    }
     clearTimeout(seekCommitTimer);
     seekCommitTimer = setTimeout(commitSeek, 700);
   }
@@ -2030,6 +2182,53 @@ function PlayerView(opts) {
   function onKey(e) {
     const k = e.keyCode;
     const cur = nav.current();
+    // Clean Lock Mode: allow silent play/pause & seek; unlock with 3 quick UP taps or Back.
+    if (cleanLock) {
+      if (k === KEY.BACK || k === KEY.ESC || k === KEY.BACKSPACE) {
+        disableCleanLock();
+        return true;
+      }
+      if (k === KEY.UP) {
+        const now = Date.now();
+        upTaps = upTaps.filter((t0) => now - t0 < 1800);
+        upTaps.push(now);
+        if (upTaps.length >= 3) disableCleanLock();
+        return true;
+      }
+      if (k === KEY.LEFT || k === KEY.RW) {
+        seekBy(-1);
+        return true;
+      }
+      if (k === KEY.RIGHT || k === KEY.FF) {
+        seekBy(1);
+        return true;
+      }
+      if (k === KEY.ENTER || k === KEY.PLAYPAUSE) {
+        togglePlay();
+        return true;
+      }
+      if (k === KEY.PLAY) {
+        videoEl.play();
+        return true;
+      }
+      if (k === KEY.PAUSE) {
+        videoEl.pause();
+        return true;
+      }
+      if (k === KEY.STOP) {
+        close();
+        return true;
+      }
+      if (k === KEY.CH_UP || k === KEY.YELLOW) {
+        nudgeSubs(1);
+        return true;
+      }
+      if (k === KEY.CH_DOWN || k === KEY.BLUE) {
+        nudgeSubs(-1);
+        return true;
+      }
+      return true;
+    }
     if (upNextTimer && (k === KEY.BACK || k === KEY.ESC || k === KEY.BACKSPACE)) {
       upNextStop(true);
       return true;
@@ -2160,6 +2359,7 @@ function PlayerView(opts) {
     destroy: () => {
       alive = false;
       pendingErr = null;
+      stopCache();
       if (errMenu) errMenu.close();
       clearInterval(timeTimer);
       destroyPreview();

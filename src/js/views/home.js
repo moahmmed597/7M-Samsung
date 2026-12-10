@@ -434,6 +434,7 @@ function buildHero() {
   const dots = h('div.hero-dots');
   const watchBtn = h('div.btn.primary', { focusable: true, html: '<span class="ico">▶</span>' + t('Assistir'), onSelect: () => open(true) });
   const infoBtn = h('div.btn', { focusable: true, html: '<span class="ico">ⓘ</span>' + t('Detalhes'), onSelect: () => open(false) });
+  const searchBtn = h('div.btn.small.home-search', { focusable: true, onSelect: () => router.goTab('search') }, [h('span.ico', { text: '🔍' }), t('Buscar')]);
   const buttons = h('div.hero-buttons', { 'data-group': '' }, [watchBtn, infoBtn]);
   buttons.__last = watchBtn; // entrar no banner sempre pelo "Assistir"
   const ambient = h('div.hero-ambient');
@@ -443,6 +444,7 @@ function buildHero() {
     ambient,
     h('div.hero-shade-left'),
     h('div.hero-shade-bottom'),
+    searchBtn,
     h('div.hero-info', null, [logo, title, meta, desc, buttons, dots]),
   ]);
 

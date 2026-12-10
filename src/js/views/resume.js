@@ -34,11 +34,16 @@ export function onKey(e, KEY) {
     return true;
   }
   if (!onCard) return false;
-  if (k === KEY.UP || k === KEY.LEFT) {
+  if (k === KEY.UP) {
     close();
     return true;
   }
-  if (k === KEY.DOWN || k === KEY.RIGHT) return true;
+  const btns = box.querySelectorAll('[data-focus]');
+  if (k === KEY.LEFT && nav.current() === btns[0]) {
+    close();
+    return true;
+  }
+  if (k === KEY.DOWN) return true;
   return false;
 }
 
@@ -72,6 +77,7 @@ export function maybeShow(parent) {
     openDetails(it.type, it._id, { videoId: s.video_id, autoStreams: true });
   };
   const btn = h('div.btn.primary', { focusable: true, onSelect: go }, [h('span.ico', { text: '▶' }), t('Continuar')]);
+  const closeBtn = h('div.btn.small', { focusable: true, onSelect: close }, '✕ ' + t('Fechar'));
   const fill = h('i');
   box = h('div.resume-card', { 'data-group': '' }, [
     h('div.resume-img', null, img ? h('img', { src: smallBackground(img) || img, alt: '' }) : null),
@@ -79,7 +85,7 @@ export function maybeShow(parent) {
       h('div.resume-q', { text: t('Continuar de onde parou?') }),
       h('div.resume-title', { text: it.name + (ep ? ' · ' + ep : '') }),
       h('div.resume-time', { text: s.timeOffset ? t('parou em {time}', { time: fmtTime(s.timeOffset / 1000) }) : '' }),
-      btn,
+      h('div.resume-actions', { 'data-group': '' }, [btn, closeBtn]),
     ]),
     h('div.resume-bar', null, fill),
   ]);

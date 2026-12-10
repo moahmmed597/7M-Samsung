@@ -16,7 +16,15 @@ function show(view) {
   }
   view.layer = nav.pushLayer(view.el, {
     onBack: () => back(),
-    onKey: view.onKey,
+    onKey: (e) => {
+      if (view.onKey && view.onKey(e)) return true;
+      // Red remote button: quick jump to Search from any main tab.
+      if (e.keyCode === nav.KEY.RED && view.tabId && view.tabId !== 'search') {
+        goTab('search');
+        return true;
+      }
+      return false;
+    },
   });
   if (view.restoreFocus && document.body.contains(view.restoreFocus)) nav.focus(view.restoreFocus, { noScroll: true });
   else nav.focusFirst(view.el);

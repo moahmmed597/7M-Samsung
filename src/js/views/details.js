@@ -611,22 +611,31 @@ function DetailsView(type, id, opts) {
     const unit = m[2].toUpperCase();
     return { raw: m[0], v: v, unit: unit, hasSep: /[.,]/.test(m[1]), gb: unit === 'TB' ? v * 1024 : unit === 'GB' ? v : v / 1024 };
   }
+  function formatSize(gb) {
+    if (!(gb > 0)) return '';
+    if (gb < 1) return Math.round(gb * 1024) + ' MB';
+    if (gb >= 10) return Math.round(gb) + ' GB';
+    const r = Math.round(gb * 10) / 10;
+    return (r % 1 === 0 ? String(Math.round(r)) : r.toFixed(1)) + ' GB';
+  }
   function streamText(s) {
     return dots((s.name || '') + ' ' + (s.title || s.description || '') + ' ' + ((s.behaviorHints && s.behaviorHints.filename) || ''));
   }
-  function isPack(s) {
-    const si = sizeInfo(streamText(s));
-    return PACK_RE.test(streamText(s)) || !!(si && si.gb > 150);
-  }
-  // { gb, fixed, shown } for a stream: gb is what to use, shown the text to display in place of the original size.
+  // { gb, fixed, shown } for a stream: repairs lost decimal points (e.g. "801 GB" -> 8.01 GB,
+  // "4871 GB" -> 48.71 GB) and formats sizes cleanly for TV readability ("8 GB", "4.5 GB", "49 GB").
   function streamSize(s) {
-    const si = sizeInfo(streamText(s));
+    const text = streamText(s);
+    const si = sizeInfo(text);
     if (!si) return null;
-    if (si.unit === 'GB' && !si.hasSep && si.v >= 1000 && !PACK_RE.test(streamText(s))) {
+    if (si.unit === 'GB' && !si.hasSep && si.v >= 150 && si.v < 10000 && !PACK_RE.test(text)) {
       const gb = si.v / 100;
-      return { gb: gb, fixed: true, raw: si.raw, shown: gb.toFixed(2) + ' GB' };
+      return { gb: gb, fixed: true, raw: si.raw, shown: formatSize(gb) };
     }
-    return { gb: si.gb, fixed: false, raw: si.raw, shown: si.raw };
+    return { gb: si.gb, fixed: false, raw: si.raw, shown: formatSize(si.gb) };
+  }
+  function isPack(s) {
+    const sz = streamSize(s);
+    return PACK_RE.test(streamText(s)) || !!(sz && sz.gb > 150);
   }
 
   // Settings → Stream badges turns each kind on or off (hide). Warnings (Dolby Vision, REMUX, very
@@ -654,9 +663,11 @@ function DetailsView(type, id, opts) {
     const sz = streamSize(s);
     if (sz) {
       const mb = sz.gb * 1024;
-      add('size', { t: sz.gb >= 1 ? sz.gb.toFixed(2).replace(/\.?0+$/, '') + ' GB' : Math.round(mb) + ' MB' });
+      add('size', { t: sz.shown });
       const mbps = Math.round((mb * 8) / (runtimeMinutes() * 60));
-      if (mbps > 0) add('bitrate', { t: '~' + mbps + ' Mbps', warn: mbps > 30 });
+      const measured = +store.settings().lastSpeedMbps || 0;
+      const limit = measured > 0 ? Math.max(10, Math.round(measured * 0.85)) : 30;
+      if (mbps > 0) add('bitrate', { t: '~' + mbps + ' Mbps', warn: mbps > limit });
     }
     return out;
   }
@@ -881,10 +892,10 @@ function DetailsView(type, id, opts) {
       .filter((b) => !b.hide)
       .forEach((b) => tags.push(h('span.s-tag', { cls: b.warn ? 'warn' : '', text: b.t })));
     if (store.settings().preferArabicDub === true && isArabicDub(s)) tags.unshift(h('span.s-tag.ok', { text: t('Árabe') }));
-    // The title as the add-on sent it, with a lost decimal point put back.
+    // The title as the add-on sent it, with the size formatted cleanly for TV distance.
     let shownTitle = dots(s.title || s.description || '').trim();
     const fixedSize = streamSize(s);
-    if (fixedSize && fixedSize.fixed) shownTitle = shownTitle.replace(fixedSize.raw, fixedSize.shown);
+    if (fixedSize && fixedSize.raw && fixedSize.shown) shownTitle = shownTitle.replace(fixedSize.raw, fixedSize.shown);
     return h(
       'div.stream',
       {

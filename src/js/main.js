@@ -52,17 +52,64 @@ function boot() {
   log.info('Iniciando', navigator.userAgent);
 
   registerTizenKeys();
-  // No internet: a calm screen with "Try again" instead of empty rows (idea from Stream Goat).
+  // No internet: focusable overlay with Retry + Close (Back also dismisses it so it never gets stuck).
   const offline = document.createElement('div');
   offline.className = 'offline-screen';
-  offline.innerHTML = '<div class="off-ico">⟲</div><div class="off-t"></div><div class="off-s"></div>';
+  offline.innerHTML =
+    '<div class="off-ico">⟲</div><div class="off-t"></div><div class="off-s"></div>' +
+    '<div class="off-actions" data-group="">' +
+    '<div class="btn primary off-retry" data-focus=""></div>' +
+    '<div class="btn off-close" data-focus=""></div>' +
+    '</div>';
   offline.querySelector('.off-t').textContent = t('Sem internet');
   offline.querySelector('.off-s').textContent = t('Confira o Wi-Fi da TV. O app volta sozinho quando a conexão voltar.');
+  const offRetry = offline.querySelector('.off-retry');
+  const offClose = offline.querySelector('.off-close');
+  offRetry.textContent = t('Tentar de novo');
+  offClose.textContent = '✕ ' + t('Fechar');
   document.body.appendChild(offline);
-  const netCheck = () => offline.classList.toggle('show', navigator.onLine === false);
-  window.addEventListener('offline', netCheck);
-  window.addEventListener('online', () => {
+  let offlineLayer = null;
+  let offlineDismissed = false;
+  const closeOffline = (dismiss) => {
+    if (dismiss) offlineDismissed = true;
+    offline.classList.remove('show');
+    if (offlineLayer) {
+      nav.popLayer(offlineLayer);
+      offlineLayer = null;
+    }
+  };
+  const showOffline = () => {
+    if (offlineDismissed || offline.classList.contains('show')) return;
+    offline.classList.add('show');
+    offlineLayer = nav.pushLayer(offline, { onBack: () => closeOffline(true) });
+    nav.focus(offRetry, { noScroll: true });
+  };
+  offClose.__select = () => closeOffline(true);
+  offRetry.__select = () => {
+    if (navigator.onLine === false) {
+      toast(t('Ainda sem conexão. Tente de novo ou feche o aviso.'), 3000);
+      return;
+    }
+    closeOffline(false);
+    try {
+      const v = router.currentView && router.currentView();
+      if (v && v.reload) v.reload();
+    } catch (e) {}
+  };
+  const netCheck = () => {
+    if (navigator.onLine === false) showOffline();
+    else {
+      offlineDismissed = false;
+      closeOffline(false);
+    }
+  };
+  window.addEventListener('offline', () => {
+    offlineDismissed = false;
     netCheck();
+  });
+  window.addEventListener('online', () => {
+    offlineDismissed = false;
+    closeOffline(false);
     try {
       const v = router.currentView && router.currentView();
       if (v && v.reload) v.reload();
@@ -217,7 +264,9 @@ function start() {
     stremio.getLibrary().catch(() => {});
   }
 
-  Promise.all([server.check(), addons.load().catch(() => null)]).then(() => {
+  // Safety timeout so the boot screen never stays stuck if a slow network or add-on hangs.
+  const bootTimeout = new Promise((resolve) => setTimeout(resolve, 10000));
+  Promise.race([Promise.all([server.check().catch(() => null), addons.load().catch(() => null)]), bootTimeout]).then(() => {
     const bootEl = document.getElementById('boot');
     if (bootEl) bootEl.parentNode.removeChild(bootEl);
     const initialTab = (window.location.hash || '').replace('#', '') || 'home';

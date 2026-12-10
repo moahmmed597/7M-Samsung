@@ -1521,6 +1521,23 @@ export function SettingsView() {
           })
         );
 
+      const CACHE_OPTS = [
+        { id: 0, label: t('Desligado') },
+        { id: 256, label: '256 MB' },
+        { id: 512, label: '512 MB' },
+        { id: 1024, label: '1 GB' },
+        { id: 2048, label: '2 GB' },
+      ];
+      const cacheVal = s.streamCacheMB === undefined ? 512 : +s.streamCacheMB || 0;
+      const cCur = CACHE_OPTS.find((x) => x.id === cacheVal) || CACHE_OPTS[2];
+      choose(
+        t('Pré-carregamento 4K na TV'),
+        t('Continua baixando à frente mesmo pausado (25% atrás, 75% à frente) usando espaço temporário da TV — apaga ao fechar o vídeo'),
+        CACHE_OPTS,
+        'streamCacheMB',
+        cCur.id,
+        cCur.label
+      );
       body.appendChild(
         row(t('Pedir nota no fim do filme'), t('Uma nota de 1 a 10 (vai também para o Trakt/Simkl)'), '', () => {
           store.saveSettings({ askRating: store.settings().askRating === false });
@@ -1735,12 +1752,13 @@ export function SettingsView() {
           logInput,
         ])
       );
-      const netRow = row(t('Testar a internet'), t('Ping e velocidade de download (Cloudflare)'), '', () => {
+      const netRow = row(t('Testar a internet'), t('Ping e velocidade de download (Cloudflare)'), s.lastSpeedMbps > 0 ? s.lastSpeedMbps + ' Mbps' : '', () => {
         const v = netRow.querySelector('.value');
         v.textContent = t('Medindo o ping...');
         speedtest
           .run((step) => (v.textContent = step === 'ping' ? t('Medindo o ping...') : t('Baixando arquivo de teste...')))
           .then((r) => {
+            store.saveSettings({ lastSpeedMbps: r.mbps });
             const verdict = r.mbps >= 40 ? t('dá para 4K') : r.mbps >= 15 ? t('bom para 1080p') : r.mbps >= 6 ? t('só 720p com folga') : t('lenta para vídeo');
             v.textContent = r.mbps + ' Mbps · ' + r.pingMs + ' ms';
             toast(t('Internet: {mbps} Mbps, ping {ms} ms ({verdict})', { mbps: r.mbps, ms: r.pingMs, verdict: verdict }), 8000);
