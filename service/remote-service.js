@@ -8,7 +8,7 @@ var http = require('http');
 var os = require('os');
 
 // Bump when the service changes: a running copy compares it with the newest one on GitHub.
-var SERVICE_VERSION = 14;
+var SERVICE_VERSION = 15;
 var PORT = 8095;
 var HOLD_MS = 25000; // long-poll hold time
 var KEEP = 50; // events kept for late pollers
@@ -444,7 +444,7 @@ var SKIP_HEADERS = { host: 1, 'content-length': 1, connection: 1, 'accept-encodi
 // Keeps a fixed-size temporary ring file on USB (when plugged in & writable) or internal TV storage
 // (25% behind playback for instant rewind, 75% ahead so pausing for 10+ minutes prefetches ahead).
 // Downloads up to 3 chunks in parallel (IDM-style) for faster throughput. Deleted on stop/exit.
-var CACHE_CHUNK = 2 * 1024 * 1024; // 2 MB slots
+var CACHE_CHUNK = 512 * 1024; // 512 KB slots (fast start & instant seek)
 var PREFETCH_CONCURRENCY = 3; // parallel Range workers
 var cacheSess = null;
 
@@ -558,6 +558,7 @@ function destroyCacheSess(sess) {
     sess.file = '';
   }
   sess.memSlots = null;
+  sess.chunkToSlot = {};
   if (cacheSess === sess) cacheSess = null;
 }
 
@@ -676,13 +677,14 @@ function probeMediaUrl(rawUrl, hops, done) {
 }
 
 function cacheHasChunk(sess, c) {
-  var slot = c % sess.numSlots;
-  return sess.slotChunk[slot] === c && sess.slotLen[slot] > 0;
+  var slot = sess.chunkToSlot[c];
+  return slot !== undefined && sess.slotChunk[slot] === c && sess.slotLen[slot] > 0;
 }
 
 function nextMissingChunk(sess) {
   var end = Math.min(sess.lastChunk, sess.readChunk + sess.aheadSlots);
   for (var c = sess.readChunk; c <= end; c++) {
+    if (c === sess.wtChunk) continue;
     if (!cacheHasChunk(sess, c) && !sess.inFlight[c]) return c;
   }
   return -1;
@@ -698,6 +700,75 @@ function pruneFarWorkers(sess) {
       sess.workers.splice(i, 1);
       try { if (w.req) w.req.abort(); } catch (e) {}
     }
+  }
+}
+
+function evictCacheSlot(sess) {
+  var minKeep = sess.readChunk - sess.backSlots;
+  var maxKeep = sess.readChunk + sess.aheadSlots;
+  var n = sess.numSlots;
+  for (var step = 0; step < n; step++) {
+    var s = (sess.evictCursor + step) % n;
+    var oldC = sess.slotChunk[s];
+    if (oldC < 0 || oldC < minKeep || oldC > maxKeep) {
+      if (oldC >= 0 && sess.chunkToSlot[oldC] === s) delete sess.chunkToSlot[oldC];
+      sess.slotChunk[s] = -1;
+      sess.slotLen[s] = 0;
+      sess.evictCursor = (s + 1) % n;
+      return s;
+    }
+  }
+  return -1;
+}
+
+function storeChunkData(sess, c, buf, len) {
+  if (sess.closed || sess.broken || (sess.fd === null && !sess.memSlots)) return false;
+  if (c < sess.readChunk - sess.backSlots || c > sess.readChunk + sess.aheadSlots) return true;
+  // Sequential slot allocation starting at file offset 0 (never sparse!) so exFAT/FAT32 USB
+  // drives never freeze zero-filling gigabytes when resuming from the middle of a 4K movie.
+  var slot = sess.chunkToSlot[c];
+  var isFresh = false;
+  if (slot === undefined) {
+    if (sess.allocCursor < sess.numSlots) {
+      slot = sess.allocCursor;
+      isFresh = true;
+    } else {
+      slot = evictCacheSlot(sess);
+      if (slot < 0) return false;
+    }
+  }
+  if (sess.memSlots) {
+    var copy = allocBuf(len);
+    buf.copy(copy, 0, 0, len);
+    sess.memSlots[slot] = copy;
+    if (isFresh) sess.allocCursor++;
+    sess.slotChunk[slot] = c;
+    sess.slotLen[slot] = len;
+    sess.chunkToSlot[c] = slot;
+    notifyCacheWaiters(sess);
+    return true;
+  }
+  try {
+    require('fs').writeSync(sess.fd, buf, 0, len, slot * CACHE_CHUNK);
+    if (isFresh) sess.allocCursor++;
+    sess.slotChunk[slot] = c;
+    sess.slotLen[slot] = len;
+    sess.chunkToSlot[c] = slot;
+    notifyCacheWaiters(sess);
+    return true;
+  } catch (e) {
+    // Hit USB free space limit or filesystem max-file-size (e.g. 4 GB on FAT32): cap ring at
+    // current sequential size and recycle slots in-place seamlessly.
+    if (sess.allocCursor >= 32) {
+      sess.numSlots = sess.allocCursor;
+      sess.backSlots = Math.max(8, Math.floor(sess.numSlots * 0.25));
+      sess.aheadSlots = Math.max(16, sess.numSlots - sess.backSlots - 2);
+      sess.evictCursor = sess.evictCursor % sess.numSlots;
+    } else {
+      sess.broken = true;
+    }
+    notifyCacheWaiters(sess);
+    return false;
   }
 }
 
@@ -753,44 +824,14 @@ function startChunkWorker(sess, c) {
       acc.push(chunk);
       accLen += chunk.length;
       if (accLen > expectLen) {
-        // Upstream ignored Range and sent whole file: keep only our slice if c === 0.
         try { req.abort(); } catch (e) {}
       }
     });
     resp.on('end', function () {
       if (finished || sess.closed || sess.broken || (sess.fd === null && !sess.memSlots)) return done(false);
       if (accLen < expectLen) return done(false);
-      // Guard: never overwrite the 25% backward buffer behind readChunk.
-      if (c < sess.readChunk - sess.backSlots || c > sess.readChunk + sess.aheadSlots) return done(true);
       var buf = Buffer.concat(acc, accLen);
-      var slot = c % sess.numSlots;
-      if (sess.memSlots) {
-        sess.memSlots[slot] = buf.length === expectLen ? buf : buf.slice(0, expectLen);
-        sess.slotChunk[slot] = c;
-        sess.slotLen[slot] = expectLen;
-        notifyCacheWaiters(sess);
-        return done(true);
-      }
-      try {
-        require('fs').writeSync(sess.fd, buf, 0, expectLen, slot * CACHE_CHUNK);
-        sess.slotChunk[slot] = c;
-        sess.slotLen[slot] = expectLen;
-        notifyCacheWaiters(sess);
-        return done(true);
-      } catch (e) {
-        // Disk full (ENOSPC): shrink usable slots to what already fits if possible, else pass-through.
-        var used = 0;
-        for (var i = 0; i < sess.numSlots; i++) if (sess.slotChunk[i] >= 0) used++;
-        if (used >= 16) {
-          sess.numSlots = used;
-          sess.backSlots = Math.max(4, Math.floor(used * 0.25));
-          sess.aheadSlots = Math.max(8, used - sess.backSlots - 2);
-        } else {
-          sess.broken = true;
-        }
-        notifyCacheWaiters(sess);
-        return done(false);
-      }
+      return done(storeChunkData(sess, c, buf, expectLen));
     });
     resp.on('error', function () { done(false); });
   });
@@ -861,15 +902,19 @@ function serveFromCache(req, res, sess) {
     });
     return res.end();
   }
-  // Small metadata probes far from playback (MKV Cues / MP4 moov at EOF): pass straight through without resetting the ring buffer.
+  // Metadata probes near EOF (MKV Cues / MP4 moov — even open-ended!) or small probes far from
+  // playback: pass straight through immediately without disturbing readChunk or resetting the ring buffer.
   var reqChunk = Math.floor(start / CACHE_CHUNK);
   var reqLen = end - start + 1;
-  if (reqLen <= 4 * 1024 * 1024 && Math.abs(reqChunk - sess.readChunk) > sess.aheadSlots + 4) {
+  var nearEof = total > 32 * 1024 * 1024 && (total - start) <= 8 * 1024 * 1024;
+  if (nearEof || (reqLen <= 4 * 1024 * 1024 && Math.abs(reqChunk - sess.readChunk) > sess.aheadSlots + 8)) {
     return pipeDirectRange(sess.finalUrl, 'bytes=' + start + '-' + end, sess.contentType, res);
   }
 
+  var myGen = ++sess.streamGen;
   sess.readByte = start;
   sess.readChunk = reqChunk;
+  sess.wtChunk = -1;
   kickPrefetch(sess);
 
   var headers = {
@@ -886,25 +931,162 @@ function serveFromCache(req, res, sess) {
   var done = false;
   var SLICE = 65536;
   var buf = allocBuf(SLICE);
-  req.on('close', function () { done = true; });
-  res.on('error', function () { done = true; });
+  var wtReq = null;
+  function clearWt() {
+    if (myGen === sess.streamGen) sess.wtChunk = -1;
+    if (wtReq) { try { wtReq.abort(); } catch (e) {} wtReq = null; }
+  }
+  req.on('close', function () {
+    done = true;
+    clearWt();
+  });
+  res.on('error', function () {
+    done = true;
+    clearWt();
+  });
+
+  // Zero-latency write-through on cache miss: streams bytes straight to AVPlay on the first packet
+  // while simultaneously saving aligned 512 KB chunks to USB and switching back to USB as soon as
+  // the parallel prefetch workers catch up ahead!
+  function writeThrough() {
+    if (done || pos > end || sess.closed) {
+      if (!done) { done = true; try { res.end(); } catch (e) {} }
+      return;
+    }
+    var target = require('url').parse(sess.finalUrl);
+    var mod = target.protocol === 'http:' ? require('http') : require('https');
+    var wtStart = pos;
+    var capBuf = allocBuf(CACHE_CHUNK);
+    var capChunk = -1;
+    var capFilled = 0;
+    var handedOff = false;
+    if (myGen === sess.streamGen) {
+      sess.wtChunk = Math.floor(wtStart / CACHE_CHUNK);
+      kickPrefetch(sess);
+    }
+    var r = mod.request({
+      method: 'GET',
+      hostname: target.hostname,
+      port: target.port || (target.protocol === 'http:' ? 80 : 443),
+      path: target.path,
+      headers: { 'User-Agent': BROWSER_UA, Range: 'bytes=' + wtStart + '-' + end, Accept: '*/*' },
+      timeout: 25000
+    }, function (resp) {
+      if (handedOff || done || sess.closed) { resp.resume(); return; }
+      if (resp.statusCode !== 206 && resp.statusCode !== 200) {
+        resp.resume();
+        if (wtReq === r) wtReq = null;
+        if (myGen === sess.streamGen) sess.wtChunk = -1;
+        done = true;
+        try { res.end(); } catch (e) {}
+        return;
+      }
+      resp.on('data', function (chunk) {
+        if (handedOff || done || sess.closed) { try { r.abort(); } catch (e) {} return; }
+        var p0 = pos;
+        var len = Math.min(chunk.length, end - pos + 1);
+        if (len <= 0) { try { r.abort(); } catch (e) {} return; }
+        var piece = len === chunk.length ? chunk : chunk.slice(0, len);
+        pos += len;
+        sess.lastTouch = Date.now();
+        if (myGen === sess.streamGen) {
+          sess.readByte = pos;
+          var curC = Math.floor(pos / CACHE_CHUNK);
+          sess.wtChunk = curC;
+          if (curC !== sess.readChunk) {
+            sess.readChunk = curC;
+            kickPrefetch(sess);
+          }
+        }
+        // Tee aligned 512 KB chunks into USB ring buffer as they stream through!
+        var idx = 0;
+        while (idx < len) {
+          var absPos = p0 + idx;
+          var ch = Math.floor(absPos / CACHE_CHUNK);
+          var offIn = absPos - ch * CACHE_CHUNK;
+          var chunkTarget = ch === sess.lastChunk ? (sess.totalBytes - ch * CACHE_CHUNK) : CACHE_CHUNK;
+          if (offIn === 0) {
+            capChunk = ch;
+            capFilled = 0;
+          }
+          if (capChunk === ch && offIn === capFilled) {
+            var take = Math.min(len - idx, chunkTarget - capFilled);
+            piece.copy(capBuf, capFilled, idx, idx + take);
+            capFilled += take;
+            idx += take;
+            if (capFilled === chunkTarget) {
+              storeChunkData(sess, capChunk, capBuf, chunkTarget);
+              capChunk = -1;
+              capFilled = 0;
+            }
+          } else {
+            // Mid-chunk start: advance to next chunk boundary.
+            var skip = Math.min(len - idx, chunkTarget - offIn);
+            idx += skip;
+          }
+        }
+        var okWrite = res.write(piece);
+        // As soon as the next chunk is ALREADY cached on USB, hand back to USB disk reader (559 Mb/s)!
+        if (pos <= end && cacheHasChunk(sess, Math.floor(pos / CACHE_CHUNK))) {
+          handedOff = true;
+          if (wtReq === r) wtReq = null;
+          if (myGen === sess.streamGen) sess.wtChunk = -1;
+          try { r.abort(); } catch (e) {}
+          if (okWrite) pump();
+          else res.once('drain', function () { if (!done) pump(); });
+          return;
+        }
+        if (!okWrite) {
+          resp.pause();
+          res.once('drain', function () {
+            if (!handedOff && !done) resp.resume();
+          });
+        }
+      });
+      resp.on('end', function () {
+        if (wtReq === r) wtReq = null;
+        if (handedOff) return;
+        if (myGen === sess.streamGen) sess.wtChunk = -1;
+        if (!done) {
+          if (pos <= end) pump();
+          else { done = true; try { res.end(); } catch (e) {} }
+        }
+      });
+      resp.on('error', function () {
+        if (wtReq === r) wtReq = null;
+        if (handedOff) return;
+        if (myGen === sess.streamGen) sess.wtChunk = -1;
+        if (!done) { done = true; try { res.end(); } catch (e) {} }
+      });
+    });
+    r.on('error', function () {
+      if (wtReq === r) wtReq = null;
+      if (handedOff) return;
+      if (myGen === sess.streamGen) sess.wtChunk = -1;
+      if (!done) { done = true; try { res.end(); } catch (e) {} }
+    });
+    r.on('timeout', function () { try { r.abort(); } catch (e) {} });
+    wtReq = r;
+    r.end();
+  }
 
   function pump() {
     while (!done && pos <= end) {
       if (sess.closed || sess.broken || (sess.fd === null && !sess.memSlots)) { done = true; try { res.end(); } catch (e) {} return; }
       var c = Math.floor(pos / CACHE_CHUNK);
       var off = pos - c * CACHE_CHUNK;
-      sess.readByte = pos;
-      if (c !== sess.readChunk) {
-        sess.readChunk = c;
-        kickPrefetch(sess);
+      if (myGen === sess.streamGen) {
+        sess.readByte = pos;
+        if (c !== sess.readChunk) {
+          sess.readChunk = c;
+          kickPrefetch(sess);
+        }
       }
-      if (!cacheHasChunk(sess, c)) {
-        kickPrefetch(sess);
-        sess.waiters.push(function () { if (!done) pump(); });
-        return;
+      var slot = sess.chunkToSlot[c];
+      if (slot === undefined || sess.slotChunk[slot] !== c || sess.slotLen[slot] <= 0) {
+        if (myGen === sess.streamGen) kickPrefetch(sess);
+        return writeThrough();
       }
-      var slot = c % sess.numSlots;
       var avail = sess.slotLen[slot] - off;
       var want = Math.min(SLICE, end - pos + 1, avail);
       if (want <= 0) { done = true; try { res.end(); } catch (e) {} return; }
@@ -947,12 +1129,14 @@ function cacheStatusObj(sess) {
   var back = 0;
   var end = Math.min(sess.lastChunk, sess.readChunk + sess.aheadSlots);
   for (var c = sess.readChunk; c <= end; c++) {
-    if (cacheHasChunk(sess, c)) ahead += sess.slotLen[c % sess.numSlots];
+    var sA = sess.chunkToSlot[c];
+    if (sA !== undefined && sess.slotChunk[sA] === c && sess.slotLen[sA] > 0) ahead += sess.slotLen[sA];
     else break;
   }
   var startBack = Math.max(0, sess.readChunk - sess.backSlots);
   for (var b = sess.readChunk - 1; b >= startBack; b--) {
-    if (cacheHasChunk(sess, b)) back += sess.slotLen[b % sess.numSlots];
+    var sB = sess.chunkToSlot[b];
+    if (sB !== undefined && sess.slotChunk[sB] === b && sess.slotLen[sB] > 0) back += sess.slotLen[sB];
     else break;
   }
   return {
@@ -1218,15 +1402,17 @@ function handle(req, res) {
       return;
     }
     if (cacheSess) destroyCacheSess(cacheSess);
-    var numSlots = Math.max(16, Math.floor((cMb * 1048576) / CACHE_CHUNK));
+    var numSlots = Math.max(32, Math.floor((cMb * 1048576) / CACHE_CHUNK));
     // 25% behind playback, 75% ahead.
-    var backSlots = Math.max(4, Math.floor(numSlots * 0.25));
-    var aheadSlots = Math.max(8, numSlots - backSlots - 2);
+    var backSlots = Math.max(8, Math.floor(numSlots * 0.25));
+    var aheadSlots = Math.max(16, numSlots - backSlots - 2);
+    var slotChunkArr = typeof Int32Array === 'function' ? new Int32Array(numSlots) : new Array(numSlots);
+    var slotLenArr = typeof Int32Array === 'function' ? new Int32Array(numSlots) : new Array(numSlots);
     var sObj = {
       id: cSid, rawUrl: cUrl, finalUrl: cUrl, totalBytes: 0, lastChunk: 0, contentType: 'video/x-matroska',
       numSlots: numSlots, backSlots: backSlots, aheadSlots: aheadSlots,
-      slotChunk: new Array(numSlots), slotLen: new Array(numSlots),
-      readByte: 0, readChunk: 0, workers: [], inFlight: {}, retryTimer: null,
+      slotChunk: slotChunkArr, slotLen: slotLenArr, chunkToSlot: {}, allocCursor: 0, evictCursor: 0,
+      readByte: 0, readChunk: 0, streamGen: 0, wtChunk: -1, workers: [], inFlight: {}, retryTimer: null,
       speedBps: 0, bytesWindow: 0, speedAt: Date.now(), waiters: [], ready: false, readyWaiters: [],
       fd: null, file: '', storage: 'internal', broken: false, closed: false, lastTouch: Date.now()
     };
@@ -1254,13 +1440,13 @@ function handle(req, res) {
       sObj.file = opened.file;
       sObj.storage = opened.storage;
       if (opened.storage === 'ram') {
-        // Cap service-side RAM ring buffer at 80 MB (40 x 2 MB slots) to stay safe on TVs.
-        var ramSlots = Math.min(sObj.numSlots, 40);
+        // Cap service-side RAM ring buffer at 80 MB (160 x 512 KB slots) to stay safe on TVs.
+        var ramSlots = Math.min(sObj.numSlots, 160);
         sObj.numSlots = ramSlots;
-        sObj.backSlots = Math.max(4, Math.floor(ramSlots * 0.25));
-        sObj.aheadSlots = Math.max(8, ramSlots - sObj.backSlots - 2);
-        sObj.slotChunk = new Array(ramSlots);
-        sObj.slotLen = new Array(ramSlots);
+        sObj.backSlots = Math.max(8, Math.floor(ramSlots * 0.25));
+        sObj.aheadSlots = Math.max(16, ramSlots - sObj.backSlots - 2);
+        sObj.slotChunk = typeof Int32Array === 'function' ? new Int32Array(ramSlots) : new Array(ramSlots);
+        sObj.slotLen = typeof Int32Array === 'function' ? new Int32Array(ramSlots) : new Array(ramSlots);
         sObj.memSlots = new Array(ramSlots);
         for (var ri = 0; ri < ramSlots; ri++) { sObj.slotChunk[ri] = -1; sObj.slotLen[ri] = 0; sObj.memSlots[ri] = null; }
       }

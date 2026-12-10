@@ -1627,9 +1627,9 @@ function PlayerView(opts) {
       }
       const where = cacheInfo.storage === 'usb' ? 'USB ' : cacheInfo.storage === 'ram' ? 'RAM ' : '';
       const spd = playSpeed !== 1 ? ' · ' + playSpeed + 'x' : '';
-      bufBadgeEl.textContent = (mb > 0 ? '⚡ ' + where + '+' + mb + ' MB' + mins : '') + spd;
+      bufBadgeEl.textContent = '⚡ ' + where + '+' + mb + ' MB' + mins + spd;
     } else {
-      bufBadgeEl.textContent = playSpeed !== 1 ? '⏩ ' + playSpeed + 'x' : '';
+      bufBadgeEl.textContent = (cacheSid ? '⚡ USB ...' : '') + (playSpeed !== 1 ? ' ⏩ ' + playSpeed + 'x' : '');
     }
     bufEl.style.width = bufPct + '%';
     updateClock();

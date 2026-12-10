@@ -6422,7 +6422,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Diagnóstico do cache 4K": "4K Cache Diagnostics",
     "Continua baixando à frente mesmo pausado (~3–5 min atrás, o resto todo à frente, 3 conexões paralelas) — apaga ao fechar o vídeo": "Keeps downloading ahead while paused (~3–5 min back, the rest all ahead, 3 parallel connections) — deleted when you close the video",
     "Verifica se o serviço da TV (v13), USB ou memória interna estão prontos": "Checks whether the TV service (v13), USB drive, or internal storage is ready",
-    "Verifica se o serviço da TV (v14), USB ou memória interna estão prontos": "Checks whether the TV service (v14), USB drive, or internal storage is ready"
+    "Verifica se o serviço da TV (v14), USB ou memória interna estão prontos": "Checks whether the TV service (v14), USB drive, or internal storage is ready",
+    "Verifica se o serviço da TV (v15), USB ou memória interna estão prontos": "Checks whether the TV service (v15), USB drive, or internal storage is ready"
   };
 
   // src/js/lib/i18n-ar.js
@@ -7951,7 +7952,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Diagnóstico do cache 4K": "تشخيص كاش 4K",
     "Continua baixando à frente mesmo pausado (~3–5 min atrás, o resto todo à frente, 3 conexões paralelas) — apaga ao fechar o vídeo": "يكمّل تحميل قدام حتى وأنت موقف الفيلم (~3–5 دقائق ورا والباقي كله قدام، 3 اتصالات متوازية) — وينمسح أول ما تسكّر الفيديو",
     "Verifica se o serviço da TV (v13), USB ou memória interna estão prontos": "يتأكد هل خدمة التلفزيون (v13) والفلاش USB أو التخزين جاهزين للكتابة",
-    "Verifica se o serviço da TV (v14), USB ou memória interna estão prontos": "يتأكد هل خدمة التلفزيون (v14) والفلاش USB أو التخزين جاهزين للكتابة"
+    "Verifica se o serviço da TV (v14), USB ou memória interna estão prontos": "يتأكد هل خدمة التلفزيون (v14) والفلاش USB أو التخزين جاهزين للكتابة",
+    "Verifica se o serviço da TV (v15), USB ou memória interna estão prontos": "يتأكد هل خدمة التلفزيون (v15) والفلاش USB أو التخزين جاهزين للكتابة"
   };
 
   // src/js/lib/i18n-es.js
@@ -10479,7 +10481,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     request2(BASE + "/api/info", 3e3).then(function (r) {
       if (r) last = r.last || 0;
       svcVersion = r && r.version || 1;
-      if (svcVersion < 14) {
+      if (svcVersion < 15) {
         request2(BASE + "/api/exit", 3e3).then(function () {
           return setTimeout(startService, 1500);
         }, function () {});
@@ -17135,9 +17137,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         }
         var where = cacheInfo.storage === "usb" ? "USB " : cacheInfo.storage === "ram" ? "RAM " : "";
         var spd = playSpeed !== 1 ? " · " + playSpeed + "x" : "";
-        bufBadgeEl.textContent = (mb > 0 ? "⚡ " + where + "+" + mb + " MB" + mins : "") + spd;
+        bufBadgeEl.textContent = "⚡ " + where + "+" + mb + " MB" + mins + spd;
       } else {
-        bufBadgeEl.textContent = playSpeed !== 1 ? "⏩ " + playSpeed + "x" : "";
+        bufBadgeEl.textContent = (cacheSid ? "⚡ USB ..." : "") + (playSpeed !== 1 ? " ⏩ " + playSpeed + "x" : "");
       }
       bufEl.style.width = bufPct + "%";
       updateClock();
@@ -32052,7 +32054,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var REPO = "moahmmed597/7M-Samsung";
   var REPO_URL = "https://github.com/" + REPO;
   var VERSION = "1.2.0";
-  var BUILD = "2026-12-10T12:06:51.118Z";
+  var BUILD = "2026-12-10T12:15:34.503Z";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
   var PURGE = "https://purge.jsdelivr.net/gh/" + REPO + "/";
   var FILES = ["package.json", "dist/index.html", "dist/loader.js", "dist/app.js", "dist/app.css", "dist/remote-service.js", "dist/build.json"];
@@ -34785,7 +34787,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           });
           render();
         }, toggle2(s.cacheUseUsb !== false)));
-        var cacheProbeRow = row3(t("Testar cache 4K e armazenamento"), t("Verifica se o serviço da TV (v14), USB ou memória interna estão prontos"), "", function () {
+        var cacheProbeRow = row3(t("Testar cache 4K e armazenamento"), t("Verifica se o serviço da TV (v15), USB ou memória interna estão prontos"), "", function () {
           var v = cacheProbeRow.querySelector(".value");
           v.textContent = t("Verificando...");
           var usb = settings().cacheUseUsb === false ? "0" : "1";
