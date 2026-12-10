@@ -1620,14 +1620,16 @@ function PlayerView(opts) {
       const cachePct = Math.min(100, ((cacheInfo.readByte + ahead) / cacheInfo.totalBytes) * 100);
       if (cachePct > bufPct) bufPct = cachePct;
       const mb = Math.round(ahead / 1048576);
+      const sz = mb >= 1024 ? (mb / 1024).toFixed(1) + ' GB' : mb + ' MB';
       let mins = '';
       if (d > 0 && isFinite(d) && ahead > 0) {
         const m = (ahead / cacheInfo.totalBytes) * (d / 60);
         if (m >= 0.5) mins = ' (~' + (m >= 10 ? Math.round(m) : m.toFixed(1)) + 'm)';
       }
       const where = cacheInfo.storage === 'usb' ? 'USB ' : cacheInfo.storage === 'ram' ? 'RAM ' : '';
+      const rate = cacheInfo.speedBps > 50000 ? ' · ' + ((cacheInfo.speedBps * 8) / 1e6).toFixed(0) + ' Mb/s' : '';
       const spd = playSpeed !== 1 ? ' · ' + playSpeed + 'x' : '';
-      bufBadgeEl.textContent = '⚡ ' + where + '+' + mb + ' MB' + mins + spd;
+      bufBadgeEl.textContent = '⚡ ' + where + '+' + sz + mins + rate + spd;
     } else {
       bufBadgeEl.textContent = (cacheSid ? '⚡ USB ...' : '') + (playSpeed !== 1 ? ' ⏩ ' + playSpeed + 'x' : '');
     }

@@ -1582,7 +1582,7 @@ export function SettingsView() {
           render();
         }, toggle(s.cacheUseUsb !== false))
       );
-      const cacheProbeRow = row(t('Testar cache 4K e armazenamento'), t('Verifica se o serviço da TV (v15), USB ou memória interna estão prontos'), '', () => {
+      const cacheProbeRow = row(t('Testar cache 4K e armazenamento'), t('Verifica se o serviço da TV (v16), USB ou memória interna estão prontos'), '', () => {
         const v = cacheProbeRow.querySelector('.value');
         v.textContent = t('Verificando...');
         const usb = store.settings().cacheUseUsb === false ? '0' : '1';
