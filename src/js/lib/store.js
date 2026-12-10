@@ -114,7 +114,7 @@ export function set(key, value) {
 
 // ---------- Preferências ----------
 // Da TV (iguais para todos os perfis):
-const DEVICE_KEYS = ['serverUrl', 'tmdbKey', 'mdblistKey', 'smoothScroll', 'perfMode', 'devlogUrl', 'lastUpdateCheck', 'askProfile', 'oledProtection', 'wizardDone', 'language', 'traktClientId', 'traktClientSecret', 'simklClientId', 'playerEngine', 'animeSkipClientId', 'animeSkip', 'librarySource', 'progressSource', 'debridEnabled', 'debridProvider', 'realDebridKey', 'torboxKey', 'premiumizeKey', 'mediaServer', 'mediaServerEnabled', 'mediaServerDeviceId', 'rpdbKey', 'parentalGuide', 'subdlKey', 'screensaver', 'realDebridAuth', 'appFont', 'clock24', 'omdbKey', 'comicvineKey', 'region', 'mangaLangs', 'readerMode', 'suwayomiUrl', 'suwayomiNsfw', 'kidsMode', 'kidsPin', 'kidsMaxAge', 'kidsLimitMin', 'kidsUsage', 'blockedTitles', 'seekrKey', 'streamCacheMB', 'lastSpeedMbps'];
+const DEVICE_KEYS = ['serverUrl', 'tmdbKey', 'mdblistKey', 'smoothScroll', 'perfMode', 'devlogUrl', 'lastUpdateCheck', 'askProfile', 'oledProtection', 'wizardDone', 'language', 'traktClientId', 'traktClientSecret', 'simklClientId', 'playerEngine', 'animeSkipClientId', 'animeSkip', 'librarySource', 'progressSource', 'debridEnabled', 'debridProvider', 'realDebridKey', 'torboxKey', 'premiumizeKey', 'mediaServer', 'mediaServerEnabled', 'mediaServerDeviceId', 'rpdbKey', 'parentalGuide', 'subdlKey', 'screensaver', 'realDebridAuth', 'appFont', 'clock24', 'omdbKey', 'comicvineKey', 'region', 'mangaLangs', 'readerMode', 'suwayomiUrl', 'suwayomiNsfw', 'kidsMode', 'kidsPin', 'kidsMaxAge', 'kidsLimitMin', 'kidsUsage', 'blockedTitles', 'seekrKey', 'streamCacheMB', 'cacheUseUsb', 'lastSpeedMbps'];
 
 const DEFAULT_SETTINGS = {
   // TV
@@ -132,7 +132,8 @@ const DEFAULT_SETTINGS = {
   traktClientSecret: '',
   simklClientId: '',
   playerEngine: 'auto', // 'auto' = Samsung AVPlay when present (audio track switching) | 'html5'
-  streamCacheMB: 512, // 0 = off | 256 | 512 | 1024 | 2048 (local TV disk ring-buffer for 4K pause-to-buffer)
+  streamCacheMB: 512, // 0 = off | 256..8192 (local TV / USB disk ring-buffer for 4K pause-to-buffer)
+  cacheUseUsb: true, // automatically use an attached writable USB stick for 4K cache when available
   lastSpeedMbps: 0, // last measured download speed from Settings -> Test internet
   askProfile: true, // "Quem está assistindo?" ao abrir
   oledProtection: false, // OLED burn-in protection: auto-dim on pause & black screensaver
@@ -141,7 +142,10 @@ const DEFAULT_SETTINGS = {
   heroSource: 'cinemeta',
   oled: false,
   subtitleLangs: ['eng', 'en'],
-  audioLangs: [], // vazio = mantém o áudio padrão do arquivo (geralmente o original)
+  subtitleLang2: [], // optional second subtitle language (e.g. English alongside Arabic)
+  onlyMySubLangs: true, // show only selected languages in player subtitle/audio menus (with "Show all" at bottom)
+  audioLangs: [], // vazio = mantém o áudio padrão do arquivo (original do filme/série)
+  animeAudioLangs: ['jpn', 'ja'], // anime default: Japanese audio
   subtitleSize: 100,
   subtitleFont: 'nata',
   subtitleStyle: 'kai',

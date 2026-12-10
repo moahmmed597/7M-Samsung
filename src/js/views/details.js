@@ -30,6 +30,7 @@ import * as cv from '../api/comicvine.js';
 import * as kids from '../lib/kids.js';
 import * as filler from '../api/filler.js';
 import * as tracker from '../api/tracker.js';
+import * as watchlist from '../lib/watchlist.js';
 
 export function openDetails(type, id, opts) {
   router.push(DetailsView(type, id, opts || {}));
@@ -107,6 +108,7 @@ function DetailsView(type, id, opts) {
   let comicHero = '';
   let watchBtn = null;
   let libBtn = null;
+  let laterBtn = null;
   let tmdbInfo = null;
   let ui_collBtn = null;
   let fillerMap = {};
@@ -198,6 +200,7 @@ function DetailsView(type, id, opts) {
 
     watchBtn = h('div.btn.primary', { focusable: true, 'data-autofocus': '', onSelect: () => onWatch(smartOn()) });
     libBtn = h('div.btn', { focusable: true, onSelect: toggleLibrary });
+    laterBtn = h('div.btn', { focusable: true, onSelect: toggleWatchLater });
     // With Smart Choice on, Watch plays straight away; this opens the full source list instead.
     const sourcesBtn = smartOn() ? h('div.btn', { focusable: true, onSelect: () => onWatch(false) }, [h('span.ico', { text: '☰' }), t('Fontes')]) : null;
     const trailers = trailerIds(meta);
@@ -257,7 +260,7 @@ function DetailsView(type, id, opts) {
           router.pop();
         }),
     }, [h('span.ico', { text: '🚫' }), t('Esconder')]);
-    info.appendChild(h('div.details-buttons', { 'data-group': '' }, [watchBtn, sourcesBtn, epPickBtn, trailerBtn, mangaBtn, comicBtn, bookBtn, linkBtn, collBtn, libBtn, hideBtn]));
+    info.appendChild(h('div.details-buttons', { 'data-group': '' }, [watchBtn, sourcesBtn, epPickBtn, trailerBtn, mangaBtn, comicBtn, bookBtn, linkBtn, collBtn, laterBtn, libBtn, hideBtn]));
     // Everything of the same story: for an anime its AniList relations (manga, light novel, live action);
     // for a live-action film / show based on a manga, that manga and its anime.
     if (isAnime(meta))
@@ -393,6 +396,13 @@ function DetailsView(type, id, opts) {
     }
     watchBtn.innerHTML = '<span class="ico">▶</span>' + label;
     libBtn.innerHTML = stremio.isInLibrary(meta.id) ? '<span class="ico">✓</span>' + t('Na biblioteca') : '<span class="ico">＋</span>' + t('Biblioteca');
+    if (laterBtn) laterBtn.innerHTML = watchlist.has(meta.id) ? '<span class="ico">🔖</span>' + t('Na lista Ver depois') : '<span class="ico">🔖</span>' + t('Ver depois');
+  }
+
+  function toggleWatchLater() {
+    const added = watchlist.toggle(meta);
+    updateButtons();
+    toast(added ? t('Salvo em Ver depois') : t('Removido de Ver depois'));
   }
 
   function smartOn() {
@@ -678,9 +688,10 @@ function DetailsView(type, id, opts) {
     clear(panel);
     const head = isSeries() ? epLabel(video.season, video.episode) + ' · ' + (video.name || video.title || '') : t('Fontes');
     const filterBtn = h('div.btn.small', { focusable: true, text: t('Todos ▾'), onSelect: () => filterMenu() });
-    // Quality filter next to it (remembered): 4K, 1080p, 720p, 480p or every quality.
+    // Quality filter next to it (remembered): Recommended for your connection, 4K, 1080p, 720p, 480p or all.
     const qualBtn = h('div.btn.small.qual-btn', { focusable: true, text: '', onSelect: () => qualityMenu() });
-    panel.appendChild(h('div.panel-head', { 'data-group': '' }, [h('h2', { text: head }), qualBtn, filterBtn]));
+    const sortBtn = h('div.btn.small.qual-btn', { focusable: true, text: '', onSelect: () => sortMenu() });
+    panel.appendChild(h('div.panel-head', { 'data-group': '' }, [h('h2', { text: head }), sortBtn, qualBtn, filterBtn]));
     const sub = h('div.panel-sub');
     const barFill = h('i');
     panel.appendChild(sub);
@@ -707,6 +718,7 @@ function DetailsView(type, id, opts) {
     list.appendChild(loadingLine);
     let filter = 'all';
     let qual = store.settings().sourceQuality || 'all';
+    let sortBy = store.settings().sourceSort || 'default';
     let pendingCount = srcs.length;
     const all = [];
     let autoFocused = null;
@@ -776,7 +788,59 @@ function DetailsView(type, id, opts) {
       barFill.style.width = Math.round(((srcs.length - pendingCount) / srcs.length) * 100) + '%';
       const g = groups.find((x) => x.addon.transportUrl === filter);
       filterBtn.textContent = (g ? g.addon.manifest.name : t('Todos')) + ' ▾';
-      qualBtn.textContent = ({ all: t('Qualidade'), '4k': '4K', '1080': '1080p', '720': '720p', '480': '480p' }[qual] || t('Qualidade')) + ' ▾';
+      qualBtn.textContent = ({ all: t('Qualidade'), fit: '⚡ ' + t('Para sua internet'), '4k': '4K', '1080': '1080p', '720': '720p', '480': '480p' }[qual] || t('Qualidade')) + ' ▾';
+      sortBtn.textContent = ({ default: t('Ordenar'), light: t('Mais leve'), quality: t('Maior qualidade'), size: t('Menor tamanho'), seeds: t('Mais seeds') }[sortBy] || t('Ordenar')) + ' ▾';
+    }
+
+    function streamMbps(s) {
+      const sz = streamSize(s);
+      if (!sz) return 0;
+      return Math.round(((sz.gb * 1024) * 8) / (runtimeMinutes() * 60));
+    }
+    function streamSeeds(s) {
+      const m = /(?:👤|👥|seeds?[: ]+)(\d+)/i.exec(streamText(s));
+      return m ? parseInt(m[1], 10) : 0;
+    }
+    function netLimitMbps() {
+      const measured = +store.settings().lastSpeedMbps || 0;
+      return measured > 0 ? Math.max(8, Math.round(measured * 0.85)) : 25;
+    }
+    function fitsConnection(s) {
+      if (!server.isPlayableType(s) || (server.needsServer(s) && !serverOk) || isPack(s)) return false;
+      const mbps = streamMbps(s);
+      const limit = netLimitMbps();
+      if (mbps > 0 && mbps > limit) return false;
+      if (/remux/i.test(streamText(s)) && limit < 55) return false;
+      return true;
+    }
+    function qualRank(q) {
+      return q === '4k' ? 4 : q === '1080' ? 3 : q === '720' ? 2 : q === '480' ? 1 : 0;
+    }
+    function sortStreamsList(arr) {
+      if (sortBy === 'default' && qual !== 'fit') return arr;
+      const mode = sortBy === 'default' && qual === 'fit' ? 'fit' : sortBy;
+      return arr
+        .map((s, i) => ({ s: s, i: i, sz: streamSize(s), mbps: streamMbps(s), q: qualRank(qualityOf(s)), seeds: streamSeeds(s) }))
+        .sort((a, b) => {
+          if (mode === 'fit') return b.q - a.q || (b.mbps || 0) - (a.mbps || 0) || b.seeds - a.seeds || a.i - b.i;
+          if (mode === 'light') return (a.mbps || 9999) - (b.mbps || 9999) || ((a.sz && a.sz.gb) || 9999) - ((b.sz && b.sz.gb) || 9999) || a.i - b.i;
+          if (mode === 'quality') return b.q - a.q || ((b.sz && b.sz.gb) || 0) - ((a.sz && a.sz.gb) || 0) || a.i - b.i;
+          if (mode === 'size') return ((a.sz && a.sz.gb) || 9999) - ((b.sz && b.sz.gb) || 9999) || a.i - b.i;
+          if (mode === 'seeds') return b.seeds - a.seeds || a.i - b.i;
+          return a.i - b.i;
+        })
+        .map((x) => x.s);
+    }
+    function renderGroupStreams(g) {
+      clear(g.el);
+      const sorted = sortStreamsList(g.streams || []);
+      sorted.forEach((s) => {
+        const item = streamItem(s, video, serverOk, all);
+        item.__q = qualityOf(s);
+        item.__fit = fitsConnection(s);
+        if (!qualityShown(item)) item.style.display = 'none';
+        g.el.appendChild(item);
+      });
     }
 
     function firstVisibleItem() {
@@ -786,24 +850,50 @@ function DetailsView(type, id, opts) {
     }
 
     function qualityShown(el) {
+      if (qual === 'fit') return !!el.__fit;
       return qual === 'all' || el.__q === qual;
     }
     function applyQuality(root) {
       Array.prototype.forEach.call(root.querySelectorAll('.stream'), (el) => (el.style.display = qualityShown(el) ? '' : 'none'));
     }
+    function sortMenu() {
+      const S = [
+        { id: 'default', label: t('Padrão (ordem do addon)') },
+        { id: 'light', label: t('Mais leve para a internet'), sub: t('Menor taxa (Mbps) primeiro') },
+        { id: 'quality', label: t('Maior qualidade primeiro'), sub: '4K → 1080p → 720p' },
+        { id: 'size', label: t('Menor tamanho primeiro'), sub: 'GB / MB' },
+        { id: 'seeds', label: t('Mais seeds primeiro') },
+      ];
+      menu(
+        t('Ordenar fontes'),
+        S.map((x) => ({ label: x.label, sub: x.sub, value: x.id, checked: x.id === sortBy })),
+        {
+          onPick: (v) => {
+            sortBy = v;
+            store.saveSettings({ sourceSort: v });
+            groups.forEach((g) => g.done && renderGroupStreams(g));
+            applyFilter();
+          },
+        }
+      );
+    }
     function qualityMenu() {
-      const count = (q) => all.filter((s) => q === 'all' || qualityOf(s) === q).length;
+      const count = (q) => all.filter((s) => (q === 'fit' ? fitsConnection(s) : q === 'all' || qualityOf(s) === q)).length;
+      const measured = +store.settings().lastSpeedMbps || 0;
+      const fitSub = t('{n} fontes', { n: count('fit') }) + ' · ' + (measured > 0 ? t('até ~{m} Mbps (sua internet: {s} Mbps)', { m: netLimitMbps(), s: measured }) : t('até ~{m} Mbps (teste a internet em Ajustes)', { m: netLimitMbps() }));
       const Q = [
         { id: 'all', label: t('Todas as qualidades') },
+        { id: 'fit', label: '⚡ ' + t('Recomendado para sua internet'), sub: fitSub },
         { id: '4k', label: '4K' },
         { id: '1080', label: '1080p (Full HD)' },
         { id: '720', label: '720p' },
         { id: '480', label: '480p' },
       ];
-      menu(t('Qualidade'), Q.map((x) => ({ label: x.label, sub: t('{n} fontes', { n: count(x.id) }), value: x.id, checked: x.id === qual })), {
+      menu(t('Qualidade'), Q.map((x) => ({ label: x.label, sub: x.sub || t('{n} fontes', { n: count(x.id) }), value: x.id, checked: x.id === qual })), {
         onPick: (v) => {
           qual = v;
           store.saveSettings({ sourceQuality: v });
+          groups.forEach((g) => g.done && renderGroupStreams(g));
           applyFilter();
         },
       });
@@ -851,13 +941,8 @@ function DetailsView(type, id, opts) {
             // Arabic dub first (Settings → Player), keeping each add-on's own order otherwise.
             if (preferArabic) streams = streams.filter(isArabicDub).concat(streams.filter((x) => !isArabicDub(x)));
             g.streams = streams;
-            streams.forEach((s) => {
-              all.push(s);
-              const item = streamItem(s, video, serverOk, all);
-              item.__q = qualityOf(s);
-              if (!qualityShown(item)) item.style.display = 'none';
-              g.el.appendChild(item);
-            });
+            streams.forEach((s) => all.push(s));
+            renderGroupStreams(g);
           }
           // Mantém o foco na primeira fonte (a de maior prioridade) enquanto o usuário não mexer.
           if (focusFirst && (!autoFocused || nav.current() === autoFocused)) {

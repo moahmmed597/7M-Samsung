@@ -387,6 +387,18 @@ export function create() {
       fit = mode || 'original';
       if (opened) applyFit();
     },
+    setPlaybackRate(rate) {
+      const r = Number(rate) || 1;
+      try {
+        if (typeof AV.setSpeed === 'function') {
+          AV.setSpeed(r);
+          return true;
+        }
+      } catch (e) {
+        log.warn('avplay setSpeed', r, e && (e.name || e.message));
+      }
+      return false;
+    },
     isAVPlay: true,
     // Playback stats for the info overlay: the playing video track and the network bandwidth.
     stats() {

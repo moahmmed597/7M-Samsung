@@ -69,7 +69,10 @@ const LANGS = [
   ['Tcheco', ['ces', 'cze', 'cs']],
   ['Filipino', ['fil', 'tgl', 'tl']],
 ];
-const SUB_LANGS = LANGS.map((l) => ({ label: l[0], value: l[1] })).concat([{ label: 'Nenhum (não ligar sozinho)', value: [] }]);
+const SUB_LANGS = [
+  { label: 'Árabe + Inglês', value: ['ara', 'ar', 'eng', 'en'] },
+].concat(LANGS.map((l) => ({ label: l[0], value: l[1] }))).concat([{ label: 'Nenhum (não ligar sozinho)', value: [] }]);
+const SUB_LANG2 = [{ label: 'Nenhum', value: [] }].concat(LANGS.map((l) => ({ label: l[0], value: l[1] })));
 const AUDIO_LANGS = [{ label: 'Original do arquivo', value: [] }].concat(LANGS.map((l) => ({ label: l[0], value: l[1] })));
 
 // Addons úteis que o app aproveita (Anime Kitsu: catálogos de anime e IDs do calendário/AniSkip).
@@ -1433,6 +1436,23 @@ export function SettingsView() {
           })
         )
       );
+      const sub2Name = (SUB_LANG2.find((x) => JSON.stringify(x.value) === JSON.stringify(s.subtitleLang2 || [])) || SUB_LANG2[0]).label;
+      body.appendChild(
+        row(t('Segundo idioma de legenda'), t('Aparece junto com o idioma principal na lista de legendas'), t(sub2Name), () =>
+          menu(t('Segundo idioma de legenda'), SUB_LANG2.map((x) => ({ label: t(x.label), value: x.value, checked: x.label === sub2Name })), {
+            onPick: (v) => {
+              store.saveSettings({ subtitleLang2: v });
+              render();
+            },
+          })
+        )
+      );
+      body.appendChild(
+        row(t('Mostrar só meus idiomas nas listas'), t('Esconde outros idiomas no menu de legendas e dublagens extras no áudio (com botão "Mostrar tudo")'), '', () => {
+          store.saveSettings({ onlyMySubLangs: store.settings().onlyMySubLangs === false });
+          render();
+        }, toggle(s.onlyMySubLangs !== false))
+      );
       body.appendChild(
         row(t('Ligar legenda automaticamente'), t('Se o áudio não estiver no seu idioma'), '', () => {
           store.saveSettings({ subtitlesAuto: !store.settings().subtitlesAuto });
@@ -1441,10 +1461,22 @@ export function SettingsView() {
       );
       const audName = (AUDIO_LANGS.find((x) => JSON.stringify(x.value) === JSON.stringify(s.audioLangs)) || AUDIO_LANGS[0]).label;
       body.appendChild(
-        row(t('Áudio preferido'), avvideo.available() && s.playerEngine !== 'html5' ? t('Escolhido sozinho ao abrir o vídeo') : t('Precisa do servidor do PC para ler as faixas'), t(audName), () =>
-          menu(t('Áudio preferido'), AUDIO_LANGS.map((x) => ({ label: t(x.label), value: x.value, checked: x.label === audName })), {
+        row(t('Áudio preferido (filmes e séries)'), avvideo.available() && s.playerEngine !== 'html5' ? t('Original mantém o idioma real do filme (coreano, japonês, inglês...)') : t('Precisa do servidor do PC para ler as faixas'), t(audName), () =>
+          menu(t('Áudio preferido (filmes e séries)'), AUDIO_LANGS.map((x) => ({ label: t(x.label), value: x.value, checked: x.label === audName })), {
             onPick: (v) => {
               store.saveSettings({ audioLangs: v });
+              render();
+            },
+          })
+        )
+      );
+      const animeAudVal = s.animeAudioLangs === undefined ? ['jpn', 'ja'] : s.animeAudioLangs;
+      const animeAudName = (AUDIO_LANGS.find((x) => JSON.stringify(x.value) === JSON.stringify(animeAudVal)) || AUDIO_LANGS[0]).label;
+      body.appendChild(
+        row(t('Áudio para animes'), t('Separado de filmes e séries (padrão: Japonês)'), t(animeAudName), () =>
+          menu(t('Áudio para animes'), AUDIO_LANGS.map((x) => ({ label: t(x.label), value: x.value, checked: x.label === animeAudName })), {
+            onPick: (v) => {
+              store.saveSettings({ animeAudioLangs: v });
               render();
             },
           })
@@ -1527,17 +1559,55 @@ export function SettingsView() {
         { id: 512, label: '512 MB' },
         { id: 1024, label: '1 GB' },
         { id: 2048, label: '2 GB' },
+        { id: 4096, label: '4 GB (USB)' },
+        { id: 8192, label: '8 GB (USB)' },
       ];
       const cacheVal = s.streamCacheMB === undefined ? 512 : +s.streamCacheMB || 0;
       const cCur = CACHE_OPTS.find((x) => x.id === cacheVal) || CACHE_OPTS[2];
       choose(
         t('Pré-carregamento 4K na TV'),
-        t('Continua baixando à frente mesmo pausado (25% atrás, 75% à frente) usando espaço temporário da TV — apaga ao fechar o vídeo'),
+        t('Continua baixando à frente mesmo pausado (25% atrás, 75% à frente, 3 conexões paralelas) — apaga ao fechar o vídeo'),
         CACHE_OPTS,
         'streamCacheMB',
         cCur.id,
         cCur.label
       );
+      body.appendChild(
+        row(t('Usar pen drive USB para o cache'), t('Se houver USB conectado na TV, guarda o cache nele automaticamente; sem USB, usa a memória da TV'), '', () => {
+          store.saveSettings({ cacheUseUsb: store.settings().cacheUseUsb === false });
+          render();
+        }, toggle(s.cacheUseUsb !== false))
+      );
+      const cacheProbeRow = row(t('Testar cache 4K e armazenamento'), t('Verifica se o serviço da TV (v11), USB ou memória interna estão prontos'), '', () => {
+        const v = cacheProbeRow.querySelector('.value');
+        v.textContent = t('Verificando...');
+        const usb = store.settings().cacheUseUsb === false ? '0' : '1';
+        const x = new XMLHttpRequest();
+        x.open('GET', 'http://127.0.0.1:' + phone.PORT + '/api/cache-probe?usb=' + usb);
+        x.timeout = 10000;
+        x.onload = () => {
+          try {
+            const r = JSON.parse(x.responseText || '{}');
+            if (r && r.ok) {
+              const where = r.storage === 'usb' ? 'USB' : t('Memória da TV');
+              v.textContent = where + ' · v' + (r.version || '?') + ' · ' + (r.writeMbps || 0) + ' Mb/s';
+              toast(t('Cache 4K pronto ({where}): {path}', { where: where, path: r.path || '-' }), 6000);
+            } else {
+              v.textContent = t('Indisponível');
+              toast(t('Não consegui gravar o arquivo de cache nesta TV.'), 5000);
+            }
+          } catch (e) {
+            v.textContent = t('Serviço antigo');
+            toast(t('Feche e abra o app de novo para atualizar o serviço da TV.'), 5000);
+          }
+        };
+        x.onerror = x.ontimeout = () => {
+          v.textContent = t('Offline');
+          toast(t('Serviço local da TV não respondeu.'), 5000);
+        };
+        x.send();
+      });
+      body.appendChild(cacheProbeRow);
       body.appendChild(
         row(t('Pedir nota no fim do filme'), t('Uma nota de 1 a 10 (vai também para o Trakt/Simkl)'), '', () => {
           store.saveSettings({ askRating: store.settings().askRating === false });

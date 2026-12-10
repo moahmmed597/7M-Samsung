@@ -26,6 +26,7 @@ import { ContinueRow } from './continueRow.js';
 import { FRANCHISES } from '../data/franchises.js';
 import { watchedCount, displayName, openFranchise, POSTER } from './collections.js';
 import * as watched from '../lib/watched.js';
+import * as watchlist from '../lib/watchlist.js';
 
 const ROTATE_MS = 8000;
 
@@ -36,12 +37,14 @@ export function HomeView() {
   const heroUi = buildHero();
   const cw = ContinueRow(null);
   const cwRow = cw.el;
+  const wlRow = h('div.row', { 'data-anchor': '30' });
   const sagasRow = h('div.row', { 'data-anchor': '30' });
   const neRow = h('div.row', { 'data-anchor': '30' });
   const rows = h('div.rows');
   scroller.appendChild(bar);
   scroller.appendChild(heroUi.el);
   scroller.appendChild(cwRow);
+  scroller.appendChild(wlRow);
   scroller.appendChild(sagasRow);
   scroller.appendChild(neRow);
   scroller.appendChild(rows);
@@ -190,6 +193,27 @@ export function HomeView() {
     cw.render();
   }
 
+  function renderWatchLater() {
+    clear(wlRow);
+    const items = watchlist.list();
+    if (!items.length || kids.on()) {
+      wlRow.style.display = 'none';
+      return;
+    }
+    wlRow.style.display = '';
+    wlRow.appendChild(h('div.row-title', null, [t('Ver depois'), h('small', { text: t('{n} títulos salvos', { n: items.length }) })]));
+    const track = h('div.row-track', { 'data-scroll-x': '', 'data-group': '' });
+    items.slice(0, 30).forEach((m) => {
+      track.appendChild(
+        card(m, {
+          onSelect: () => openDetails(m.type || 'movie', m.id),
+        })
+      );
+    });
+    wlRow.appendChild(track);
+    loadVisibleImages(wlRow);
+  }
+
   function renderSagas() {
     clear(sagasRow);
     if (kids.on()) {
@@ -309,6 +333,7 @@ export function HomeView() {
     el: el,
     onShow: () => {
       renderContinue();
+      renderWatchLater();
       renderSagas();
       syncContinue();
       tracker.maybeSync();

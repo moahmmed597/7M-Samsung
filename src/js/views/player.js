@@ -134,6 +134,8 @@ function PlayerView(opts) {
   const skipFill = h('i');
   const skipBtn = h('div.btn', { focusable: true, onSelect: () => doSkip() });
   const skipBox = h('div.p-skip', null, [skipBtn, h('div.bar', null, skipFill)]);
+  const undoSkipBtn = h('div.btn', { focusable: true, html: '<span class="ico">↩</span>' + t('Desfazer pulo'), onSelect: () => doUndoSkip() });
+  const undoSkipBox = h('div.p-undo-skip', null, [undoSkipBtn]);
   const overlay = h('div.p-overlay', null, [
     h('div.p-top', null, [titleEl]),
     h('div.p-bottom', null, [bar, h('div.p-times', null, [curTimeEl, bufBadgeEl, h('div.spacer'), durEl]), buttons]),
@@ -166,7 +168,7 @@ function PlayerView(opts) {
   })();
   const statsEl = h('div.p-stats');
   statsEl.style.display = 'none';
-  const el = h('div.view.player', null, [videoNode, nightEl, subsEl, statsEl, overlay, clockEl, skipBox, upNextBox, postBox, spinner, msgEl, ageEl]);
+  const el = h('div.view.player', null, [videoNode, nightEl, subsEl, statsEl, overlay, clockEl, skipBox, undoSkipBox, upNextBox, postBox, spinner, msgEl, ageEl]);
 
   const renderer = subs.Renderer(subsEl);
   substyle.apply(subsEl, settings);
@@ -273,10 +275,11 @@ function PlayerView(opts) {
   function makePlayUrl(rawUrl) {
     stopCache();
     const mb = cacheLimitMB();
+    const useUsb = store.settings().cacheUseUsb === false ? '0' : '1';
     if (!viaServer && !isLive && !cacheFallbackDone && mb > 0 && phone.serviceVersion() >= 10 && /^https?:\/\//i.test(rawUrl) && !/\.m3u8(\?|$)/i.test(rawUrl)) {
       cacheSid = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
       startCachePoll();
-      return 'http://127.0.0.1:' + phone.PORT + '/api/cache-stream?id=' + encodeURIComponent(cacheSid) + '&mb=' + mb + '&url=' + encodeURIComponent(rawUrl);
+      return 'http://127.0.0.1:' + phone.PORT + '/api/cache-stream?id=' + encodeURIComponent(cacheSid) + '&mb=' + mb + '&usb=' + useUsb + '&url=' + encodeURIComponent(rawUrl);
     }
     return rawUrl;
   }
@@ -287,6 +290,8 @@ function PlayerView(opts) {
       { id: 512, label: '512 MB' },
       { id: 1024, label: '1 GB' },
       { id: 2048, label: '2 GB' },
+      { id: 4096, label: '4 GB (USB)' },
+      { id: 8192, label: '8 GB (USB)' },
     ];
     const cur = cacheLimitMB();
     menu(
@@ -301,6 +306,36 @@ function PlayerView(opts) {
     );
   }
 
+  // ---------- Playback speed (0.5x to 3x) ----------
+  const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3];
+  let playSpeed = 1;
+  function applySpeed(rate) {
+    const r = Number(rate) || 1;
+    if (videoEl.isAVPlay) {
+      if (videoEl.setPlaybackRate && videoEl.setPlaybackRate(r)) {
+        playSpeed = r;
+        toast(t('Velocidade: {n}x', { n: r }), 1800);
+      } else {
+        toast(t('Esta TV não suporta {n}x no player AVPlay (tente 2x ou HTML5).', { n: r }), 4500);
+      }
+      return;
+    }
+    try {
+      videoEl.playbackRate = r;
+      playSpeed = r;
+      toast(t('Velocidade: {n}x', { n: r }), 1800);
+    } catch (e) {
+      toast(t('Não foi possível mudar a velocidade.'), 3000);
+    }
+  }
+  function speedMenu() {
+    menu(
+      t('Velocidade de reprodução'),
+      SPEEDS.map((r) => ({ label: r + 'x' + (r === 1 ? '  ·  ' + t('Normal') : ''), value: r, checked: playSpeed === r })),
+      { onPick: (r) => applySpeed(r) }
+    );
+  }
+
   // ---------- Clean Lock Mode (spoiler-free: hides all HUD even during pause/seek) ----------
   function enableCleanLock() {
     cleanLock = true;
@@ -310,6 +345,7 @@ function PlayerView(opts) {
     hideControls();
     hidePreview();
     hideSkip();
+    hideUndoSkip();
     upNextStop(false);
     updateClock();
     toast(t('Modo limpo ligado: aperte ▲ 3x ou Voltar para mostrar o menu'), 3500);
@@ -469,11 +505,32 @@ function PlayerView(opts) {
     store.set(TRACKS_KEY, all);
   }
 
+  function preferredAudioLangs() {
+    const s = store.settings();
+    if (skip.isAnime(meta)) {
+      const a = s.animeAudioLangs === undefined ? ['jpn', 'ja'] : s.animeAudioLangs;
+      return (a || []).map((x) => String(x).toLowerCase());
+    }
+    return (s.audioLangs || []).map((x) => String(x).toLowerCase());
+  }
+  function preferredSubLangs() {
+    const s = store.settings();
+    return (s.subtitleLangs || []).concat(s.subtitleLang2 || []).map((x) => String(x).toLowerCase());
+  }
+  function allowedSubCodes2() {
+    const out = [];
+    preferredSubLangs().forEach((c) => {
+      const k = lang2(c);
+      if (k && out.indexOf(k) < 0) out.push(k);
+    });
+    return out;
+  }
+
   function autoPick() {
     const mem = rememberedTracks();
     if (mem.sub === 'off') autoDone.sub = true;
-    const prefSubs = (mem.sub ? [mem.sub] : []).concat((settings.subtitleLangs || []).map((x) => x.toLowerCase()));
-    const prefAudio = mem.audio ? [mem.audio] : (settings.audioLangs || []).map((x) => x.toLowerCase());
+    const prefSubs = (mem.sub ? [mem.sub] : []).concat(preferredSubLangs());
+    const prefAudio = mem.audio ? [mem.audio] : preferredAudioLangs();
     const avList = videoEl.isAVPlay ? videoEl.audioTrackList().map((x) => ({ lang: x.language })) : [];
     const audioList = avList.length > 1 ? avList : embedded ? embedded.audio : [];
     if (!autoDone.audio && prefAudio.length && audioList.length > 1) {
@@ -519,7 +576,7 @@ function PlayerView(opts) {
 
   // Áudio preferido configurado: lê as faixas uma vez, 20s depois de o vídeo começar.
   function scheduleAudioPick() {
-    if (!(settings.audioLangs || []).length && !rememberedTracks().audio) return;
+    if (!preferredAudioLangs().length && !rememberedTracks().audio) return;
     // AVPlay knows the tracks itself: no need to ask the PC server.
     if (videoEl.isAVPlay) {
       setTimeout(() => alive && hasPlayed && autoPick(), 1500);
@@ -683,8 +740,9 @@ function PlayerView(opts) {
     if (cacheInfo && cacheInfo.active) {
       const aheadMB = Math.round((cacheInfo.cachedAheadBytes || 0) / 1048576);
       const backMB = Math.round((cacheInfo.cachedBackBytes || 0) / 1048576);
-      add(t('Cache 4K na TV'), '+' + aheadMB + ' MB / -' + backMB + ' MB (' + Math.round((cacheInfo.maxBytes || 0) / 1048576) + ' MB)');
-      if (cacheInfo.speedBps > 0) add(t('Download'), fmtRate(cacheInfo.speedBps * 8));
+      const where = cacheInfo.storage === 'usb' ? 'USB' : 'TV';
+      add(t('Cache 4K na TV'), where + ' · +' + aheadMB + ' MB / -' + backMB + ' MB (' + Math.round((cacheInfo.maxBytes || 0) / 1048576) + ' MB)');
+      if (cacheInfo.speedBps > 0) add(t('Download'), fmtRate(cacheInfo.speedBps * 8) + (cacheInfo.workers > 1 ? ' (' + cacheInfo.workers + 'x)' : ''));
     }
     add(t('Fonte'), viaServer ? t('Torrent pelo PC') : cacheSid ? t('Direto + Cache TV') : t('Direto'));
     add(t('Arquivo'), String((stream && (stream.title || stream.name)) || '').split(String.fromCharCode(10))[0].slice(0, 70));
@@ -1038,6 +1096,32 @@ function PlayerView(opts) {
     hideSkip();
   }
 
+  let undoSkipPos = null;
+  let undoSkipTimer = null;
+  function hideUndoSkip() {
+    clearTimeout(undoSkipTimer);
+    undoSkipTimer = null;
+    undoSkipPos = null;
+    undoSkipBox.classList.remove('show');
+    if (nav.current() === undoSkipBtn) nav.focus(bar, { noScroll: true });
+  }
+  function showUndoSkip(prevPos) {
+    if (cleanLock || !(prevPos >= 0)) return;
+    undoSkipPos = prevPos;
+    undoSkipBox.classList.add('show');
+    clearTimeout(undoSkipTimer);
+    undoSkipTimer = setTimeout(hideUndoSkip, 6000);
+  }
+  function doUndoSkip() {
+    const pos = undoSkipPos;
+    hideUndoSkip();
+    if (pos === null) return;
+    try {
+      videoEl.currentTime = Math.max(0, pos);
+    } catch (e) {}
+    toast(t('Voltou para antes do pulo'), 2000);
+  }
+
   function doSkip() {
     const seg = activeSeg;
     if (!seg) return;
@@ -1048,12 +1132,14 @@ function PlayerView(opts) {
       playNext();
       return;
     }
+    const prevPos = videoEl.currentTime;
     const d = videoEl.duration;
     try {
       videoEl.currentTime = Math.min(seg.end, isFinite(d) ? d - 1 : seg.end);
     } catch (e) {
       /* ignore */
     }
+    showUndoSkip(prevPos);
     if (store.settings().skipMode === 'auto') toast(seg.type === 'intro' ? t('Abertura pulada') : seg.type === 'recap' ? t('Recapitulação pulada') : t('Encerramento pulado'));
   }
 
@@ -1256,6 +1342,7 @@ function PlayerView(opts) {
     const sleepOn = sleepBtn.classList.contains('on');
     const cMb = cacheLimitMB();
     const items = [
+      { label: '⏩  ' + t('Velocidade de reprodução') + ': ' + playSpeed + 'x', value: 'speed' },
       { label: '⚡  ' + t('Pré-carregamento 4K na TV') + ': ' + (cMb ? (cMb >= 1024 ? cMb / 1024 + ' GB' : cMb + ' MB') : t('Desligado')), value: 'cache' },
       { label: '⛶  ' + t('Tela'), value: 'fit' },
       { label: '☰  ' + t('Capítulos'), value: 'chap' },
@@ -1267,7 +1354,8 @@ function PlayerView(opts) {
     ];
     menu(t('Mais'), items, {
       onPick: (v) => {
-        if (v === 'cache') cacheMenu();
+        if (v === 'speed') speedMenu();
+        else if (v === 'cache') cacheMenu();
         else if (v === 'fit') fitMenu();
         else if (v === 'chap') chaptersMenu();
         else if (v === 'sleep') sleepMenu();
@@ -1533,9 +1621,11 @@ function PlayerView(opts) {
         const m = (ahead / cacheInfo.totalBytes) * (d / 60);
         if (m >= 0.5) mins = ' (~' + (m >= 10 ? Math.round(m) : m.toFixed(1)) + 'm)';
       }
-      bufBadgeEl.textContent = mb > 0 ? '⚡ +' + mb + ' MB' + mins : '';
+      const where = cacheInfo.storage === 'usb' ? 'USB ' : '';
+      const spd = playSpeed !== 1 ? ' · ' + playSpeed + 'x' : '';
+      bufBadgeEl.textContent = (mb > 0 ? '⚡ ' + where + '+' + mb + ' MB' + mins : '') + spd;
     } else {
-      bufBadgeEl.textContent = '';
+      bufBadgeEl.textContent = playSpeed !== 1 ? '⏩ ' + playSpeed + 'x' : '';
     }
     bufEl.style.width = bufPct + '%';
     updateClock();
@@ -1882,49 +1972,83 @@ function PlayerView(opts) {
     return tr ? trackName(tr.language || tr.lang, tr.label, i) : '#' + (i + 1);
   }
 
-  function openAudioMenu() {
+  function openAudioMenu(showAll) {
     const native = videoEl.audioTracks;
     const av = videoEl.isAVPlay ? videoEl.audioTrackList() : [];
     let list = [];
     if (av.length) {
       list = av.map((tr, i) => {
         const info = embedded && embedded.audio[i];
+        const rawL = (info && info.lang) || tr.language || '';
+        const rawLb = [info && info.label, tr.label].filter(Boolean).join(' ');
         return {
-          label: trackName((info && info.lang) || tr.language, [info && info.label, tr.label].filter(Boolean).join(' '), i) + (info && info.label ? ' · ' + info.label : tr.label ? ' · ' + tr.label : ''),
+          label: trackName(rawL, rawLb, i) + (i === 0 ? ' · ' + t('Original') : '') + (info && info.label ? ' · ' + info.label : tr.label ? ' · ' + tr.label : ''),
           sub: [(info && info.codec) || tr.codec, tr.channels || (info && info.channels) ? t('{n} canais', { n: tr.channels || info.channels }) : ''].filter(Boolean).join(' · '),
           value: i,
           checked: tr.enabled,
+          _lang: lang2(detectLang(rawL, rawLb)),
         };
       });
     } else if (native && native.length) {
       for (let i = 0; i < native.length; i++) {
-        list.push({ label: trackName(native[i].language, native[i].label, i) + (native[i].label ? ' · ' + native[i].label : ''), value: i, checked: native[i].enabled });
+        list.push({
+          label: trackName(native[i].language, native[i].label, i) + (i === 0 ? ' · ' + t('Original') : '') + (native[i].label ? ' · ' + native[i].label : ''),
+          value: i,
+          checked: native[i].enabled,
+          _lang: lang2(detectLang(native[i].language, native[i].label)),
+        });
       }
     } else if (embedded && embedded.audio.length) {
       list = embedded.audio.map((tr, i) => ({
-        label: trackName(tr.lang, tr.label, i) + (tr.label ? ' · ' + tr.label : ''),
+        label: trackName(tr.lang, tr.label, i) + (i === 0 ? ' · ' + t('Original') : '') + (tr.label ? ' · ' + tr.label : ''),
         sub: [tr.codec, tr.channels ? t('{n} canais', { n: tr.channels }) : ''].filter(Boolean).join(' · '),
         value: i,
         checked: currentAudio === null ? i === 0 : currentAudio === i,
+        _lang: lang2(detectLang(tr.lang, tr.label)),
       }));
     }
-    menu(t('Áudio'), list, {
+    // Filter out unrelated extra dubs while always keeping track 0 (original audio), the active track,
+    // and the user's preferred audio / anime / subtitle languages.
+    const filterOn = store.settings().onlyMySubLangs !== false && !showAll && list.length > 2;
+    let shown = list;
+    if (filterOn) {
+      const keep = [];
+      preferredAudioLangs().concat(allowedSubCodes2()).forEach((c) => {
+        const k = lang2(c);
+        if (k && keep.indexOf(k) < 0) keep.push(k);
+      });
+      const filtered = list.filter((item) => item.value === 0 || item.checked || !item._lang || item._lang === 'und' || keep.indexOf(item._lang) >= 0);
+      const hidden = list.length - filtered.length;
+      if (hidden > 0) {
+        shown = filtered.concat([{ label: '🌐 ' + t('Mostrar todas as faixas ({n})', { n: list.length }), value: '__all' }]);
+      }
+    }
+    menu(t('Áudio'), shown, {
       empty: server.isAvailable() || videoEl.isAVPlay ? t('Só uma faixa de áudio.') : t('Para listar as faixas, conecte o servidor do PC em Ajustes.'),
       onPick: (i) => {
+        if (i === '__all') return openAudioMenu(true);
         selectEmbeddedAudio(i);
-        const av = videoEl.isAVPlay ? videoEl.audioTrackList() : [];
-        const tr = (embedded && embedded.audio[i]) || av[i] || (native && native[i]);
+        const av2 = videoEl.isAVPlay ? videoEl.audioTrackList() : [];
+        const tr = (embedded && embedded.audio[i]) || av2[i] || (native && native[i]);
         rememberTrack('audio', tr && (tr.lang || tr.language));
       },
     });
   }
 
   function subsMenu() {
-    withTracks(openSubsMenu);
+    withTracks(() => openSubsMenu(false));
   }
 
-  function openSubsMenu() {
+  function openSubsMenu(showAll) {
     const opts2 = [{ label: t('Desligada'), value: { kind: 'off' }, checked: currentSub.kind === 'off' }];
+    const allow = allowedSubCodes2();
+    const filterOn = store.settings().onlyMySubLangs !== false && !showAll && allow.length > 0;
+    let hiddenCount = 0;
+    const langAllowed = (code, isCurrent) => {
+      if (!filterOn || isCurrent) return true;
+      const k = lang2(code);
+      return !!k && allow.indexOf(k) >= 0;
+    };
     // Samsung player: the file's own text tracks, drawn by the app (works without the PC server).
     const avText = videoEl.isAVPlay ? videoEl.textTrackList() : [];
     avText.forEach((tr, i) => {
@@ -1934,6 +2058,11 @@ function PlayerView(opts) {
       const rawLang = (info && info.lang) || tr.language || '';
       const rawLabel = (info && info.label) || tr.label || '';
       const detected = detectLang(rawLang, rawLabel);
+      const isCur = currentSub.kind === 'avtext' && currentSub.index === i;
+      if (!langAllowed(detected, isCur)) {
+        hiddenCount++;
+        return;
+      }
       let title = '';
       if (detected && detected !== 'und') {
         const lName = langName(detected);
@@ -1947,13 +2076,18 @@ function PlayerView(opts) {
         label: title,
         sub: t('Embutida no arquivo') + (codec ? ' · ' + codec : ''),
         value: { kind: 'avtext', index: i },
-        checked: currentSub.kind === 'avtext' && currentSub.index === i,
+        checked: isCur,
       });
     });
     if (!avText.length && embedded && embedded.subs.length) {
       embedded.subs.forEach((tr, i) => {
         if (/PGS|VOBSUB|DVD/i.test(tr.codec || '')) return;
         const detected = detectLang(tr.lang, tr.label);
+        const isCur = currentSub.kind === 'embedded' && currentSub.index === i;
+        if (!langAllowed(detected, isCur)) {
+          hiddenCount++;
+          return;
+        }
         let title = '';
         if (detected && detected !== 'und') {
           const lName = langName(detected);
@@ -1967,24 +2101,32 @@ function PlayerView(opts) {
           label: title,
           sub: t('Embutida no arquivo') + (tr.codec ? ' · ' + tr.codec : ''),
           value: { kind: 'embedded', index: i },
-          checked: currentSub.kind === 'embedded' && currentSub.index === i,
+          checked: isCur,
         });
       });
     }
-    const pref = (settings.subtitleLangs || []).map((x) => x.toLowerCase());
+    const pref = preferredSubLangs();
     const sorted = (addonSubs || []).slice().sort((a, b) => {
-      const ia = pref.indexOf(String(a.lang).toLowerCase());
-      const ib = pref.indexOf(String(b.lang).toLowerCase());
+      const ia = pref.findIndex((p) => lang2(p) === lang2(a.lang));
+      const ib = pref.findIndex((p) => lang2(p) === lang2(b.lang));
       return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
     });
-    sorted.slice(0, 60).forEach((s) =>
+    sorted.slice(0, 80).forEach((s) => {
+      const isCur = currentSub.kind === 'addon' && currentSub.id === (s.id || s.url);
+      if (!langAllowed(s.lang, isCur)) {
+        hiddenCount++;
+        return;
+      }
       opts2.push({
         label: langName(s.lang),
         sub: s.addon || 'Addon',
         value: { kind: 'addon', sub: s },
-        checked: currentSub.kind === 'addon' && currentSub.id === (s.id || s.url),
-      })
-    );
+        checked: isCur,
+      });
+    });
+    if (hiddenCount > 0) {
+      opts2.push({ label: '🌐 ' + t('Mostrar todos os idiomas (+{n})', { n: hiddenCount }), value: { kind: 'all' } });
+    }
     if (currentSub.kind === 'addon') {
       opts2.push({ label: '🔄 ' + t('Sincronizar com o filme'), sub: autoSyncedId === currentSub.id ? t('Sincronizada automaticamente') : t('Usa o tempo da legenda que vem dentro do arquivo'), value: { kind: 'autosync' } });
       if (syncedBefore !== null) opts2.push({ label: '↩ ' + t('Desfazer sincronização'), sub: t('Volta ao atraso de antes'), value: { kind: 'undosync' } });
@@ -1994,6 +2136,7 @@ function PlayerView(opts) {
     menu(t('Legendas'), opts2, {
       empty: addonSubs === null ? t('Carregando legendas...') : t('Nenhuma legenda.'),
       onPick: (v) => {
+        if (v.kind === 'all') return openSubsMenu(true);
         if (v.kind === 'off' || v.kind === 'embedded' || v.kind === 'addon' || v.kind === 'avtext') autoDone.sub = true;
         if (v.kind === 'off') rememberTrack('sub', 'off');
         else if (v.kind === 'addon') rememberTrack('sub', v.sub.lang);
@@ -2278,6 +2421,16 @@ function PlayerView(opts) {
         else close();
         return true;
     }
+    if (!controlsOn && undoSkipPos !== null) {
+      if (k === KEY.ENTER) {
+        doUndoSkip();
+        return true;
+      }
+      if (k === KEY.BACK || k === KEY.ESC || k === KEY.BACKSPACE) {
+        hideUndoSkip();
+        return true;
+      }
+    }
     if (!controlsOn && activeSeg) {
       if (k === KEY.ENTER) {
         doSkip();
@@ -2360,6 +2513,7 @@ function PlayerView(opts) {
       alive = false;
       pendingErr = null;
       stopCache();
+      clearTimeout(undoSkipTimer);
       if (errMenu) errMenu.close();
       clearInterval(timeTimer);
       destroyPreview();

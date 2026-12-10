@@ -1105,9 +1105,17 @@ body.glow-on .card .poster-wrap { z-index: 1; }
 .player.clean-lock .p-overlay,
 .player.clean-lock .p-clock,
 .player.clean-lock .p-skip,
+.player.clean-lock .p-undo-skip,
 .player.clean-lock .p-upnext,
 .player.clean-lock .p-age,
 .player.clean-lock .p-stats { display: none !important; }
+
+/* Undo skip pill (6s after skipping intro/recap/outro) */
+.p-undo-skip { position: absolute; right: 96px; bottom: 96px; display: none; z-index: 6; }
+.p-undo-skip.show { display: block; }
+.player.controls-on .p-undo-skip { bottom: 290px; }
+.p-undo-skip .btn { height: 60px; padding: 0 28px; font-size: 22px; background: rgba(20,16,32,0.9); border-color: rgba(255,255,255,0.35); }
+[dir="rtl"] .p-undo-skip { right: auto; left: 96px; }
 
 /* Subtle 4K disk cache indicator on player bar */
 .p-buf-badge { margin: 0 18px; font-size: 19px; font-weight: 700; color: #8fe3aa; opacity: 0.9; }

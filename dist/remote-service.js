@@ -11,7 +11,7 @@ var http = require('http');
 var os = require('os');
 
 // Bump when the service changes: a running copy compares it with the newest one on GitHub.
-var SERVICE_VERSION = 10;
+var SERVICE_VERSION = 11;
 var PORT = 8095;
 var HOLD_MS = 25000; // long-poll hold time
 var KEEP = 50; // events kept for late pollers
@@ -444,30 +444,60 @@ function subtitleTimeline(mediaUrl, done) {
 var SKIP_HEADERS = { host: 1, 'content-length': 1, connection: 1, 'accept-encoding': 1, 'transfer-encoding': 1 };
 
 // ---- 4K Pause-to-Buffer Disk Ring-Buffer Proxy (local only, Samsung TV) ----
-// Keeps a fixed-size temporary ring file on the TV (25% behind playback for instant rewind,
-// 75% ahead so pausing for 10+ minutes prefetches ahead on slow connections). Deleted on stop/exit.
+// Keeps a fixed-size temporary ring file on USB (when plugged in & writable) or internal TV storage
+// (25% behind playback for instant rewind, 75% ahead so pausing for 10+ minutes prefetches ahead).
+// Downloads up to 3 chunks in parallel (IDM-style) for faster throughput. Deleted on stop/exit.
 var CACHE_CHUNK = 2 * 1024 * 1024; // 2 MB slots
+var PREFETCH_CONCURRENCY = 3; // parallel Range workers
 var cacheSess = null;
 
 function allocBuf(n) {
   return Buffer.alloc ? Buffer.alloc(n) : new Buffer(n);
 }
 
-function cacheFileCandidates() {
+function usbMountDirs() {
+  var fs = require('fs');
   var path = require('path');
-  var list = [process.env.HOME, '/home/owner', '/opt/usr/home/owner', '/tmp', os.tmpdir && os.tmpdir()];
+  var roots = ['/opt/usr/media/USB', '/dtv/usb', '/mnt/usb', '/media'];
   var out = [];
-  for (var i = 0; i < list.length; i++) {
-    if (list[i] && out.indexOf(list[i]) < 0) out.push(path.join(list[i], '.stremio7m-cache.bin'));
+  for (var i = 0; i < roots.length; i++) {
+    try {
+      var list = fs.readdirSync(roots[i]);
+      for (var j = 0; j < list.length; j++) {
+        var p = path.join(roots[i], list[j]);
+        try {
+          if (fs.statSync(p).isDirectory()) out.push(p);
+        } catch (e1) {}
+      }
+    } catch (e0) {}
   }
   return out;
 }
 
-// Clean up any leftover temp cache file from a previous crash/power-off.
+function internalCacheDirs() {
+  var list = [process.env.HOME, '/home/owner', '/opt/usr/home/owner', '/tmp', os.tmpdir && os.tmpdir()];
+  var out = [];
+  for (var i = 0; i < list.length; i++) {
+    if (list[i] && out.indexOf(list[i]) < 0) out.push(list[i]);
+  }
+  return out;
+}
+
+function cacheFileCandidates(useUsb) {
+  var path = require('path');
+  var out = [];
+  if (useUsb) {
+    usbMountDirs().forEach(function (d) { out.push({ file: path.join(d, '.stremio7m-cache.bin'), storage: 'usb' }); });
+  }
+  internalCacheDirs().forEach(function (d) { out.push({ file: path.join(d, '.stremio7m-cache.bin'), storage: 'internal' }); });
+  return out;
+}
+
+// Clean up any leftover temp cache file from a previous crash/power-off (both USB and internal).
 (function cleanStaleCache() {
   var fs = require('fs');
-  cacheFileCandidates().forEach(function (f) {
-    try { fs.unlinkSync(f); } catch (e) {}
+  cacheFileCandidates(true).forEach(function (item) {
+    try { fs.unlinkSync(item.file); } catch (e) {}
   });
 })();
 
@@ -475,7 +505,12 @@ function destroyCacheSess(sess) {
   if (!sess || sess.closed) return;
   sess.closed = true;
   if (sess.retryTimer) { clearTimeout(sess.retryTimer); sess.retryTimer = null; }
-  if (sess.upReq) { try { sess.upReq.abort(); } catch (e) {} sess.upReq = null; }
+  var ws = sess.workers || [];
+  sess.workers = [];
+  sess.inFlight = {};
+  for (var i = 0; i < ws.length; i++) {
+    try { if (ws[i].req) ws[i].req.abort(); } catch (e) {}
+  }
   var w = sess.waiters;
   sess.waiters = [];
   w.forEach(function (fn) { try { fn(); } catch (e) {} });
@@ -498,16 +533,48 @@ function notifyCacheWaiters(sess) {
   }
 }
 
-function openCacheFile() {
+function openCacheFile(useUsb) {
   var fs = require('fs');
-  var list = cacheFileCandidates();
+  var list = cacheFileCandidates(useUsb);
   for (var i = 0; i < list.length; i++) {
     try {
-      var fd = fs.openSync(list[i], 'w+');
-      return { fd: fd, file: list[i] };
+      var fd = fs.openSync(list[i].file, 'w+');
+      return { fd: fd, file: list[i].file, storage: list[i].storage };
     } catch (e) { /* try next writable folder */ }
   }
   return null;
+}
+
+function probeDiskCache(useUsb) {
+  var fs = require('fs');
+  var path = require('path');
+  var usbDirs = useUsb ? usbMountDirs() : [];
+  var all = usbDirs.map(function (d) { return { dir: d, storage: 'usb' }; }).concat(
+    internalCacheDirs().map(function (d) { return { dir: d, storage: 'internal' }; })
+  );
+  var testBuf = allocBuf(2 * 1024 * 1024);
+  for (var i = 0; i < all.length; i++) {
+    var f = path.join(all[i].dir, '.stremio7m-probe.tmp');
+    try {
+      var t0 = Date.now();
+      var fd = fs.openSync(f, 'w+');
+      fs.writeSync(fd, testBuf, 0, testBuf.length, 0);
+      fs.closeSync(fd);
+      fs.unlinkSync(f);
+      var ms = Math.max(1, Date.now() - t0);
+      return {
+        ok: true,
+        version: SERVICE_VERSION,
+        storage: all[i].storage,
+        usbFound: usbDirs.length > 0,
+        path: all[i].dir,
+        writeMbps: Math.round((testBuf.length * 8) / (ms / 1000) / 1e6)
+      };
+    } catch (e) {
+      try { fs.unlinkSync(f); } catch (e2) {}
+    }
+  }
+  return { ok: false, version: SERVICE_VERSION, storage: 'none', usbFound: usbDirs.length > 0, path: '', writeMbps: 0 };
 }
 
 function probeMediaUrl(rawUrl, hops, done) {
@@ -561,58 +628,49 @@ function cacheHasChunk(sess, c) {
 function nextMissingChunk(sess) {
   var end = Math.min(sess.lastChunk, sess.readChunk + sess.aheadSlots);
   for (var c = sess.readChunk; c <= end; c++) {
-    if (!cacheHasChunk(sess, c)) return c;
+    if (!cacheHasChunk(sess, c) && !sess.inFlight[c]) return c;
   }
   return -1;
 }
 
-function kickPrefetch(sess) {
-  if (!sess || sess.closed || sess.broken || sess.upReq) return;
-  if (sess.retryTimer) { clearTimeout(sess.retryTimer); sess.retryTimer = null; }
-  var startChunk = nextMissingChunk(sess);
-  if (startChunk < 0) {
-    sess.speedBps = 0;
-    return;
+function pruneFarWorkers(sess) {
+  var minC = Math.max(0, sess.readChunk - sess.backSlots);
+  var maxC = Math.min(sess.lastChunk, sess.readChunk + sess.aheadSlots);
+  for (var i = sess.workers.length - 1; i >= 0; i--) {
+    var w = sess.workers[i];
+    if (w.chunk < minC || w.chunk > maxC) {
+      delete sess.inFlight[w.chunk];
+      sess.workers.splice(i, 1);
+      try { if (w.req) w.req.abort(); } catch (e) {}
+    }
   }
-  var endChunk = Math.min(sess.lastChunk, sess.readChunk + sess.aheadSlots);
-  var startByte = startChunk * CACHE_CHUNK;
-  var endByte = Math.min(sess.totalBytes - 1, (endChunk + 1) * CACHE_CHUNK - 1);
+}
+
+function startChunkWorker(sess, c) {
+  if (sess.closed || sess.broken || sess.fd === null) return;
+  var startByte = c * CACHE_CHUNK;
+  var endByte = Math.min(sess.totalBytes - 1, startByte + CACHE_CHUNK - 1);
+  var expectLen = endByte - startByte + 1;
   var target = require('url').parse(sess.finalUrl);
   var mod = target.protocol === 'http:' ? require('http') : require('https');
-  sess.upStartChunk = startChunk;
-  sess.upCurChunk = startChunk;
+  var worker = { chunk: c, req: null };
+  sess.inFlight[c] = worker;
+  sess.workers.push(worker);
   var acc = [];
   var accLen = 0;
-  var speedAt = Date.now();
-  var speedBytes = 0;
+  var finished = false;
 
-  function flushChunk(buf, len) {
-    if (sess.closed || sess.broken || sess.fd === null) return false;
-    var c = sess.upCurChunk;
-    // Never overwrite the 25% backward buffer behind readChunk.
-    if (c < sess.readChunk - sess.backSlots || c > sess.readChunk + sess.aheadSlots) return false;
-    var slot = c % sess.numSlots;
-    try {
-      require('fs').writeSync(sess.fd, buf, 0, len, slot * CACHE_CHUNK);
-      sess.slotChunk[slot] = c;
-      sess.slotLen[slot] = len;
-      sess.upCurChunk++;
-      notifyCacheWaiters(sess);
-      return true;
-    } catch (e) {
-      // Disk full (ENOSPC): shrink usable slots to what already fits if possible, else pass-through.
-      var used = 0;
-      for (var i = 0; i < sess.numSlots; i++) if (sess.slotChunk[i] >= 0) used++;
-      if (used >= 16) {
-        sess.numSlots = used;
-        sess.backSlots = Math.max(4, Math.floor(used * 0.25));
-        sess.aheadSlots = Math.max(8, used - sess.backSlots - 2);
-      } else {
-        sess.broken = true;
-      }
-      notifyCacheWaiters(sess);
-      return false;
+  function done(ok) {
+    if (finished) return;
+    finished = true;
+    delete sess.inFlight[c];
+    var idx = sess.workers.indexOf(worker);
+    if (idx >= 0) sess.workers.splice(idx, 1);
+    if (!sess.closed && !sess.broken) {
+      if (ok) kickPrefetch(sess);
+      else if (!sess.retryTimer) sess.retryTimer = setTimeout(function () { sess.retryTimer = null; kickPrefetch(sess); }, 1500);
     }
+    if (!sess.workers.length) sess.speedBps = 0;
   }
 
   var req = mod.request({
@@ -623,69 +681,72 @@ function kickPrefetch(sess) {
     headers: { 'User-Agent': BROWSER_UA, Range: 'bytes=' + startByte + '-' + endByte, Accept: '*/*' },
     timeout: 25000
   }, function (resp) {
-    if (sess.upReq !== req || sess.closed) { resp.resume(); return; }
+    if (finished || sess.closed) { resp.resume(); return; }
     if (resp.statusCode !== 206 && resp.statusCode !== 200) {
       resp.resume();
-      sess.upReq = null;
-      sess.speedBps = 0;
-      if (!sess.closed) sess.retryTimer = setTimeout(function () { kickPrefetch(sess); }, 2000);
-      return;
+      return done(false);
     }
     resp.on('data', function (chunk) {
-      if (sess.upReq !== req || sess.closed || sess.broken) { try { req.abort(); } catch (e) {} return; }
-      speedBytes += chunk.length;
+      if (finished || sess.closed || sess.broken) { try { req.abort(); } catch (e) {} return; }
+      sess.bytesWindow += chunk.length;
       var now = Date.now();
-      if (now - speedAt >= 1000) {
-        sess.speedBps = Math.round((speedBytes * 1000) / (now - speedAt));
-        speedAt = now;
-        speedBytes = 0;
+      if (now - sess.speedAt >= 1000) {
+        sess.speedBps = Math.round((sess.bytesWindow * 1000) / (now - sess.speedAt));
+        sess.speedAt = now;
+        sess.bytesWindow = 0;
       }
       acc.push(chunk);
       accLen += chunk.length;
-      while (accLen >= CACHE_CHUNK) {
-        var joined = Buffer.concat(acc, accLen);
-        var full = joined.slice(0, CACHE_CHUNK);
-        var rem = joined.slice(CACHE_CHUNK);
-        acc = rem.length ? [rem] : [];
-        accLen = rem.length;
-        if (!flushChunk(full, CACHE_CHUNK)) {
-          try { req.abort(); } catch (e) {}
-          return;
-        }
-        // Stop early once we have filled up to the current ahead window.
-        if (sess.upCurChunk > Math.min(sess.lastChunk, sess.readChunk + sess.aheadSlots)) {
-          try { req.abort(); } catch (e) {}
-          return;
-        }
+      if (accLen > expectLen) {
+        // Upstream ignored Range and sent whole file: keep only our slice if c === 0.
+        try { req.abort(); } catch (e) {}
       }
     });
     resp.on('end', function () {
-      if (sess.upReq === req) sess.upReq = null;
-      if (!sess.closed && !sess.broken && accLen > 0) {
-        var expect = sess.upCurChunk === sess.lastChunk ? (sess.totalBytes - sess.lastChunk * CACHE_CHUNK) : CACHE_CHUNK;
-        if (accLen >= expect) flushChunk(Buffer.concat(acc, accLen), expect);
-      }
-      if (!sess.closed && !sess.broken) {
-        if (nextMissingChunk(sess) >= 0) sess.retryTimer = setTimeout(function () { kickPrefetch(sess); }, 300);
-        else sess.speedBps = 0;
+      if (finished || sess.closed || sess.broken || sess.fd === null) return done(false);
+      if (accLen < expectLen) return done(false);
+      // Guard: never overwrite the 25% backward buffer behind readChunk.
+      if (c < sess.readChunk - sess.backSlots || c > sess.readChunk + sess.aheadSlots) return done(true);
+      var buf = Buffer.concat(acc, accLen);
+      var slot = c % sess.numSlots;
+      try {
+        require('fs').writeSync(sess.fd, buf, 0, expectLen, slot * CACHE_CHUNK);
+        sess.slotChunk[slot] = c;
+        sess.slotLen[slot] = expectLen;
+        notifyCacheWaiters(sess);
+        return done(true);
+      } catch (e) {
+        // Disk full (ENOSPC): shrink usable slots to what already fits if possible, else pass-through.
+        var used = 0;
+        for (var i = 0; i < sess.numSlots; i++) if (sess.slotChunk[i] >= 0) used++;
+        if (used >= 16) {
+          sess.numSlots = used;
+          sess.backSlots = Math.max(4, Math.floor(used * 0.25));
+          sess.aheadSlots = Math.max(8, used - sess.backSlots - 2);
+        } else {
+          sess.broken = true;
+        }
+        notifyCacheWaiters(sess);
+        return done(false);
       }
     });
-    resp.on('error', function () {
-      if (sess.upReq === req) sess.upReq = null;
-      sess.speedBps = 0;
-      if (!sess.closed && !sess.broken) sess.retryTimer = setTimeout(function () { kickPrefetch(sess); }, 1500);
-    });
+    resp.on('error', function () { done(false); });
   });
-  req.on('error', function () {
-    if (sess.upReq === req) sess.upReq = null;
-    sess.speedBps = 0;
-    if (!sess.closed && !sess.broken) sess.retryTimer = setTimeout(function () { kickPrefetch(sess); }, 1500);
-  });
-  req.on('timeout', function () {
-    try { req.abort(); } catch (e) {}
-  });
-  sess.upReq = req;
+  req.on('error', function () { done(false); });
+  req.on('timeout', function () { try { req.abort(); } catch (e) {} done(false); });
+  worker.req = req;
   req.end();
+}
+
+function kickPrefetch(sess) {
+  if (!sess || sess.closed || sess.broken) return;
+  pruneFarWorkers(sess);
+  while (sess.workers.length < PREFETCH_CONCURRENCY) {
+    var c = nextMissingChunk(sess);
+    if (c < 0) break;
+    startChunkWorker(sess, c);
+  }
+  if (!sess.workers.length) sess.speedBps = 0;
 }
 
 function pipeDirectRange(finalUrl, rangeHeader, contentType, res) {
@@ -747,11 +808,6 @@ function serveFromCache(req, res, sess) {
 
   sess.readByte = start;
   sess.readChunk = reqChunk;
-  // If user seeked outside the currently running upstream stream, restart prefetch right at the seek spot.
-  if (sess.upReq && (reqChunk < sess.upStartChunk || reqChunk > sess.upCurChunk + 2)) {
-    try { sess.upReq.abort(); } catch (e) {}
-    sess.upReq = null;
-  }
   kickPrefetch(sess);
 
   var headers = {
@@ -830,6 +886,8 @@ function cacheStatusObj(sess) {
   }
   return {
     active: !sess.broken,
+    storage: sess.storage || 'internal',
+    workers: (sess.workers || []).length,
     totalBytes: sess.totalBytes,
     readByte: sess.readByte,
     cachedAheadBytes: ahead,
@@ -1069,11 +1127,16 @@ function handle(req, res) {
     });
   }
   // ---- 4K Disk Ring-Buffer Proxy (local only) ----
+  if (url.pathname === '/api/cache-probe') {
+    if (!isLocal(req)) return send(res, 403, { error: 'local only' });
+    return send(res, 200, probeDiskCache(String(q.usb || '1') !== '0'));
+  }
   if (url.pathname === '/api/cache-stream') {
     if (!isLocal(req)) return send(res, 403, { error: 'local only' });
     var cSid = String(q.id || '');
     var cUrl = String(q.url || '');
-    var cMb = Math.max(64, Math.min(4096, parseInt(q.mb, 10) || 512));
+    var cUsb = String(q.usb || '1') !== '0';
+    var cMb = Math.max(64, Math.min(8192, parseInt(q.mb, 10) || 512));
     if (!cSid || !cUrl) return send(res, 400, { error: 'bad params' });
     if (cacheSess && cacheSess.id === cSid) {
       if (cacheSess.ready) return serveFromCache(req, res, cacheSess);
@@ -1091,8 +1154,9 @@ function handle(req, res) {
       id: cSid, rawUrl: cUrl, finalUrl: cUrl, totalBytes: 0, lastChunk: 0, contentType: 'video/x-matroska',
       numSlots: numSlots, backSlots: backSlots, aheadSlots: aheadSlots,
       slotChunk: new Array(numSlots), slotLen: new Array(numSlots),
-      readByte: 0, readChunk: 0, upReq: null, upStartChunk: 0, upCurChunk: 0, retryTimer: null,
-      speedBps: 0, waiters: [], ready: false, readyWaiters: [], fd: null, file: '', broken: false, closed: false, lastTouch: Date.now()
+      readByte: 0, readChunk: 0, workers: [], inFlight: {}, retryTimer: null,
+      speedBps: 0, bytesWindow: 0, speedAt: Date.now(), waiters: [], ready: false, readyWaiters: [],
+      fd: null, file: '', storage: 'internal', broken: false, closed: false, lastTouch: Date.now()
     };
     for (var si = 0; si < numSlots; si++) { sObj.slotChunk[si] = -1; sObj.slotLen[si] = 0; }
     cacheSess = sObj;
@@ -1102,7 +1166,7 @@ function handle(req, res) {
     });
     probeMediaUrl(cUrl, 0, function (err, info) {
       if (sObj.closed) return;
-      var opened = !err && info && info.acceptRanges ? openCacheFile() : null;
+      var opened = !err && info && info.acceptRanges ? openCacheFile(cUsb) : null;
       if (err || !info || !opened) {
         sObj.broken = true;
         var rw0 = sObj.readyWaiters; sObj.readyWaiters = [];
@@ -1116,6 +1180,7 @@ function handle(req, res) {
       sObj.contentType = info.contentType;
       sObj.fd = opened.fd;
       sObj.file = opened.file;
+      sObj.storage = opened.storage;
       sObj.ready = true;
       var rw = sObj.readyWaiters; sObj.readyWaiters = [];
       rw.forEach(function (fn) { fn(null); });
