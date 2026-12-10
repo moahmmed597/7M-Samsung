@@ -6419,7 +6419,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Não detectado": "Not detected",
     "Nenhum ponto USB montado visível ao serviço": "No mounted USB path visible to the service",
     "Erro de gravação no disco": "Disk write error",
-    "Diagnóstico do cache 4K": "4K Cache Diagnostics"
+    "Diagnóstico do cache 4K": "4K Cache Diagnostics",
+    "Continua baixando à frente mesmo pausado (~3–5 min atrás, o resto todo à frente, 3 conexões paralelas) — apaga ao fechar o vídeo": "Keeps downloading ahead while paused (~3–5 min back, the rest all ahead, 3 parallel connections) — deleted when you close the video",
+    "Verifica se o serviço da TV (v13), USB ou memória interna estão prontos": "Checks whether the TV service (v13), USB drive, or internal storage is ready"
   };
 
   // src/js/lib/i18n-ar.js
@@ -7945,7 +7947,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Não detectado": "غير ظاهر",
     "Nenhum ponto USB montado visível ao serviço": "ما فيه مسار USB ظاهر لخدمة التطبيق",
     "Erro de gravação no disco": "خطأ الكتابة على القرص",
-    "Diagnóstico do cache 4K": "تشخيص كاش 4K"
+    "Diagnóstico do cache 4K": "تشخيص كاش 4K",
+    "Continua baixando à frente mesmo pausado (~3–5 min atrás, o resto todo à frente, 3 conexões paralelas) — apaga ao fechar o vídeo": "يكمّل تحميل قدام حتى وأنت موقف الفيلم (~3–5 دقائق ورا والباقي كله قدام، 3 اتصالات متوازية) — وينمسح أول ما تسكّر الفيديو",
+    "Verifica se o serviço da TV (v13), USB ou memória interna estão prontos": "يتأكد هل خدمة التلفزيون (v13) والفلاش USB أو التخزين جاهزين للكتابة"
   };
 
   // src/js/lib/i18n-es.js
@@ -10473,7 +10477,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     request2(BASE + "/api/info", 3e3).then(function (r) {
       if (r) last = r.last || 0;
       svcVersion = r && r.version || 1;
-      if (svcVersion < 12) {
+      if (svcVersion < 13) {
         request2(BASE + "/api/exit", 3e3).then(function () {
           return setTimeout(startService, 1500);
         }, function () {});
@@ -15725,6 +15729,18 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       }, {
         id: 8192,
         label: "8 GB (USB)"
+      }, {
+        id: 12288,
+        label: "12 GB (USB)"
+      }, {
+        id: 16384,
+        label: "16 GB (USB)"
+      }, {
+        id: 32768,
+        label: "32 GB (USB)"
+      }, {
+        id: 65536,
+        label: "64 GB (USB)"
       }];
       var cur = cacheLimitMB();
       menu(t("Pré-carregamento 4K na TV"), OPTS.map(function (x) {
@@ -32034,7 +32050,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var REPO = "moahmmed597/7M-Samsung";
   var REPO_URL = "https://github.com/" + REPO;
   var VERSION = "1.2.0";
-  var BUILD = "2026-12-10T11:44:22.005Z";
+  var BUILD = "2026-12-10T12:04:52.150Z";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
   var PURGE = "https://purge.jsdelivr.net/gh/" + REPO + "/";
   var FILES = ["package.json", "dist/index.html", "dist/loader.js", "dist/app.js", "dist/app.css", "dist/remote-service.js", "dist/build.json"];
@@ -34743,19 +34759,31 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         }, {
           id: 8192,
           label: "8 GB (USB)"
+        }, {
+          id: 12288,
+          label: "12 GB (USB)"
+        }, {
+          id: 16384,
+          label: "16 GB (USB)"
+        }, {
+          id: 32768,
+          label: "32 GB (USB)"
+        }, {
+          id: 65536,
+          label: "64 GB (USB)"
         }];
         var cacheVal = s.streamCacheMB === void 0 ? 512 : +s.streamCacheMB || 0;
         var cCur = CACHE_OPTS.find(function (x) {
           return x.id === cacheVal;
         }) || CACHE_OPTS[2];
-        choose(t("Pré-carregamento 4K na TV"), t("Continua baixando à frente mesmo pausado (25% atrás, 75% à frente, 3 conexões paralelas) — apaga ao fechar o vídeo"), CACHE_OPTS, "streamCacheMB", cCur.id, cCur.label);
+        choose(t("Pré-carregamento 4K na TV"), t("Continua baixando à frente mesmo pausado (~3–5 min atrás, o resto todo à frente, 3 conexões paralelas) — apaga ao fechar o vídeo"), CACHE_OPTS, "streamCacheMB", cCur.id, cCur.label);
         body.appendChild(row3(t("Usar pen drive USB para o cache"), t("Se houver USB conectado na TV, guarda o cache nele automaticamente; sem USB, usa a memória da TV"), "", function () {
           saveSettings({
             cacheUseUsb: settings().cacheUseUsb === false
           });
           render();
         }, toggle2(s.cacheUseUsb !== false)));
-        var cacheProbeRow = row3(t("Testar cache 4K e armazenamento"), t("Verifica se o serviço da TV (v12), USB ou memória interna estão prontos"), "", function () {
+        var cacheProbeRow = row3(t("Testar cache 4K e armazenamento"), t("Verifica se o serviço da TV (v13), USB ou memória interna estão prontos"), "", function () {
           var v = cacheProbeRow.querySelector(".value");
           v.textContent = t("Verificando...");
           var usb = settings().cacheUseUsb === false ? "0" : "1";

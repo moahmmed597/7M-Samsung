@@ -1561,12 +1561,16 @@ export function SettingsView() {
         { id: 2048, label: '2 GB' },
         { id: 4096, label: '4 GB (USB)' },
         { id: 8192, label: '8 GB (USB)' },
+        { id: 12288, label: '12 GB (USB)' },
+        { id: 16384, label: '16 GB (USB)' },
+        { id: 32768, label: '32 GB (USB)' },
+        { id: 65536, label: '64 GB (USB)' },
       ];
       const cacheVal = s.streamCacheMB === undefined ? 512 : +s.streamCacheMB || 0;
       const cCur = CACHE_OPTS.find((x) => x.id === cacheVal) || CACHE_OPTS[2];
       choose(
         t('Pré-carregamento 4K na TV'),
-        t('Continua baixando à frente mesmo pausado (25% atrás, 75% à frente, 3 conexões paralelas) — apaga ao fechar o vídeo'),
+        t('Continua baixando à frente mesmo pausado (~3–5 min atrás, o resto todo à frente, 3 conexões paralelas) — apaga ao fechar o vídeo'),
         CACHE_OPTS,
         'streamCacheMB',
         cCur.id,
@@ -1578,7 +1582,7 @@ export function SettingsView() {
           render();
         }, toggle(s.cacheUseUsb !== false))
       );
-      const cacheProbeRow = row(t('Testar cache 4K e armazenamento'), t('Verifica se o serviço da TV (v12), USB ou memória interna estão prontos'), '', () => {
+      const cacheProbeRow = row(t('Testar cache 4K e armazenamento'), t('Verifica se o serviço da TV (v13), USB ou memória interna estão prontos'), '', () => {
         const v = cacheProbeRow.querySelector('.value');
         v.textContent = t('Verificando...');
         const usb = store.settings().cacheUseUsb === false ? '0' : '1';

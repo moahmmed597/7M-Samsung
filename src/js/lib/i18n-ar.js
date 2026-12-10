@@ -1530,4 +1530,6 @@ export const AR = {
   "Nenhum ponto USB montado visível ao serviço": "ما فيه مسار USB ظاهر لخدمة التطبيق",
   "Erro de gravação no disco": "خطأ الكتابة على القرص",
   "Diagnóstico do cache 4K": "تشخيص كاش 4K",
+  "Continua baixando à frente mesmo pausado (~3–5 min atrás, o resto todo à frente, 3 conexões paralelas) — apaga ao fechar o vídeo": "يكمّل تحميل قدام حتى وأنت موقف الفيلم (~3–5 دقائق ورا والباقي كله قدام، 3 اتصالات متوازية) — وينمسح أول ما تسكّر الفيديو",
+  "Verifica se o serviço da TV (v13), USB ou memória interna estão prontos": "يتأكد هل خدمة التلفزيون (v13) والفلاش USB أو التخزين جاهزين للكتابة",
 };

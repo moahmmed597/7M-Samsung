@@ -292,6 +292,10 @@ function PlayerView(opts) {
       { id: 2048, label: '2 GB' },
       { id: 4096, label: '4 GB (USB)' },
       { id: 8192, label: '8 GB (USB)' },
+      { id: 12288, label: '12 GB (USB)' },
+      { id: 16384, label: '16 GB (USB)' },
+      { id: 32768, label: '32 GB (USB)' },
+      { id: 65536, label: '64 GB (USB)' },
     ];
     const cur = cacheLimitMB();
     menu(

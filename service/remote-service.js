@@ -8,7 +8,7 @@ var http = require('http');
 var os = require('os');
 
 // Bump when the service changes: a running copy compares it with the newest one on GitHub.
-var SERVICE_VERSION = 12;
+var SERVICE_VERSION = 13;
 var PORT = 8095;
 var HOLD_MS = 25000; // long-poll hold time
 var KEEP = 50; // events kept for late pollers
@@ -783,7 +783,7 @@ function startChunkWorker(sess, c) {
         for (var i = 0; i < sess.numSlots; i++) if (sess.slotChunk[i] >= 0) used++;
         if (used >= 16) {
           sess.numSlots = used;
-          sess.backSlots = Math.max(4, Math.floor(used * 0.25));
+          sess.backSlots = Math.min(256, Math.max(4, Math.floor(used * 0.1)));
           sess.aheadSlots = Math.max(8, used - sess.backSlots - 2);
         } else {
           sess.broken = true;
@@ -1207,7 +1207,7 @@ function handle(req, res) {
     var cSid = String(q.id || '');
     var cUrl = String(q.url || '');
     var cUsb = String(q.usb || '1') !== '0';
-    var cMb = Math.max(64, Math.min(8192, parseInt(q.mb, 10) || 512));
+    var cMb = Math.max(64, Math.min(65536, parseInt(q.mb, 10) || 512));
     if (!cSid || !cUrl) return send(res, 400, { error: 'bad params' });
     if (cacheSess && cacheSess.id === cSid) {
       if (cacheSess.ready) return serveFromCache(req, res, cacheSess);
@@ -1219,7 +1219,8 @@ function handle(req, res) {
     }
     if (cacheSess) destroyCacheSess(cacheSess);
     var numSlots = Math.max(16, Math.floor((cMb * 1048576) / CACHE_CHUNK));
-    var backSlots = Math.max(4, Math.floor(numSlots * 0.25));
+    // Keep at most 10% (capped at 512 MB = ~3-5 min of 4K) behind, and devote the rest (~90-99%) ahead.
+    var backSlots = Math.min(256, Math.max(4, Math.floor(numSlots * 0.1)));
     var aheadSlots = Math.max(8, numSlots - backSlots - 2);
     var sObj = {
       id: cSid, rawUrl: cUrl, finalUrl: cUrl, totalBytes: 0, lastChunk: 0, contentType: 'video/x-matroska',
