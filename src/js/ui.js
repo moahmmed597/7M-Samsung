@@ -150,6 +150,7 @@ export function formDialog(title, fields, okLabel, onSubmit) {
 // Barra superior com as abas principais.
 export const TABS = [
   { id: 'home', label: 'Início' },
+  { id: 'search', label: 'Buscar' },
   { id: 'discover', label: 'Descobrir' },
   { id: 'movies', label: 'Filmes' },
   { id: 'series', label: 'Séries' },
@@ -159,7 +160,6 @@ export const TABS = [
   { id: 'books', label: 'Livros' },
   { id: 'live', label: 'TV ao vivo' },
   { id: 'collections', label: 'Coleções' },
-  { id: 'search', label: 'Buscar' },
   { id: 'library', label: 'Biblioteca' },
   { id: 'calendar', label: 'Calendário' },
   { id: 'settings', label: 'Ajustes' },

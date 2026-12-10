@@ -9920,6 +9920,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     id: "home",
     label: "Início"
   }, {
+    id: "search",
+    label: "Buscar"
+  }, {
     id: "discover",
     label: "Descobrir"
   }, {
@@ -9946,9 +9949,6 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   }, {
     id: "collections",
     label: "Coleções"
-  }, {
-    id: "search",
-    label: "Buscar"
   }, {
     id: "library",
     label: "Biblioteca"
@@ -31491,7 +31491,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var REPO = "moahmmed597/7M-Samsung";
   var REPO_URL = "https://github.com/" + REPO;
   var VERSION = "1.2.0";
-  var BUILD = "2026-12-10T11:13:05.821Z";
+  var BUILD = "2026-12-10T11:17:30.216Z";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
   var PURGE = "https://purge.jsdelivr.net/gh/" + REPO + "/";
   var FILES = ["package.json", "dist/index.html", "dist/loader.js", "dist/app.js", "dist/app.css", "dist/remote-service.js", "dist/build.json"];
