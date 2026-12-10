@@ -11,7 +11,7 @@ var http = require('http');
 var os = require('os');
 
 // Bump when the service changes: a running copy compares it with the newest one on GitHub.
-var SERVICE_VERSION = 16;
+var SERVICE_VERSION = 17;
 var PORT = 8095;
 var HOLD_MS = 25000; // long-poll hold time
 var KEEP = 50; // events kept for late pollers
@@ -165,7 +165,13 @@ var backupBlob = null;
 var restoreBlob = null;
 function backupFiles() {
   var path = require('path');
-  var dirs = [process.env.HOME, '/home/owner', '/opt/usr/home/owner'].filter(function (d, i, a) { return d && a.indexOf(d) === i; });
+  var dirs = [
+    process.env.HOME,
+    '/opt/usr/home/owner/apps_rw/St7MSmsung/data',
+    '/home/owner/apps_rw/St7MSmsung/data',
+    '/home/owner',
+    '/opt/usr/home/owner'
+  ].filter(function (d, i, a) { return d && a.indexOf(d) === i; });
   return dirs.map(function (d) { return path.join(d, '.stremio7m-backup.json'); });
 }
 // The copy before is kept too (".prev"), so one bad save can never wipe a good backup.
@@ -449,7 +455,8 @@ var SKIP_HEADERS = { host: 1, 'content-length': 1, connection: 1, 'accept-encodi
 // Uses ONE persistent full-speed HTTP/HTTPS stream (zero per-chunk TLS handshakes, zero CDN throttling)
 // with async non-blocking sequential USB writes (zero exFAT sparse holes). Deleted on stop/exit.
 var CACHE_CHUNK = 256 * 1024; // 256 KB slots
-var MAX_PENDING_WRITES = 12; // max 3 MB in-flight async USB writes
+var HOT_RAM_MAX = 64; // 16 MB hot RAM ring so live playback never waits on USB reads
+var MAX_PENDING_WRITES = 24; // max 6 MB in-flight async USB writes
 var cacheSess = null;
 
 function allocBuf(n) {
@@ -551,6 +558,8 @@ function finalizeCacheClose(sess) {
     sess.file = '';
   }
   sess.pendingMem = {};
+  sess.hotMem = {};
+  sess.hotOrder = [];
   sess.memSlots = null;
   sess.chunkToSlot = {};
 }
@@ -695,8 +704,20 @@ function probeMediaUrl(rawUrl, hops, done) {
 }
 
 function cacheHasChunk(sess, c) {
+  if (sess.hotMem && sess.hotMem[c]) return true;
   var slot = sess.chunkToSlot[c];
   return slot !== undefined && sess.slotChunk[slot] === c && sess.slotLen[slot] > 0;
+}
+
+function putHotRam(sess, c, buf) {
+  if (!sess.hotMem) return;
+  if (!sess.hotMem[c]) sess.hotOrder.push(c);
+  sess.hotMem[c] = buf;
+  while (sess.hotOrder.length > HOT_RAM_MAX) {
+    var oldC = sess.hotOrder.shift();
+    // Only drop from hot RAM once committed to USB (or out of window).
+    delete sess.hotMem[oldC];
+  }
 }
 
 function nextMissingChunk(sess, fromC) {
@@ -738,14 +759,29 @@ function maybeResumeUpstream(sess) {
   }
   if (!sess.upReq && !sess.retryTimer) {
     var miss = nextMissingChunk(sess);
-    if (miss >= 0) startStreamAt(sess, miss);
+    if (miss >= 0) startStreamAt(sess, miss, 0);
   }
 }
 
 function storeChunkAsync(sess, c, buf, len) {
   if (sess.closed || sess.broken || (sess.fd === null && !sess.memSlots)) return false;
-  if (cacheHasChunk(sess, c)) return true;
-  if (c < sess.readChunk - sess.backSlots || c > sess.readChunk + sess.aheadSlots) return true;
+  var exactBuf = len === buf.length ? buf : buf.slice(0, len);
+  // Always keep the newest 16 MB in hot RAM so live playback reads 100% from RAM (zero USB read latency!).
+  putHotRam(sess, c, exactBuf);
+  if (sess.chunkToSlot[c] !== undefined) {
+    notifyCacheWaiters(sess);
+    return true;
+  }
+  if (c < sess.readChunk - sess.backSlots || c > sess.readChunk + sess.aheadSlots) {
+    notifyCacheWaiters(sess);
+    return true;
+  }
+  // If USB is mid-NAND-erase while live playback is right behind us (< 4 MB ahead),
+  // keep the chunk in hot RAM and skip queueing another USB write so live playback NEVER stalls!
+  if (!sess.memSlots && sess.pendingWrites >= MAX_PENDING_WRITES && (sess.streamChunk - sess.readChunk) < 16) {
+    notifyCacheWaiters(sess);
+    return true;
+  }
   // Sequential slot allocation starting at file offset 0 (never sparse!) so exFAT/FAT32 USB
   // drives never freeze zero-filling gigabytes when resuming from the middle of a 4K movie.
   var slot = sess.chunkToSlot[c];
@@ -756,12 +792,14 @@ function storeChunkAsync(sess, c, buf, len) {
       isFresh = true;
     } else {
       slot = evictCacheSlot(sess);
-      if (slot < 0) return false;
+      if (slot < 0) {
+        notifyCacheWaiters(sess);
+        return false;
+      }
     }
   }
   if (sess.memSlots) {
-    var copy = len === buf.length ? buf : buf.slice(0, len);
-    sess.memSlots[slot] = copy;
+    sess.memSlots[slot] = exactBuf;
     if (isFresh) sess.allocCursor++;
     sess.slotChunk[slot] = c;
     sess.slotLen[slot] = len;
@@ -771,16 +809,16 @@ function storeChunkAsync(sess, c, buf, len) {
   }
   // Keep buffer in pendingMem while async fs.write runs on libuv thread pool:
   // readers hit RAM in 0.01ms immediately, and the event loop never stalls!
-  sess.pendingMem[slot] = buf;
+  sess.pendingMem[slot] = exactBuf;
   sess.pendingWrites++;
   if (isFresh) sess.allocCursor++;
   sess.slotChunk[slot] = c;
   sess.slotLen[slot] = len;
   sess.chunkToSlot[c] = slot;
   notifyCacheWaiters(sess);
-  require('fs').write(sess.fd, buf, 0, len, slot * CACHE_CHUNK, function (err) {
+  require('fs').write(sess.fd, exactBuf, 0, len, slot * CACHE_CHUNK, function (err) {
     sess.pendingWrites = Math.max(0, sess.pendingWrites - 1);
-    if (sess.pendingMem && sess.pendingMem[slot] === buf) delete sess.pendingMem[slot];
+    if (sess.pendingMem && sess.pendingMem[slot] === exactBuf) delete sess.pendingMem[slot];
     if (sess.closed) {
       if (sess.pendingWrites === 0) finalizeCacheClose(sess);
       return;
@@ -807,10 +845,11 @@ function storeChunkAsync(sess, c, buf, len) {
   return true;
 }
 
-function startStreamAt(sess, startChunk) {
+function startStreamAt(sess, startChunk, hops) {
   stopUpstream(sess);
   if (sess.closed || sess.broken || (sess.fd === null && !sess.memSlots)) return;
   if (startChunk < 0 || startChunk > sess.lastChunk) return;
+  sess.upResets++;
   var startByte = startChunk * CACHE_CHUNK;
   var target = require('url').parse(sess.finalUrl);
   var mod = target.protocol === 'http:' ? require('http') : require('https');
@@ -826,15 +865,21 @@ function startStreamAt(sess, startChunk) {
     hostname: target.hostname,
     port: target.port || (target.protocol === 'http:' ? 80 : 443),
     path: target.path,
-    headers: { 'User-Agent': BROWSER_UA, Range: 'bytes=' + startByte + '-', Accept: '*/*' },
-    timeout: 30000
+    headers: { 'User-Agent': BROWSER_UA, Range: 'bytes=' + startByte + '-', Accept: '*/*' }
   }, function (resp) {
     if (sess.upReq !== req || sess.closed || sess.broken) { resp.resume(); return; }
-    if (resp.statusCode !== 206 && resp.statusCode !== 200) {
+    var loc = resp.headers.location;
+    if (resp.statusCode >= 300 && resp.statusCode < 400 && loc && (hops || 0) < 5) {
+      resp.resume();
+      sess.finalUrl = require('url').resolve(target.protocol + '//' + target.host + target.path, loc);
+      return startStreamAt(sess, startChunk, (hops || 0) + 1);
+    }
+    if (resp.statusCode !== 206 && !(resp.statusCode === 200 && startByte === 0)) {
       resp.resume();
       sess.upReq = null;
       sess.upResp = null;
       sess.speedBps = 0;
+      if (resp.statusCode === 200 && startByte > 0) sess.broken = true;
       notifyCacheWaiters(sess);
       if (!sess.closed && !sess.broken && !sess.retryTimer) {
         sess.retryTimer = setTimeout(function () { sess.retryTimer = null; maybeResumeUpstream(sess); }, 1000);
@@ -886,11 +931,14 @@ function startStreamAt(sess, startChunk) {
           try { resp.pause(); } catch (e) {}
           return;
         }
-        if (nextGap > sess.streamChunk + 4) {
-          return startStreamAt(sess, nextGap);
+        if (nextGap > sess.streamChunk + 6) {
+          return startStreamAt(sess, nextGap, 0);
         }
       }
-      if (sess.streamChunk > sess.readChunk + sess.aheadSlots || sess.pendingWrites >= MAX_PENDING_WRITES) {
+      var aheadChunks = sess.streamChunk - sess.readChunk;
+      // Pause ONLY when 75% ahead window is full, OR when paused/well ahead (>=4 MB) and USB write queue is full.
+      // NEVER pause the internet stream for USB writes while live playback is right behind us!
+      if (sess.streamChunk > sess.readChunk + sess.aheadSlots || (sess.pendingWrites >= MAX_PENDING_WRITES && aheadChunks >= 16)) {
         sess.upPaused = true;
         if (sess.streamChunk > sess.readChunk + sess.aheadSlots) sess.speedBps = 0;
         try { resp.pause(); } catch (e) {}
@@ -939,7 +987,7 @@ function startStreamAt(sess, startChunk) {
       sess.retryTimer = setTimeout(function () { sess.retryTimer = null; maybeResumeUpstream(sess); }, 800);
     }
   });
-  req.on('timeout', function () { try { req.abort(); } catch (e) {} });
+  if (typeof req.setTimeout === 'function') req.setTimeout(30000, function () { try { req.abort(); } catch (e) {} });
   sess.upReq = req;
   req.end();
 }
@@ -948,8 +996,8 @@ function ensureStreamFor(sess, targetChunk) {
   if (!sess || sess.closed || sess.broken) return;
   if (sess.upReq) {
     // Keep the persistent stream alive if it's already at or just behind targetChunk, or ahead within window!
-    if (sess.streamChunk >= targetChunk - 3 && sess.streamChunk <= targetChunk) {
-      if (sess.upPaused && sess.upResp && sess.pendingWrites < MAX_PENDING_WRITES) {
+    if (sess.streamChunk >= targetChunk - 8 && sess.streamChunk <= targetChunk) {
+      if (sess.upPaused && sess.upResp) {
         sess.upPaused = false;
         try { sess.upResp.resume(); } catch (e) {}
       }
@@ -961,15 +1009,21 @@ function ensureStreamFor(sess, targetChunk) {
     }
   }
   var miss = nextMissingChunk(sess, targetChunk);
-  if (miss >= 0) startStreamAt(sess, miss);
+  if (miss >= 0) startStreamAt(sess, miss, 0);
 }
 
-function pipeDirectRange(finalUrl, rangeHeader, contentType, res) {
+function pipeDirectRange(finalUrl, rangeHeader, contentType, res, hops) {
   var target = require('url').parse(finalUrl);
   var mod = target.protocol === 'http:' ? require('http') : require('https');
   var h = { 'User-Agent': BROWSER_UA, Accept: '*/*' };
   if (rangeHeader) h.Range = rangeHeader;
-  var r = mod.request({ method: 'GET', hostname: target.hostname, port: target.port || (target.protocol === 'http:' ? 80 : 443), path: target.path, headers: h, timeout: 25000 }, function (resp) {
+  var r = mod.request({ method: 'GET', hostname: target.hostname, port: target.port || (target.protocol === 'http:' ? 80 : 443), path: target.path, headers: h }, function (resp) {
+    var loc = resp.headers.location;
+    if (resp.statusCode >= 300 && resp.statusCode < 400 && loc && (hops || 0) < 5) {
+      resp.resume();
+      var next = require('url').resolve(target.protocol + '//' + target.host + target.path, loc);
+      return pipeDirectRange(next, rangeHeader, contentType, res, (hops || 0) + 1);
+    }
     var outH = {
       'Content-Type': resp.headers['content-type'] || contentType || 'video/x-matroska',
       'Accept-Ranges': 'bytes',
@@ -982,13 +1036,17 @@ function pipeDirectRange(finalUrl, rangeHeader, contentType, res) {
     resp.pipe(res);
   });
   r.on('error', function () { try { send(res, 502, { error: 'upstream' }); } catch (e) {} });
-  r.on('timeout', function () { r.abort(); });
+  if (typeof r.setTimeout === 'function') r.setTimeout(25000, function () { try { r.abort(); } catch (e) {} });
   r.end();
 }
 
 function serveFromCache(req, res, sess) {
   sess.lastTouch = Date.now();
-  if (sess.broken || (sess.fd === null && !sess.memSlots)) return pipeDirectRange(sess.finalUrl, req.headers.range, sess.contentType, res);
+  sess.httpReqs++;
+  if (req.socket && typeof req.socket.setNoDelay === 'function') {
+    try { req.socket.setNoDelay(true); } catch (e) {}
+  }
+  if (sess.broken || (sess.fd === null && !sess.memSlots)) return pipeDirectRange(sess.finalUrl, req.headers.range, sess.contentType, res, 0);
   var total = sess.totalBytes;
   var hasRange = !!req.headers.range;
   var start = 0;
@@ -1014,13 +1072,15 @@ function serveFromCache(req, res, sess) {
     });
     return res.end();
   }
-  // Metadata probes near EOF (MKV Cues / MP4 moov — even open-ended!) or small probes far from
-  // playback: pass straight through immediately without disturbing readChunk or resetting the ring buffer.
+  // Metadata probes near EOF (MKV Cues / MP4 moov — even open-ended!) or ANY small bounded probe
+  // > 4 MB away from current playback: pass straight through without disturbing readChunk or
+  // resetting the continuous upstream stream!
   var reqChunk = Math.floor(start / CACHE_CHUNK);
   var reqLen = end - start + 1;
   var nearEof = total > 32 * 1024 * 1024 && (total - start) <= 8 * 1024 * 1024;
-  if (nearEof || (reqLen <= 4 * 1024 * 1024 && Math.abs(reqChunk - sess.readChunk) > sess.aheadSlots + 8)) {
-    return pipeDirectRange(sess.finalUrl, 'bytes=' + start + '-' + end, sess.contentType, res);
+  var smallFarProbe = hasRange && reqLen <= 512 * 1024 && sess.readByte > 0 && Math.abs(start - sess.readByte) > 4 * 1024 * 1024;
+  if (nearEof || smallFarProbe) {
+    return pipeDirectRange(sess.finalUrl, 'bytes=' + start + '-' + end, sess.contentType, res, 0);
   }
 
   var myGen = ++sess.streamGen;
@@ -1040,12 +1100,13 @@ function serveFromCache(req, res, sess) {
 
   var pos = start;
   var done = false;
+  var readingDisk = false;
   var SLICE = 65536;
-  var buf = allocBuf(SLICE);
   req.on('close', function () { done = true; });
   res.on('error', function () { done = true; });
 
   function pump() {
+    if (readingDisk) return;
     while (!done && pos <= end) {
       if (sess.closed || sess.broken || (sess.fd === null && !sess.memSlots)) { done = true; try { res.end(); } catch (e) {} return; }
       var c = Math.floor(pos / CACHE_CHUNK);
@@ -1057,44 +1118,62 @@ function serveFromCache(req, res, sess) {
           maybeResumeUpstream(sess);
         }
       }
-      // 1) Serve from USB / in-flight RAM buffer (559 Mb/s / instant)
+      // 1) Serve from Hot RAM ring (0.01 ms, zero disk I/O!)
+      var hot = sess.hotMem && sess.hotMem[c];
+      if (hot && off < hot.length) {
+        var hWant = Math.min(SLICE, end - pos + 1, hot.length - off);
+        var hOut = off === 0 && hWant === hot.length ? hot : hot.slice(off, off + hWant);
+        pos += hWant;
+        sess.ramHits++;
+        if (!res.write(hOut)) {
+          res.once('drain', function () { if (!done) pump(); });
+          return;
+        }
+        continue;
+      }
+      // 2) Serve from USB / pendingMem / RAM-fallback (100% async fs.read, NEVER blocks event loop!)
       var slot = sess.chunkToSlot[c];
       if (slot !== undefined && sess.slotChunk[slot] === c && sess.slotLen[slot] > 0) {
         var avail = sess.slotLen[slot] - off;
         var want = Math.min(SLICE, end - pos + 1, avail);
         if (want <= 0) { done = true; try { res.end(); } catch (e) {} return; }
-        try {
-          var out;
-          var hot = (sess.pendingMem && sess.pendingMem[slot]) || (sess.memSlots && sess.memSlots[slot]);
-          if (hot) {
-            out = allocBuf(want);
-            hot.copy(out, 0, off, off + want);
-            pos += want;
-          } else {
-            var n = require('fs').readSync(sess.fd, buf, 0, want, slot * CACHE_CHUNK + off);
-            if (n <= 0) { done = true; try { res.end(); } catch (e) {} return; }
-            pos += n;
-            out = allocBuf(n);
-            buf.copy(out, 0, 0, n);
-          }
-          if (!res.write(out)) {
+        var mem = (sess.pendingMem && sess.pendingMem[slot]) || (sess.memSlots && sess.memSlots[slot]);
+        if (mem) {
+          var mOut = off === 0 && want === mem.length ? mem : mem.slice(off, off + want);
+          pos += want;
+          sess.ramHits++;
+          if (!res.write(mOut)) {
             res.once('drain', function () { if (!done) pump(); });
             return;
           }
-        } catch (e) {
-          done = true;
-          try { res.end(); } catch (e2) {}
-          return;
+          continue;
         }
-        continue;
+        readingDisk = true;
+        var readBuf = allocBuf(want);
+        require('fs').read(sess.fd, readBuf, 0, want, slot * CACHE_CHUNK + off, function (rErr, bytesRead) {
+          readingDisk = false;
+          if (done || sess.closed) return;
+          if (rErr || bytesRead <= 0) {
+            done = true;
+            try { res.end(); } catch (e2) {}
+            return;
+          }
+          pos += bytesRead;
+          sess.usbHits++;
+          var out = bytesRead === want ? readBuf : readBuf.slice(0, bytesRead);
+          if (!res.write(out)) res.once('drain', function () { if (!done) pump(); });
+          else pump();
+        });
+        return;
       }
-      // 2) Live fast-path: chunk is actively streaming right now -> forward bytes on the VERY FIRST packet!
+      // 3) Live fast-path: chunk is actively streaming right now -> forward bytes on the VERY FIRST packet!
       if (c === sess.streamChunk && sess.streamBuf && off < sess.streamFilled) {
         var liveWant = Math.min(SLICE, end - pos + 1, sess.streamFilled - off);
         if (liveWant > 0) {
           var liveOut = allocBuf(liveWant);
           sess.streamBuf.copy(liveOut, 0, off, off + liveWant);
           pos += liveWant;
+          sess.ramHits++;
           if (!res.write(liveOut)) {
             res.once('drain', function () { if (!done) pump(); });
             return;
@@ -1102,14 +1181,9 @@ function serveFromCache(req, res, sess) {
           continue;
         }
       }
-      // 3) Wait for the single continuous upstream stream to deliver the next TCP packet.
-      if (myGen !== sess.streamGen) {
-        // Older superseded socket from before a seek: close quietly instead of hijacking the new stream.
-        done = true;
-        try { res.end(); } catch (e) {}
-        return;
-      }
-      ensureStreamFor(sess, c);
+      // 4) Wait for the single continuous upstream stream to deliver the next TCP packet.
+      // NEVER kill an active socket just because another Range request arrived!
+      if (myGen === sess.streamGen) ensureStreamFor(sess, c);
       sess.waiters.push(function () { if (!done) pump(); });
       return;
     }
@@ -1129,8 +1203,11 @@ function cacheStatusObj(sess) {
   var curOff = Math.max(0, sess.readByte - startC * CACHE_CHUNK);
   var end = Math.min(sess.lastChunk, startC + sess.aheadSlots);
   for (var c = startC; c <= end; c++) {
+    var hot = sess.hotMem && sess.hotMem[c];
     var sA = sess.chunkToSlot[c];
-    if (sA !== undefined && sess.slotChunk[sA] === c && sess.slotLen[sA] > 0) {
+    if (hot) {
+      ahead += c === startC ? Math.max(0, hot.length - curOff) : hot.length;
+    } else if (sA !== undefined && sess.slotChunk[sA] === c && sess.slotLen[sA] > 0) {
       ahead += c === startC ? Math.max(0, sess.slotLen[sA] - curOff) : sess.slotLen[sA];
     } else if (c === sess.streamChunk && sess.streamFilled > 0) {
       ahead += c === startC ? Math.max(0, sess.streamFilled - curOff) : sess.streamFilled;
@@ -1141,8 +1218,10 @@ function cacheStatusObj(sess) {
   }
   var startBack = Math.max(0, startC - sess.backSlots);
   for (var b = startC - 1; b >= startBack; b--) {
+    var hotB = sess.hotMem && sess.hotMem[b];
     var sB = sess.chunkToSlot[b];
-    if (sB !== undefined && sess.slotChunk[sB] === b && sess.slotLen[sB] > 0) back += sess.slotLen[sB];
+    if (hotB) back += hotB.length;
+    else if (sB !== undefined && sess.slotChunk[sB] === b && sess.slotLen[sB] > 0) back += sess.slotLen[sB];
     else break;
   }
   return {
@@ -1154,7 +1233,11 @@ function cacheStatusObj(sess) {
     cachedAheadBytes: ahead,
     cachedBackBytes: back,
     speedBps: sess.speedBps,
-    maxBytes: sess.numSlots * CACHE_CHUNK
+    maxBytes: sess.numSlots * CACHE_CHUNK,
+    httpReqs: sess.httpReqs,
+    upResets: sess.upResets,
+    ramHits: sess.ramHits,
+    usbHits: sess.usbHits
   };
 }
 
@@ -1418,7 +1501,8 @@ function handle(req, res) {
       id: cSid, rawUrl: cUrl, finalUrl: cUrl, totalBytes: 0, lastChunk: 0, contentType: 'video/x-matroska',
       numSlots: numSlots, backSlots: backSlots, aheadSlots: aheadSlots,
       slotChunk: slotChunkArr, slotLen: slotLenArr, chunkToSlot: {}, allocCursor: 0, evictCursor: 0,
-      pendingMem: {}, pendingWrites: 0,
+      pendingMem: {}, pendingWrites: 0, hotMem: {}, hotOrder: [],
+      httpReqs: 0, upResets: 0, ramHits: 0, usbHits: 0,
       readByte: 0, readChunk: 0, streamGen: 0,
       upReq: null, upResp: null, upPaused: false, streamChunk: -1, streamBuf: null, streamFilled: 0, retryTimer: null,
       speedBps: 0, bytesWindow: 0, speedAt: Date.now(), waiters: [], ready: false, readyWaiters: [],

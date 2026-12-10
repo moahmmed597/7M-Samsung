@@ -366,6 +366,7 @@ function PlayerView(opts) {
   let lastTick = 0;
   let watchedDelta = 0;
   let pendingStart = opts.startTime || 0;
+  let lastResumeMs = opts.startTime || 0;
   let seekTarget = null;
   let seekCommitTimer = null;
   let seekRepeats = 0;
@@ -400,6 +401,9 @@ function PlayerView(opts) {
 
   // ---------- Carregamento ----------
   function start() {
+    playSpeed = 1;
+    filmCardShown = false;
+    hideUndoSkip();
     setTitle();
     showSpinner(true);
     message('');
@@ -533,7 +537,8 @@ function PlayerView(opts) {
   function autoPick() {
     const mem = rememberedTracks();
     if (mem.sub === 'off') autoDone.sub = true;
-    const prefSubs = (mem.sub ? [mem.sub] : []).concat(preferredSubLangs());
+    const primarySubs = (store.settings().subtitleLangs || []).map((x) => String(x).toLowerCase());
+    const prefSubs = (mem.sub ? [mem.sub] : []).concat(primarySubs);
     const prefAudio = mem.audio ? [mem.audio] : preferredAudioLangs();
     const avList = videoEl.isAVPlay ? videoEl.audioTrackList().map((x) => ({ lang: x.language })) : [];
     const audioList = avList.length > 1 ? avList : embedded ? embedded.audio : [];
@@ -746,6 +751,7 @@ function PlayerView(opts) {
       const backMB = Math.round((cacheInfo.cachedBackBytes || 0) / 1048576);
       const where = cacheInfo.storage === 'usb' ? 'USB' : cacheInfo.storage === 'ram' ? 'RAM' : 'TV';
       add(t('Cache 4K na TV'), where + ' · +' + aheadMB + ' MB / -' + backMB + ' MB (' + Math.round((cacheInfo.maxBytes || 0) / 1048576) + ' MB)');
+      if (cacheInfo.httpReqs != null) add('Cache I/O', 'req:' + cacheInfo.httpReqs + ' rst:' + (cacheInfo.upResets || 0) + ' ram:' + (cacheInfo.ramHits || 0) + ' usb:' + (cacheInfo.usbHits || 0));
       if (cacheInfo.speedBps > 0) add(t('Download'), fmtRate(cacheInfo.speedBps * 8) + (cacheInfo.workers > 1 ? ' (' + cacheInfo.workers + 'x)' : ''));
     }
     add(t('Fonte'), viaServer ? t('Torrent pelo PC') : cacheSid ? t('Direto + Cache TV') : t('Direto'));
@@ -1010,6 +1016,7 @@ function PlayerView(opts) {
     // Local disk cache proxy failed before playback started: fall back transparently to direct URL.
     if (cacheSid && !hasPlayed && !cacheFallbackDone && mediaUrl) {
       cacheFallbackDone = true;
+      if (!pendingStart && lastResumeMs > 0) pendingStart = lastResumeMs;
       stopCache();
       playSrc = mediaUrl;
       videoEl.autoplay = true;
@@ -1275,6 +1282,12 @@ function PlayerView(opts) {
     showSpinner(true);
     toast(t('Reconectando ao vídeo...'));
     pendingStart = Math.max(0, pos - 1) * 1000;
+    lastResumeMs = pendingStart;
+    if (recoveries >= 2 && cacheSid && mediaUrl) {
+      cacheFallbackDone = true;
+      stopCache();
+      playSrc = mediaUrl;
+    }
     const src = playSrc || videoEl.currentSrc || mediaUrl;
     try {
       videoEl.pause();
@@ -2378,11 +2391,12 @@ function PlayerView(opts) {
       }
       return true;
     }
-    if (upNextTimer && (k === KEY.BACK || k === KEY.ESC || k === KEY.BACKSPACE)) {
+    const upNextOpen = upNextBox.classList.contains('show');
+    if (upNextOpen && (k === KEY.BACK || k === KEY.ESC || k === KEY.BACKSPACE)) {
       upNextStop(true);
       return true;
     }
-    if (upNextTimer && cur && upNextBox.contains(cur)) return false; // arrows/OK on the card
+    if (upNextOpen && cur && upNextBox.contains(cur)) return false; // arrows/OK on the card
     if (postPlayOn) {
       if (k === KEY.BACK || k === KEY.ESC || k === KEY.BACKSPACE) {
         router.pop();
@@ -2422,6 +2436,7 @@ function PlayerView(opts) {
       case KEY.ESC:
       case KEY.BACKSPACE:
         if (seekTarget !== null) cancelSeek();
+        else if (undoSkipPos !== null && !controlsOn) hideUndoSkip();
         else if (activeSeg && !controlsOn) dismissSkip();
         else if (controlsOn && !videoEl.paused) hideControls();
         else close();

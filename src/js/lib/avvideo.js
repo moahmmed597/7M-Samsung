@@ -174,15 +174,6 @@ export function create() {
     try {
       AV.open(url);
       opened = true;
-      // Larger hardware buffer on Samsung TVs so 4K streams resist short Wi-Fi dips.
-      try {
-        if (typeof AV.setBufferingParam === 'function') {
-          AV.setBufferingParam('PLAYER_BUFFER_FOR_PLAY', 'PLAYER_BUFFER_SIZE_IN_SECOND', 3);
-          AV.setBufferingParam('PLAYER_BUFFER_FOR_RESUME', 'PLAYER_BUFFER_SIZE_IN_SECOND', 5);
-        }
-      } catch (eBuf) {
-        /* firmware does not expose setBufferingParam */
-      }
       setListener(gen);
       applyFit();
     } catch (e) {
@@ -491,7 +482,7 @@ export function create() {
     audioTrackList() {
       const list = trackInfo('AUDIO');
       const cur = pendingAudio !== null ? pendingAudio : currentIndex('AUDIO');
-      return list.map((tr, i) => ({ language: tr.language, label: '', channels: tr.channels, codec: tr.codec, enabled: cur === null ? i === 0 : tr.index === cur }));
+      return list.map((tr, i) => ({ language: tr.language, label: tr.label || '', channels: tr.channels, codec: tr.codec, enabled: cur === null ? i === 0 : tr.index === cur }));
     },
     // position = place in audioTrackList()
     selectAudio(position) {

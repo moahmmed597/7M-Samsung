@@ -6424,7 +6424,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Verifica se o serviço da TV (v13), USB ou memória interna estão prontos": "Checks whether the TV service (v13), USB drive, or internal storage is ready",
     "Verifica se o serviço da TV (v14), USB ou memória interna estão prontos": "Checks whether the TV service (v14), USB drive, or internal storage is ready",
     "Verifica se o serviço da TV (v15), USB ou memória interna estão prontos": "Checks whether the TV service (v15), USB drive, or internal storage is ready",
-    "Verifica se o serviço da TV (v16), USB ou memória interna estão prontos": "Checks whether the TV service (v16), USB drive, or internal storage is ready"
+    "Verifica se o serviço da TV (v16), USB ou memória interna estão prontos": "Checks whether the TV service (v16), USB drive, or internal storage is ready",
+    "Verifica se o serviço da TV (v17), USB ou memória interna estão prontos": "Checks whether the TV service (v17), USB drive, or internal storage is ready"
   };
 
   // src/js/lib/i18n-ar.js
@@ -7955,7 +7956,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Verifica se o serviço da TV (v13), USB ou memória interna estão prontos": "يتأكد هل خدمة التلفزيون (v13) والفلاش USB أو التخزين جاهزين للكتابة",
     "Verifica se o serviço da TV (v14), USB ou memória interna estão prontos": "يتأكد هل خدمة التلفزيون (v14) والفلاش USB أو التخزين جاهزين للكتابة",
     "Verifica se o serviço da TV (v15), USB ou memória interna estão prontos": "يتأكد هل خدمة التلفزيون (v15) والفلاش USB أو التخزين جاهزين للكتابة",
-    "Verifica se o serviço da TV (v16), USB ou memória interna estão prontos": "يتأكد هل خدمة التلفزيون (v16) والفلاش USB أو التخزين جاهزين للكتابة"
+    "Verifica se o serviço da TV (v16), USB ou memória interna estão prontos": "يتأكد هل خدمة التلفزيون (v16) والفلاش USB أو التخزين جاهزين للكتابة",
+    "Verifica se o serviço da TV (v17), USB ou memória interna estão prontos": "يتأكد هل خدمة التلفزيون (v17) والفلاش USB أو التخزين جاهزين للكتابة"
   };
 
   // src/js/lib/i18n-es.js
@@ -10483,7 +10485,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     request2(BASE + "/api/info", 3e3).then(function (r) {
       if (r) last = r.last || 0;
       svcVersion = r && r.version || 1;
-      if (svcVersion < 16) {
+      if (svcVersion < 17) {
         request2(BASE + "/api/exit", 3e3).then(function () {
           return setTimeout(startService, 1500);
         }, function () {});
@@ -13629,12 +13631,6 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       try {
         AV.open(url2);
         opened = true;
-        try {
-          if (typeof AV.setBufferingParam === "function") {
-            AV.setBufferingParam("PLAYER_BUFFER_FOR_PLAY", "PLAYER_BUFFER_SIZE_IN_SECOND", 3);
-            AV.setBufferingParam("PLAYER_BUFFER_FOR_RESUME", "PLAYER_BUFFER_SIZE_IN_SECOND", 5);
-          }
-        } catch (eBuf) {}
         setListener(gen);
         applyFit();
       } catch (e) {
@@ -13928,7 +13924,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         return list5.map(function (tr, i) {
           return {
             language: tr.language,
-            label: "",
+            label: tr.label || "",
             channels: tr.channels,
             codec: tr.codec,
             enabled: cur === null ? i === 0 : tr.index === cur
@@ -15831,6 +15827,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     var lastTick = 0;
     var watchedDelta = 0;
     var pendingStart = opts.startTime || 0;
+    var lastResumeMs = opts.startTime || 0;
     var seekTarget = null;
     var seekCommitTimer = null;
     var seekRepeats = 0;
@@ -15869,6 +15866,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       return i + 1 < vids.length ? vids[i + 1] : null;
     }
     function start4() {
+      playSpeed = 1;
+      filmCardShown = false;
+      hideUndoSkip();
       setTitle();
       showSpinner(true);
       message("");
@@ -15994,7 +15994,10 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     function autoPick() {
       var mem2 = rememberedTracks();
       if (mem2.sub === "off") autoDone.sub = true;
-      var prefSubs = (mem2.sub ? [mem2.sub] : []).concat(preferredSubLangs());
+      var primarySubs = (settings().subtitleLangs || []).map(function (x) {
+        return String(x).toLowerCase();
+      });
+      var prefSubs = (mem2.sub ? [mem2.sub] : []).concat(primarySubs);
       var prefAudio = mem2.audio ? [mem2.audio] : preferredAudioLangs();
       var avList = videoEl.isAVPlay ? videoEl.audioTrackList().map(function (x) {
         return {
@@ -16239,6 +16242,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         var backMB = Math.round((cacheInfo.cachedBackBytes || 0) / 1048576);
         var where = cacheInfo.storage === "usb" ? "USB" : cacheInfo.storage === "ram" ? "RAM" : "TV";
         add2(t("Cache 4K na TV"), where + " · +" + aheadMB + " MB / -" + backMB + " MB (" + Math.round((cacheInfo.maxBytes || 0) / 1048576) + " MB)");
+        if (cacheInfo.httpReqs != null) add2("Cache I/O", "req:" + cacheInfo.httpReqs + " rst:" + (cacheInfo.upResets || 0) + " ram:" + (cacheInfo.ramHits || 0) + " usb:" + (cacheInfo.usbHits || 0));
         if (cacheInfo.speedBps > 0) add2(t("Download"), fmtRate(cacheInfo.speedBps * 8) + (cacheInfo.workers > 1 ? " (" + cacheInfo.workers + "x)" : ""));
       }
       add2(t("Fonte"), viaServer ? t("Torrent pelo PC") : cacheSid ? t("Direto + Cache TV") : t("Direto"));
@@ -16545,6 +16549,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       if (!alive) return;
       if (cacheSid && !hasPlayed && !cacheFallbackDone && mediaUrl) {
         cacheFallbackDone = true;
+        if (!pendingStart && lastResumeMs > 0) pendingStart = lastResumeMs;
         stopCache();
         playSrc = mediaUrl;
         videoEl.autoplay = true;
@@ -16800,6 +16805,12 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       showSpinner(true);
       toast(t("Reconectando ao vídeo..."));
       pendingStart = Math.max(0, pos - 1) * 1e3;
+      lastResumeMs = pendingStart;
+      if (recoveries >= 2 && cacheSid && mediaUrl) {
+        cacheFallbackDone = true;
+        stopCache();
+        playSrc = mediaUrl;
+      }
       var src = playSrc || videoEl.currentSrc || mediaUrl;
       try {
         videoEl.pause();
@@ -17998,11 +18009,12 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         }
         return true;
       }
-      if (upNextTimer && (k === KEY.BACK || k === KEY.ESC || k === KEY.BACKSPACE)) {
+      var upNextOpen = upNextBox.classList.contains("show");
+      if (upNextOpen && (k === KEY.BACK || k === KEY.ESC || k === KEY.BACKSPACE)) {
         upNextStop(true);
         return true;
       }
-      if (upNextTimer && cur && upNextBox.contains(cur)) return false;
+      if (upNextOpen && cur && upNextBox.contains(cur)) return false;
       if (postPlayOn) {
         if (k === KEY.BACK || k === KEY.ESC || k === KEY.BACKSPACE) {
           pop();
@@ -18041,7 +18053,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         case KEY.BACK:
         case KEY.ESC:
         case KEY.BACKSPACE:
-          if (seekTarget !== null) cancelSeek();else if (activeSeg && !controlsOn) dismissSkip();else if (controlsOn && !videoEl.paused) hideControls();else close2();
+          if (seekTarget !== null) cancelSeek();else if (undoSkipPos !== null && !controlsOn) hideUndoSkip();else if (activeSeg && !controlsOn) dismissSkip();else if (controlsOn && !videoEl.paused) hideControls();else close2();
           return true;
       }
       if (!controlsOn && undoSkipPos !== null) {
@@ -32058,7 +32070,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var REPO = "moahmmed597/7M-Samsung";
   var REPO_URL = "https://github.com/" + REPO;
   var VERSION = "1.2.0";
-  var BUILD = "2026-12-10T12:28:38.816Z";
+  var BUILD = "2026-12-10T12:38:05.266Z";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
   var PURGE = "https://purge.jsdelivr.net/gh/" + REPO + "/";
   var FILES = ["package.json", "dist/index.html", "dist/loader.js", "dist/app.js", "dist/app.css", "dist/remote-service.js", "dist/build.json"];
@@ -34791,7 +34803,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           });
           render();
         }, toggle2(s.cacheUseUsb !== false)));
-        var cacheProbeRow = row3(t("Testar cache 4K e armazenamento"), t("Verifica se o serviço da TV (v16), USB ou memória interna estão prontos"), "", function () {
+        var cacheProbeRow = row3(t("Testar cache 4K e armazenamento"), t("Verifica se o serviço da TV (v17), USB ou memória interna estão prontos"), "", function () {
           var v = cacheProbeRow.querySelector(".value");
           v.textContent = t("Verificando...");
           var usb = settings().cacheUseUsb === false ? "0" : "1";
