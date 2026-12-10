@@ -3,6 +3,7 @@
 import * as blocked from '../lib/blocked.js';
 import * as kids from '../lib/kids.js';
 import { h, clear, loadVisibleImages } from '../lib/dom.js';
+import * as nav from '../lib/nav.js';
 import * as stremio from '../api/stremio.js';
 import * as hero from '../api/hero.js';
 import * as store from '../lib/store.js';
@@ -44,6 +45,13 @@ export function holdMenu(title, onOpen, onRemove, removeLabel, onRemoveAll) {
 // only: null (everything), 'anime', 'movie' or 'series'.
 export function ContinueRow(only) {
   const row = h('div.row', { 'data-anchor': '30' });
+  function restoreAfterRemove() {
+    const cur = nav.current();
+    if (cur && document.body.contains(cur) && cur.offsetParent !== null) return;
+    const first = row.querySelector('[data-focus]');
+    if (first && first.offsetParent !== null) nav.focus(first, { noScroll: true });
+    else if (nav.topLayer() && nav.topLayer().root) nav.focusFirst(nav.topLayer().root);
+  }
   function render() {
     clear(row);
     const kidsOn = kids.on();
@@ -55,6 +63,7 @@ export function ContinueRow(only) {
         stremio.dismissContinueMany(all.map((it) => it._id));
         toast(t('Continuar assistindo está vazio.'));
         render();
+        restoreAfterRemove();
       });
     if (!items.length) {
       row.style.display = 'none';
@@ -87,6 +96,7 @@ export function ContinueRow(only) {
         stremio.dismissContinue(it._id);
         toast(t('Tirado de Continuar assistindo.'));
         render();
+        restoreAfterRemove();
       }, null, clearAll);
       track.appendChild(c);
     });

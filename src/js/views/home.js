@@ -27,6 +27,7 @@ import { FRANCHISES } from '../data/franchises.js';
 import { watchedCount, displayName, openFranchise, POSTER } from './collections.js';
 import * as watched from '../lib/watched.js';
 import * as watchlist from '../lib/watchlist.js';
+import * as blocked from '../lib/blocked.js';
 
 const ROTATE_MS = 8000;
 
@@ -34,7 +35,8 @@ export function HomeView() {
   const el = h('div.view');
   const scroller = h('div.scroll-y', { 'data-scroll-y': '' });
   const bar = topbar('home', router.goTab);
-  const heroUi = buildHero();
+  const searchBtn = h('div.btn.small.home-search', { focusable: true, onSelect: () => router.goTab('search') }, [h('span.ico', { text: '🔍' }), t('Buscar')]);
+  const heroUi = buildHero(searchBtn);
   const cw = ContinueRow(null);
   const cwRow = cw.el;
   const wlRow = h('div.row', { 'data-anchor': '30' });
@@ -42,6 +44,7 @@ export function HomeView() {
   const neRow = h('div.row', { 'data-anchor': '30' });
   const rows = h('div.rows');
   scroller.appendChild(bar);
+  scroller.appendChild(searchBtn);
   scroller.appendChild(heroUi.el);
   scroller.appendChild(cwRow);
   scroller.appendChild(wlRow);
@@ -195,7 +198,7 @@ export function HomeView() {
 
   function renderWatchLater() {
     clear(wlRow);
-    const items = watchlist.list();
+    const items = blocked.filter(watchlist.list());
     if (!items.length || kids.on()) {
       wlRow.style.display = 'none';
       return;
@@ -294,6 +297,7 @@ export function HomeView() {
     addons
       .load()
       .then(() => {
+        if (!alive()) return;
         clear(rows);
         // Layout (Settings → Home screen): the imported collections (Kaptain), the add-on rows, or both.
         // Kids mode also shows the add-on rows (filtered), since the collections need a TMDB key.
@@ -322,6 +326,7 @@ export function HomeView() {
         loadNearby();
       })
       .catch((e) => {
+        if (!alive()) return;
         clear(rows);
         rows.appendChild(h('div.row-empty', { text: t('Erro ao carregar addons: {msg}', { msg: e.message }) }));
       });
@@ -448,7 +453,7 @@ function typeLabel(type) {
 }
 
 // ---------- Hero Banner ----------
-function buildHero() {
+function buildHero(searchBtn) {
   // Divs com background-image (tamanho fixo): a imagem só aparece pronta, já no tamanho final.
   const bgA = h('div.hero-bg');
   const bgB = h('div.hero-bg');
@@ -459,7 +464,6 @@ function buildHero() {
   const dots = h('div.hero-dots');
   const watchBtn = h('div.btn.primary', { focusable: true, html: '<span class="ico">▶</span>' + t('Assistir'), onSelect: () => open(true) });
   const infoBtn = h('div.btn', { focusable: true, html: '<span class="ico">ⓘ</span>' + t('Detalhes'), onSelect: () => open(false) });
-  const searchBtn = h('div.btn.small.home-search', { focusable: true, onSelect: () => router.goTab('search') }, [h('span.ico', { text: '🔍' }), t('Buscar')]);
   const buttons = h('div.hero-buttons', { 'data-group': '' }, [watchBtn, infoBtn]);
   buttons.__last = watchBtn; // entrar no banner sempre pelo "Assistir"
   const ambient = h('div.hero-ambient');
@@ -469,7 +473,6 @@ function buildHero() {
     ambient,
     h('div.hero-shade-left'),
     h('div.hero-shade-bottom'),
-    searchBtn,
     h('div.hero-info', null, [logo, title, meta, desc, buttons, dots]),
   ]);
 
@@ -652,7 +655,16 @@ function buildHero() {
     // Esquerda no primeiro botão / direita no último: troca o destaque.
     onKey: (e) => {
       const cur = nav.current();
-      if (!cur || !buttons.contains(cur)) return false;
+      if (!cur) return false;
+      if (cur === searchBtn && e.keyCode === KEY.DOWN && el.style.display !== 'none') {
+        nav.focus(watchBtn, { noScroll: true });
+        return true;
+      }
+      if (!buttons.contains(cur)) return false;
+      if (e.keyCode === KEY.UP && searchBtn && searchBtn.offsetParent !== null) {
+        nav.focus(searchBtn, { noScroll: true });
+        return true;
+      }
       if (e.keyCode === KEY.LEFT && cur === watchBtn) {
         go(-1);
         return true;

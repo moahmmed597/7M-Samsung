@@ -79,7 +79,7 @@ export function volume(id) {
 
 // Western comic publishers: "New issues this week" keeps only these (ComicVine also lists Japanese
 // manga magazines, which belong in the Manga tab).
-const WESTERN = /marvel|dc|dc comics|image|dark horse|idw|boom|dynamite|valiant|vertigo|oni press|titan|aftershock|archie|mad cave|ahoy|skybound|top cow|zenescope|vault|scout|abstract studio|fantagraphics|drawn & quarterly|first second|humanoids|ablaze|aspen|black mask|awa|massive|bad idea|keenspot|antarctic|action lab|lion forge|magnetic|source point|whatnot/i;
+const WESTERN = /marvel|\\bdc\\b|dc comics|image|dark horse|idw|boom|dynamite|valiant|vertigo|oni press|titan|aftershock|archie|mad cave|ahoy|skybound|top cow|zenescope|vault|scout|abstract studio|fantagraphics|drawn & quarterly|first second|humanoids|ablaze|aspen|black mask|awa|massive|bad idea|keenspot|antarctic|action lab|lion forge|magnetic|source point|whatnot/i;
 
 // Issues out in the last `days` days, one card per series (newest first), Western publishers only.
 export function newThisWeek(days) {

@@ -582,6 +582,9 @@ function destroyCacheSess(sess) {
   var w = sess.waiters;
   sess.waiters = [];
   w.forEach(function (fn) { try { fn(); } catch (e) {} });
+  var rw = sess.readyWaiters || [];
+  sess.readyWaiters = [];
+  rw.forEach(function (fn) { try { fn(new Error('closed')); } catch (e) {} });
   if (cacheSess === sess) cacheSess = null;
   if (!sess.pendingWrites) finalizeCacheClose(sess);
 }
@@ -1051,9 +1054,12 @@ function serveFromCache(req, res, sess) {
   if (hasRange) {
     var m = /bytes=(\d*)-(\d*)/.exec(String(req.headers.range));
     if (m) {
-      if (m[1] !== '') start = parseInt(m[1], 10);
-      if (m[2] !== '') end = Math.min(total - 1, parseInt(m[2], 10));
-      else if (m[1] === '' && m[2] !== '') start = Math.max(0, total - parseInt(m[2], 10));
+      if (m[1] === '' && m[2] !== '') {
+        start = Math.max(0, total - parseInt(m[2], 10));
+      } else {
+        if (m[1] !== '') start = parseInt(m[1], 10);
+        if (m[2] !== '') end = Math.min(total - 1, parseInt(m[2], 10));
+      }
     }
   }
   if (!(start >= 0 && start <= end && end < total)) {
@@ -1480,10 +1486,11 @@ function handle(req, res) {
     var cMb = Math.max(64, Math.min(65536, parseInt(q.mb, 10) || 512));
     if (!cSid || !cUrl) return send(res, 400, { error: 'bad params' });
     if (cacheSess && cacheSess.id === cSid) {
-      if (cacheSess.ready) return serveFromCache(req, res, cacheSess);
-      cacheSess.readyWaiters.push(function (err) {
-        if (err || cacheSess.closed) return pipeDirectRange(cUrl, req.headers.range, 'video/x-matroska', res);
-        serveFromCache(req, res, cacheSess);
+      var curSess = cacheSess;
+      if (curSess.ready) return serveFromCache(req, res, curSess);
+      curSess.readyWaiters.push(function (err) {
+        if (err || curSess.closed) return pipeDirectRange(cUrl, req.headers.range, 'video/x-matroska', res, 0);
+        serveFromCache(req, res, curSess);
       });
       return;
     }

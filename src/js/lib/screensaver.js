@@ -24,9 +24,15 @@ function playing() {
 }
 
 function isVideoPaused() {
+  if (document.documentElement.classList.contains('av-playing')) {
+    try {
+      return !!(window.webapis && window.webapis.avplay && window.webapis.avplay.getState() === 'PAUSED');
+    } catch (e) {
+      return false;
+    }
+  }
   const v = document.querySelector('video');
-  if (!v) return false;
-  return v.paused || !document.documentElement.classList.contains('av-playing');
+  return !!(v && v.paused);
 }
 
 function show(forceOled) {

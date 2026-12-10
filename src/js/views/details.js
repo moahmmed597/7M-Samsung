@@ -39,10 +39,10 @@ export function openDetails(type, id, opts) {
 // Quality of a source from its name/title: '4k', '1080', '720', '480' or '' when it doesn't say.
 export function qualityOf(s) {
   const text = (s.name || '') + ' ' + (s.title || s.description || '') + ' ' + ((s.behaviorHints && s.behaviorHints.filename) || '');
-  if (/2160p|4k|uhd/i.test(text)) return '4k';
-  if (/1080p|fhd|full.?hd/i.test(text)) return '1080';
-  if (/720p|hd/i.test(text)) return '720';
-  if (/480p|576p|360p|sd/i.test(text)) return '480';
+  if (/2160p|\\b4k\\b|\\buhd\\b/i.test(text)) return '4k';
+  if (/1080p|\\bfhd\\b|full.?hd/i.test(text)) return '1080';
+  if (/720p|\\bhd\\b/i.test(text)) return '720';
+  if (/480p|576p|360p|\\bsd\\b/i.test(text)) return '480';
   return '';
 }
 
@@ -596,11 +596,7 @@ function DetailsView(type, id, opts) {
   }
 
   function runtimeMinutes() {
-    const r = String(meta.runtime || '');
-    const hMatch = r.match(/(\d+)\s*h/i);
-    const mMatch = r.match(/(\d+)\s*min/i);
-    const mins = (hMatch ? parseInt(hMatch[1], 10) * 60 : 0) + (mMatch ? parseInt(mMatch[1], 10) : 0);
-    return mins || (isSeries() ? 45 : 110);
+    return parseRuntimeMinutes(meta.runtime) || (isSeries() ? 45 : 110);
   }
 
   // Estimativa da taxa do arquivo (tamanho ÷ duração): avisa o que pesa no Wi-Fi da TV (~34 Mbps medidos).
@@ -611,15 +607,16 @@ function DetailsView(type, id, opts) {
   // separators. Read both, and repair a single film or episode that claims more than 1000 GB.
   const PACK_RE = /(collection|cole[cç][aã]o|complete\s*(series|saga|collection|pack)|\bsaga\b|anthology|trilogy|quadrilogy|filmography|\b(19|20)\d{2}\s*[-–]\s*(19|20)\d{2}\b|\bMCU\b|all\s+seasons)/i;
   function sizeInfo(text) {
-    const norm = String(text || '')
+    const src = String(text || '');
+    const m = src.match(/([0-9٠-٩]+(?:[.,٫٬][0-9٠-٩]{1,3})?)\s*(TB|GB|MB)\b/i);
+    if (!m) return null;
+    const numStr = m[1]
       .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632))
       .replace(/٫/g, '.')
       .replace(/٬/g, '');
-    const m = norm.match(/(\d+(?:[.,]\d{1,3})?)\s*(TB|GB|MB)\b/i);
-    if (!m) return null;
-    const v = parseFloat(m[1].replace(',', '.'));
+    const v = parseFloat(numStr.replace(',', '.'));
     const unit = m[2].toUpperCase();
-    return { raw: m[0], v: v, unit: unit, hasSep: /[.,]/.test(m[1]), gb: unit === 'TB' ? v * 1024 : unit === 'GB' ? v : v / 1024 };
+    return { raw: m[0], v: v, unit: unit, hasSep: /[.,]/.test(numStr), gb: unit === 'TB' ? v * 1024 : unit === 'GB' ? v : v / 1024 };
   }
   function formatSize(gb) {
     if (!(gb > 0)) return '';
@@ -676,7 +673,7 @@ function DetailsView(type, id, opts) {
       add('size', { t: sz.shown });
       const mbps = Math.round((mb * 8) / (runtimeMinutes() * 60));
       const measured = +store.settings().lastSpeedMbps || 0;
-      const limit = measured > 0 ? Math.max(10, Math.round(measured * 0.85)) : 30;
+      const limit = measured > 0 ? Math.max(8, Math.round(measured * 0.85)) : 25;
       if (mbps > 0) add('bitrate', { t: '~' + mbps + ' Mbps', warn: mbps > limit });
     }
     return out;
@@ -748,7 +745,8 @@ function DetailsView(type, id, opts) {
           const badges = streamBadges(s);
           const warn = badges.some((b) => b.warn);
           const heavy = badges.some((b) => b.t === '4K' || b.t === 'HDR');
-          out.push({ s: s, key: [qual === 'all' || qualityOf(s) === qual ? 0 : 1, preferArabic && isArabicDub(s) ? 0 : 1, isPack(s) ? 1 : 0, needs ? 1 : 0, warn ? 1 : 0, heavy ? 1 : 0, gi, si] });
+          const qualMatch = qual === 'all' || (qual === 'fit' ? fitsConnection(s) : qualityOf(s) === qual);
+          out.push({ s: s, key: [qualMatch ? 0 : 1, preferArabic && isArabicDub(s) ? 0 : 1, isPack(s) ? 1 : 0, needs ? 1 : 0, warn ? 1 : 0, heavy ? 1 : 0, gi, si] });
         });
       });
       out.sort((x, y) => {
@@ -778,18 +776,17 @@ function DetailsView(type, id, opts) {
     }
 
     function status() {
-      if (smartActive) {
-        sub.textContent = t('Escolha inteligente: procurando a melhor fonte...') + '  ·  ' + t('aperte uma seta para escolher você');
-        barFill.style.width = Math.round(((srcs.length - pendingCount) / srcs.length) * 100) + '%';
-        return;
-      }
-      const srv = serverOk ? t('Servidor do PC conectado') : t('Servidor do PC não conectado: só links diretos');
-      sub.textContent = srv + (pendingCount > 0 ? '  ·  ' + t('{n} addon(s) ainda carregando', { n: pendingCount }) : '  ·  ' + t('{n} fontes', { n: all.length }));
-      barFill.style.width = Math.round(((srcs.length - pendingCount) / srcs.length) * 100) + '%';
       const g = groups.find((x) => x.addon.transportUrl === filter);
       filterBtn.textContent = (g ? g.addon.manifest.name : t('Todos')) + ' ▾';
       qualBtn.textContent = ({ all: t('Qualidade'), fit: '⚡ ' + t('Para sua internet'), '4k': '4K', '1080': '1080p', '720': '720p', '480': '480p' }[qual] || t('Qualidade')) + ' ▾';
       sortBtn.textContent = ({ default: t('Ordenar'), light: t('Mais leve'), quality: t('Maior qualidade'), size: t('Menor tamanho'), seeds: t('Mais seeds') }[sortBy] || t('Ordenar')) + ' ▾';
+      barFill.style.width = Math.round(((srcs.length - pendingCount) / srcs.length) * 100) + '%';
+      if (smartActive) {
+        sub.textContent = t('Escolha inteligente: procurando a melhor fonte...') + '  ·  ' + t('aperte uma seta para escolher você');
+        return;
+      }
+      const srv = serverOk ? t('Servidor do PC conectado') : t('Servidor do PC não conectado: só links diretos');
+      sub.textContent = srv + (pendingCount > 0 ? '  ·  ' + t('{n} addon(s) ainda carregando', { n: pendingCount }) : '  ·  ' + t('{n} fontes', { n: all.length }));
     }
 
     function streamMbps(s) {
@@ -835,7 +832,7 @@ function DetailsView(type, id, opts) {
       clear(g.el);
       const sorted = sortStreamsList(g.streams || []);
       sorted.forEach((s) => {
-        const item = streamItem(s, video, serverOk, all);
+        const item = streamItem(s, video, serverOk, all, stopSmart);
         item.__q = qualityOf(s);
         item.__fit = fitsConnection(s);
         if (!qualityShown(item)) item.style.display = 'none';
@@ -869,6 +866,7 @@ function DetailsView(type, id, opts) {
         S.map((x) => ({ label: x.label, sub: x.sub, value: x.id, checked: x.id === sortBy })),
         {
           onPick: (v) => {
+            stopSmart();
             sortBy = v;
             store.saveSettings({ sourceSort: v });
             groups.forEach((g) => g.done && renderGroupStreams(g));
@@ -891,6 +889,7 @@ function DetailsView(type, id, opts) {
       ];
       menu(t('Qualidade'), Q.map((x) => ({ label: x.label, sub: x.sub || t('{n} fontes', { n: count(x.id) }), value: x.id, checked: x.id === qual })), {
         onPick: (v) => {
+          stopSmart();
           qual = v;
           store.saveSettings({ sourceQuality: v });
           groups.forEach((g) => g.done && renderGroupStreams(g));
@@ -919,6 +918,7 @@ function DetailsView(type, id, opts) {
       );
       menu(t('Mostrar fontes de'), opts, {
         onPick: (v) => {
+          stopSmart();
           filter = v;
           applyFilter();
         },
@@ -932,7 +932,7 @@ function DetailsView(type, id, opts) {
         return addons.fetchStreams(meta.type, video.id, (addon, streams) => {
           if (!alive || streamsVideo !== video) return;
           pendingCount--;
-          const g = groups.find((x) => x.addon === addon);
+          const g = groups.find((x) => x.addon.transportUrl === addon.transportUrl);
           if (g) {
             g.done = true;
             g.count = streams.length;
@@ -963,7 +963,7 @@ function DetailsView(type, id, opts) {
       .catch(() => {});
   }
 
-  function streamItem(s, video, serverOk, all) {
+  function streamItem(s, video, serverOk, all, onPickStart) {
     const playableType = server.isPlayableType(s);
     const needs = server.needsServer(s);
     const disabled = !playableType || (needs && !serverOk);
@@ -987,6 +987,7 @@ function DetailsView(type, id, opts) {
         focusable: true,
         cls: disabled ? 'disabled' : '',
         onSelect: () => {
+          if (onPickStart) onPickStart();
           if (!playableType) return toast(t('Esse tipo de fonte não abre na TV.'));
           if (needs && !serverOk) return toast(t('Torrent precisa do stremio-service rodando no PC. Configure em Ajustes.'), 5000);
           play(video, s, all);

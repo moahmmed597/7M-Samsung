@@ -159,18 +159,21 @@ export function LiveView() {
   function chip(label, key) {
     return h('div.chip', { focusable: true, cls: key === cat ? 'primary-chip' : '', onSelect: () => ((cat = key), drawChips(), drawGrid()) }, label);
   }
+  let chipsToken = 0;
   function drawChips() {
+    const myChips = ++chipsToken;
+    const forSrc = src;
     clear(chips);
-    if (!src) return;
+    if (!forSrc) return;
     chips.appendChild(chip('★ ' + t('Favoritos'), 'fav'));
     chips.appendChild(chip('🕘 ' + t('Vistos recentemente'), 'recent'));
     iptv
-      .categories(src)
+      .categories(forSrc)
       .then((cats) => {
-        if (!src) return;
+        if (myChips !== chipsToken || src !== forSrc) return;
         cats.slice(0, 80).forEach((c) => chips.appendChild(chip(c.name, c.id)));
       })
-      .catch(() => toast(t('Não consegui carregar a lista.'), 5000));
+      .catch(() => myChips === chipsToken && toast(t('Não consegui carregar a lista.'), 5000));
   }
 
   function load() {
@@ -231,13 +234,14 @@ export function LiveView() {
     const old = grid.querySelector('.live-more');
     if (old) grid.removeChild(old);
     const end = Math.min(shown.length, count + PAGE);
-    for (let i = count; i < end; i++) grid.appendChild(cell(shown[i]));
+    const my = token;
+    for (let i = count; i < end; i++) grid.appendChild(cell(shown[i], i, my));
     count = end;
     if (count < shown.length) grid.appendChild(h('div.live-cell.live-more', { focusable: true, onSelect: more }, [h('div.lc-head', { text: '+ ' + t('Carregar mais') + ' (' + (shown.length - count) + ')' })]));
     loadVisibleImages(grid);
   }
 
-  function cell(ch) {
+  function cell(ch, idx, myToken) {
     const logo = h('div.lc-logo');
     if (ch.logo) {
       const im = h('img', { alt: '' });
@@ -258,9 +262,11 @@ export function LiveView() {
     el2.__star = star;
     let asked = false;
     function epg() {
-      if (asked) return;
+      if (asked || !src || myToken !== token) return;
       asked = true;
-      iptv.nowNext(src, ch).then((list) => {
+      const forSrc = src;
+      iptv.nowNext(forSrc, ch).then((list) => {
+        if (myToken !== token || !document.body.contains(el2)) return;
         const n = list.find((e) => e.start <= Date.now() && e.end > Date.now()) || list[0];
         if (!n) return;
         now.textContent = n.title || ch.name;
@@ -272,7 +278,7 @@ export function LiveView() {
       });
     }
     // the first cards on screen get "now" right away
-    if (count < 8) setTimeout(epg, 300 + count * 150);
+    if (idx < 8) setTimeout(epg, 300 + idx * 150);
     return el2;
   }
 

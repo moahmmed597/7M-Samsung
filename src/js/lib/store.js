@@ -92,7 +92,17 @@ export function updateProfile(id, patch) {
 export function removeProfile(id) {
   const list = ensureProfiles().filter((p) => p.id !== id);
   if (!list.length) return false;
-  ['auth', 'addons', 'library', 'settings', 'watched', 'track.trakt', 'track.simkl'].forEach((k) => rawSet(profileKey(id, k), null));
+  const pref = 'kai.p.' + id + '.';
+  try {
+    const toDel = [];
+    for (let i = 0; i < window.localStorage.length; i++) {
+      const k = window.localStorage.key(i);
+      if (k && k.indexOf(pref) === 0) toDel.push(k);
+    }
+    toDel.forEach((k) => window.localStorage.removeItem(k));
+  } catch (e) {
+    ['auth', 'addons', 'library', 'settings', 'watched', 'track.trakt', 'track.simkl'].forEach((k) => rawSet(profileKey(id, k), null));
+  }
   rawSet('profiles', list);
   if (rawGet('activeProfile', null) === id) rawSet('activeProfile', list[0].id);
   return true;

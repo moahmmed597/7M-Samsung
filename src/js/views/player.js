@@ -37,7 +37,14 @@ const LANG_NAMES = {
   por: 'Português', pob: 'Português (BR)', pt: 'Português', 'pt-br': 'Português (BR)', eng: 'Inglês', en: 'Inglês',
   spa: 'Espanhol', es: 'Espanhol', jpn: 'Japonês', ja: 'Japonês', fre: 'Francês', fra: 'Francês', fr: 'Francês',
   ger: 'Alemão', deu: 'Alemão', de: 'Alemão', ita: 'Italiano', it: 'Italiano', kor: 'Coreano', ko: 'Coreano',
-  chi: 'Chinês', zho: 'Chinês', rus: 'Russo', ru: 'Russo', ara: 'Árabe', ar: 'Árabe', arabic: 'Árabe', hin: 'Hindi', und: 'Indefinido',
+  chi: 'Chinês', zho: 'Chinês', zh: 'Chinês', rus: 'Russo', ru: 'Russo', ara: 'Árabe', ar: 'Árabe', arabic: 'Árabe',
+  hin: 'Hindi', hi: 'Hindi', tur: 'Turco', tr: 'Turco', per: 'Persa', fas: 'Persa', fa: 'Persa',
+  urd: 'Urdu', ur: 'Urdu', ind: 'Indonésio', id: 'Indonésio', may: 'Malaio', msa: 'Malaio', ms: 'Malaio',
+  ukr: 'Ucraniano', uk: 'Ucraniano', pol: 'Polonês', pl: 'Polonês', dut: 'Holandês', nld: 'Holandês', nl: 'Holandês',
+  gre: 'Grego', ell: 'Grego', el: 'Grego', swe: 'Sueco', sv: 'Sueco', vie: 'Vietnamita', vi: 'Vietnamita',
+  tha: 'Tailandês', th: 'Tailandês', heb: 'Hebraico', he: 'Hebraico', ron: 'Romeno', rum: 'Romeno', ro: 'Romeno',
+  hun: 'Húngaro', hu: 'Húngaro', ces: 'Tcheco', cze: 'Tcheco', cs: 'Tcheco', fil: 'Filipino', tgl: 'Filipino', tl: 'Filipino',
+  und: 'Indefinido',
 };
 
 // Any language label ("en", "eng", "English", "en-US") → a 2-letter code, so preferences match
@@ -48,6 +55,7 @@ const LANG2 = {
   tur: 'tr', turkish: 'tr', hin: 'hi', hindi: 'hi', kor: 'ko', korean: 'ko', chi: 'zh', zho: 'zh', chinese: 'zh', per: 'fa', fas: 'fa', persian: 'fa',
   urd: 'ur', urdu: 'ur', heb: 'he', hebrew: 'he', ind: 'id', indonesian: 'id', may: 'ms', msa: 'ms', malay: 'ms', tha: 'th', thai: 'th',
   ukr: 'uk', ukrainian: 'uk', pol: 'pl', polish: 'pl', dut: 'nl', nld: 'nl', dutch: 'nl', gre: 'el', ell: 'el', greek: 'el', swe: 'sv', swedish: 'sv',
+  vie: 'vi', vietnamese: 'vi', ron: 'ro', rum: 'ro', romanian: 'ro', hun: 'hu', hungarian: 'hu', ces: 'cs', cze: 'cs', czech: 'cs', fil: 'tl', tgl: 'tl', filipino: 'tl',
 };
 export function lang2(x) {
   const v = String(x || '').toLowerCase().trim().split(/[-_ (]/)[0];
@@ -540,8 +548,8 @@ function PlayerView(opts) {
     const primarySubs = (store.settings().subtitleLangs || []).map((x) => String(x).toLowerCase());
     const prefSubs = (mem.sub ? [mem.sub] : []).concat(primarySubs);
     const prefAudio = mem.audio ? [mem.audio] : preferredAudioLangs();
-    const avList = videoEl.isAVPlay ? videoEl.audioTrackList().map((x) => ({ lang: x.language })) : [];
-    const audioList = avList.length > 1 ? avList : embedded ? embedded.audio : [];
+    const avList = videoEl.isAVPlay ? videoEl.audioTrackList().map((x) => ({ lang: detectLang(x.language, x.label) })) : [];
+    const audioList = avList.length > 1 ? avList : embedded ? embedded.audio.map((x) => ({ lang: detectLang(x.lang, x.label) })) : [];
     if (!autoDone.audio && prefAudio.length && audioList.length > 1) {
       autoDone.audio = true;
       const want = prefAudio.map(lang2);
@@ -585,12 +593,12 @@ function PlayerView(opts) {
 
   // Áudio preferido configurado: lê as faixas uma vez, 20s depois de o vídeo começar.
   function scheduleAudioPick() {
-    if (!preferredAudioLangs().length && !rememberedTracks().audio) return;
-    // AVPlay knows the tracks itself: no need to ask the PC server.
+    // AVPlay knows both audio & embedded subtitle tracks itself once playing: always run autoPick once.
     if (videoEl.isAVPlay) {
       setTimeout(() => alive && hasPlayed && autoPick(), 1500);
       return;
     }
+    if (!preferredAudioLangs().length && !rememberedTracks().audio) return;
     if (!server.isAvailable()) return;
     setTimeout(() => {
       if (alive && hasPlayed) loadEmbeddedTracks().then(() => autoPick());
@@ -881,13 +889,18 @@ function PlayerView(opts) {
       router.pop();
       return;
     }
-    pinDialog(t('Acabou o tempo de hoje. PIN dos pais para +30 min'), (v) => {
-      if (v !== pin) return false;
-      watchtime.kidsAddBonus(30);
-      lockShown = false;
-      videoEl.play();
-      return true;
-    }, t('PIN errado'));
+    pinDialog(
+      t('Acabou o tempo de hoje. PIN dos pais para +30 min'),
+      (v) => {
+        if (v !== pin) return false;
+        watchtime.kidsAddBonus(30);
+        lockShown = false;
+        videoEl.play();
+        return true;
+      },
+      t('PIN errado'),
+      () => router.pop()
+    );
   }
 
   // ---------- Up next ----------

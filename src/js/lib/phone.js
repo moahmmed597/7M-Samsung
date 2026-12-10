@@ -35,11 +35,17 @@ function request(url, timeout) {
 
 // A plain Event with keyCode set: the app's key handlers only read keyCode.
 function fireKey(code) {
+  const target = document.activeElement || document.body;
   const e = document.createEvent('Event');
   e.initEvent('keydown', true, true);
   e.keyCode = code;
   e.which = code;
-  (document.activeElement || document.body).dispatchEvent(e);
+  target.dispatchEvent(e);
+  const u = document.createEvent('Event');
+  u.initEvent('keyup', true, true);
+  u.keyCode = code;
+  u.which = code;
+  target.dispatchEvent(u);
 }
 
 function typeText(text, submit) {
@@ -163,25 +169,43 @@ function startService() {
 let svcVersion = 0;
 export const serviceVersion = () => svcVersion;
 
+function applyInfo(r) {
+  if (!r) return r;
+  if (r.last) last = Math.max(last, r.last);
+  if (r.version) svcVersion = r.version;
+  else if (!svcVersion) svcVersion = 1;
+  return r;
+}
+
 export function start() {
   if (started) return;
   started = true;
   // Skip whatever was pressed before the app opened.
   request(BASE + '/api/info', 3000)
     .then((r) => {
-      if (r) last = r.last || 0;
-      svcVersion = (r && r.version) || 1;
+      applyInfo(r);
       // An old copy keeps running after an app update: ask it to quit (newer ones can), then start the new one.
       if (svcVersion < 17) {
         request(BASE + '/api/exit', 3000).then(
-          () => setTimeout(startService, 1500),
+          () =>
+            setTimeout(() => {
+              startService();
+              setTimeout(() => request(BASE + '/api/info', 4000).then(applyInfo).catch(() => {}), 5000);
+            }, 1500),
           () => {}
         );
       }
     })
     .catch(() => {
       // TizenBrew may still be starting it: only step in if it's still off after 15 s.
-      setTimeout(() => request(BASE + '/api/info', 4000).catch(() => startService()), 15000);
+      setTimeout(() => {
+        request(BASE + '/api/info', 4000)
+          .then(applyInfo)
+          .catch(() => {
+            startService();
+            setTimeout(() => request(BASE + '/api/info', 4000).then(applyInfo).catch(() => {}), 5000);
+          });
+      }, 15000);
     })
     .then(() => poll(0));
 }
@@ -190,7 +214,10 @@ export function start() {
 export function info() {
   const get = () =>
     request(BASE + '/api/info', 4000)
-      .then((r) => (r && r.ip ? { ip: r.ip, port: r.port, pin: r.pin, url: 'http://' + r.ip + ':' + r.port + '/#pin=' + r.pin } : null))
+      .then((r) => {
+        applyInfo(r);
+        return r && r.ip ? { ip: r.ip, port: r.port, pin: r.pin, url: 'http://' + r.ip + ':' + r.port + '/#pin=' + r.pin } : null;
+      })
       .catch(() => null);
   return get().then((i) => (i || !startService() ? i : new Promise((r) => setTimeout(r, 5000)).then(get)));
 }

@@ -148,7 +148,7 @@ export function person(id) {
           const key = c.media_type + c.id;
           if (!c.poster_path || seen[key] || (c.media_type !== 'movie' && c.media_type !== 'tv')) return false;
           // Talk shows and award ceremonies where the actor appears as themselves aren't their work.
-          if (c.media_type === 'tv' && /^(Self|Himself|Herself|Host)/i.test(c.character || '')) return false;
+          if (c.media_type === 'tv' && /^(Self|Himself|Herself|Host)\\b/i.test(c.character || '')) return false;
           seen[key] = true;
           return true;
         })

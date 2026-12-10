@@ -59,6 +59,7 @@ export function BookReaderView(opts, fallback) {
     store.set('readProgress', all);
   }
 
+  let loaded = false;
   function loadChapter(i, start) {
     const my = ++token;
     ci = i;
@@ -76,6 +77,7 @@ export function BookReaderView(opts, fallback) {
         book.setHead((opts.title || '') + (c ? '  ·  ' + (c.title || t('Cap. {n}', { n: c.chapter != null ? c.chapter : ci + 1 })) : ''));
         say('');
         book.show(0);
+        loaded = true;
         show(start === 'last' ? book.count - 1 : Math.max(0, Math.min(start || 0, book.count - 1)));
       })
       .catch(() => alive && say(t('Não foi possível abrir este capítulo agora.')));
@@ -203,7 +205,7 @@ export function BookReaderView(opts, fallback) {
     },
     destroy: () => {
       alive = false;
-      save();
+      if (loaded) save();
     },
   };
 }

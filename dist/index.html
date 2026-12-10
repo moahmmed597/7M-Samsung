@@ -18,7 +18,7 @@
   </div>
   <div id="toast" class="toast"></div>
   <script>
-    if (window.location.search.includes('mock')) {
+    if (window.location.search.indexOf('mock') >= 0) {
       try {
         localStorage.setItem('kai.device', JSON.stringify({ wizardDone: true, language: 'en' }));
         localStorage.setItem('kai.profiles', JSON.stringify([{ id: 'p1', name: '7M OLED', color: '#7b5bf5', unnamed: false }]));

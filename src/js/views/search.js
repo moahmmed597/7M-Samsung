@@ -37,10 +37,17 @@ export function SearchView(only) {
   // Recent searches (Settings → Appearance), per profile.
   const HIST = 'searchHistory';
   function renderHistory() {
+    const hadFocus = history.contains(nav.current());
     clear(history);
-    if (store.settings().searchHistory === false) return;
+    if (store.settings().searchHistory === false) {
+      if (hadFocus) nav.focus(input, { noScroll: true });
+      return;
+    }
     const list = store.get(HIST, []) || [];
-    if (!list.length) return;
+    if (!list.length) {
+      if (hadFocus) nav.focus(input, { noScroll: true });
+      return;
+    }
     history.appendChild(h('span.hist-label', { text: t('Buscas recentes:') }));
     list.forEach((q) =>
       history.appendChild(
@@ -64,6 +71,7 @@ export function SearchView(only) {
         },
       })
     );
+    if (hadFocus) nav.focus(input, { noScroll: true });
   }
   function remember(q) {
     if (store.settings().searchHistory === false) return;
@@ -155,7 +163,7 @@ export function SearchView(only) {
           .catch(() => {})
           .then(() => {
             pending--;
-            if (my === token && pending === 0 && !found) results.appendChild(h('div.hint', { text: t('Nada encontrado para "{q}".', { q: query }) }));
+            if (my === token && pending === 0 && !found && !people.firstChild && !(tail && tail.firstChild)) results.appendChild(h('div.hint', { text: t('Nada encontrado para "{q}".', { q: query }) }));
           });
       });
     });

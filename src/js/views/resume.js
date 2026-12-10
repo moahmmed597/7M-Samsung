@@ -39,9 +39,20 @@ export function onKey(e, KEY) {
     return true;
   }
   const btns = box.querySelectorAll('[data-focus]');
-  if (k === KEY.LEFT && nav.current() === btns[0]) {
-    close();
-    return true;
+  const rtl = document.documentElement.dir === 'rtl';
+  const cur = nav.current();
+  if (rtl) {
+    if (k === KEY.RIGHT && cur === btns[0]) {
+      close();
+      return true;
+    }
+    if (k === KEY.LEFT && cur === btns[btns.length - 1]) return true;
+  } else {
+    if (k === KEY.LEFT && cur === btns[0]) {
+      close();
+      return true;
+    }
+    if (k === KEY.RIGHT && cur === btns[btns.length - 1]) return true;
   }
   if (k === KEY.DOWN) return true;
   return false;
@@ -54,14 +65,19 @@ export function close() {
   if (box.parentNode) box.parentNode.removeChild(box);
   box = null;
   if (!wasFocused) return;
-  // Back to the page: the hero's Watch button, else whatever had the focus before.
-  const target = (host && host.querySelector('.btn.primary')) || (before && document.body.contains(before) ? before : null);
+  // Back to the page: visible previous focus, else visible hero Watch button, else first visible item.
+  const heroBtn = host && host.querySelector('.btn.primary');
+  const target =
+    (before && document.body.contains(before) && before.offsetParent !== null ? before : null) ||
+    (heroBtn && heroBtn.offsetParent !== null ? heroBtn : null);
   if (target) nav.focus(target, { noScroll: true });
+  else if (host) nav.focusFirst(host);
 }
 
 // parent: the home view's element, so the remote's arrows can reach the card (they only move inside the view).
 export function maybeShow(parent) {
   if (shownThisLaunch || store.settings().resumePrompt === false) return;
+  if (parent && (!nav.topLayer() || nav.topLayer().root !== parent)) return;
   shownThisLaunch = true;
   const kidsOn = kids.on();
   const it = stremio

@@ -223,7 +223,7 @@ export function move(dir) {
 
 export function select(el) {
   const target = el || current();
-  if (!target) return;
+  if (!target || !document.body.contains(target) || !isVisible(target)) return;
   if (target.tagName === 'INPUT') {
     target.focus();
     return;
@@ -234,18 +234,32 @@ export function select(el) {
   }
 }
 
+function clearHold() {
+  if (hold) {
+    clearTimeout(hold.timer);
+    hold = null;
+  }
+}
+
 // Camadas: cada tela/modal empilha a sua; o foco fica preso na de cima.
 export function pushLayer(root, handlers) {
+  clearHold();
+  const prev = top();
+  if (prev && prev.current) {
+    prev.current.classList.remove('focused');
+    if (prev.current.__blur) prev.current.__blur();
+  }
   const layer = Object.assign({ root: root, current: null }, handlers || {});
   layers.push(layer);
   return layer;
 }
 
 export function popLayer(layer) {
+  clearHold();
   const i = layers.indexOf(layer);
   if (i >= 0) layers.splice(i, 1);
   const t = top();
-  if (t && t.current) {
+  if (t && t.current && document.body.contains(t.current)) {
     t.current.classList.add('focused');
   }
 }
@@ -318,7 +332,8 @@ function onKeyDown(e) {
         const h1 = { el: cur, fired: false, timer: 0 };
         h1.timer = setTimeout(() => {
           h1.fired = true;
-          cur.__long(cur);
+          if (hold === h1) hold = null;
+          if (document.body.contains(cur)) cur.__long(cur);
         }, 650);
         hold = h1;
         break;

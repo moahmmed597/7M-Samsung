@@ -82,13 +82,18 @@ export function checkPin(profile, onOk) {
 }
 
 // onSubmit(pin) returns true to close; false shows "wrong PIN" and keeps it open.
-export function pinDialog(title, onSubmit, badText) {
+export function pinDialog(title, onSubmit, badText, onCancel) {
   const err = h('div.modal-text.err-text');
   const input = h('input.input.pin-input', { type: 'password', inputmode: 'numeric', maxlength: '8', placeholder: '••••', focusable: true, 'data-autofocus': '' });
   const box = h('div.modal-box.center', null, [h('h3', { text: title }), input, err]);
   const modal = h('div.modal', null, box);
   document.getElementById('app').appendChild(modal);
-  const layer = nav.pushLayer(modal, { onBack: () => close() });
+  const layer = nav.pushLayer(modal, {
+    onBack: () => {
+      close();
+      if (onCancel) onCancel();
+    },
+  });
   nav.focusFirst(modal);
   setTimeout(() => nav.select(input), 50);
   input.__submit = (v) => {

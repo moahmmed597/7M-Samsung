@@ -30,12 +30,14 @@ export function parseAss(text) {
 
     if (/^Format:\s*/i.test(line)) {
       const parts = line.replace(/^Format:\s*/i, '').split(',').map((x) => x.trim().toLowerCase());
-      startIdx = parts.indexOf('start');
-      endIdx = parts.indexOf('end');
-      textIdx = parts.indexOf('text');
-      if (startIdx < 0) startIdx = 1;
-      if (endIdx < 0) endIdx = 2;
-      if (textIdx < 0) textIdx = parts.length - 1;
+      const sI = parts.indexOf('start');
+      const eI = parts.indexOf('end');
+      if (sI >= 0 && eI >= 0) {
+        startIdx = sI;
+        endIdx = eI;
+        const tI = parts.indexOf('text');
+        textIdx = tI >= 0 ? tI : parts.length - 1;
+      }
       continue;
     }
 

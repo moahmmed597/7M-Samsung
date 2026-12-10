@@ -79,8 +79,9 @@ function boot() {
     }
   };
   const showOffline = () => {
-    if (offlineDismissed || offline.classList.contains('show')) return;
+    if (offlineDismissed) return;
     offline.classList.add('show');
+    if (offlineLayer) nav.popLayer(offlineLayer);
     offlineLayer = nav.pushLayer(offline, { onBack: () => closeOffline(true) });
     nav.focus(offRetry, { noScroll: true });
   };
@@ -115,7 +116,7 @@ function boot() {
       if (v && v.reload) v.reload();
     } catch (e) {}
   });
-  netCheck();
+  window.__netCheck = netCheck;
   phone.start();
   screensaver.init();
   // Opened from the phone's Browse tab: the title's page, ready on the episode when there is one.
@@ -184,8 +185,10 @@ function boot() {
   nav.onScroll((node) => {
     clearTimeout(scrollTimer);
     scrollTimer = setTimeout(() => {
+      if (node && node.__onScroll) node.__onScroll();
+      const top = nav.topLayer();
       const v = router.currentView();
-      loadVisibleImages(v ? v.el : node.closest('.view') || node);
+      loadVisibleImages((top && top.root) || (v ? v.el : node.closest('.view') || node));
       if (v && v.onScroll) v.onScroll();
     }, 120);
   });
@@ -281,6 +284,7 @@ function start() {
         });
       });
     } else maybeShowWizard();
+    if (window.__netCheck) window.__netCheck();
     devLaunch();
     // Aviso de versão nova (no máximo uma vez por dia).
     if (update.shouldAutoCheck()) {

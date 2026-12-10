@@ -216,7 +216,7 @@ body.oled .details-shade { background: linear-gradient(to right, #000 25%, rgba(
 .p-skip .bar i { display: block; height: 4px; background: #ffffff; }
 
 /* ---------- Modal / menus ---------- */
-.modal { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); z-index: 50; }
+.modal { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); z-index: 350; }
 .modal-box { position: absolute; right: 96px; bottom: 120px; width: 640px; max-height: 820px; background: #1b1728; border-radius: 22px; padding: 32px 0 20px; border: 2px solid rgba(255,255,255,0.08); }
 .modal-box.center { right: auto; bottom: auto; left: 50%; top: 50%; -webkit-transform: translate(-50%, -50%); transform: translate(-50%, -50%); width: 900px; }
 .modal-box h3 { font-size: 28px; font-weight: 700; padding: 0 36px 20px; }
@@ -258,7 +258,7 @@ body.oled .details-shade { background: linear-gradient(to right, #000 25%, rgba(
 .login .err { color: #ff8a8a; font-size: 21px; min-height: 30px; margin-bottom: 10px; }
 
 /* ---------- Toast ---------- */
-.toast { position: absolute; left: 50%; bottom: 60px; -webkit-transform: translateX(-50%); transform: translateX(-50%); background: rgba(27,23,40,0.96); color: #fff; padding: 18px 36px; border-radius: 16px; font-size: 23px; font-weight: 600; opacity: 0; -webkit-transition: opacity 0.25s; transition: opacity 0.25s; z-index: 100; max-width: 1400px; border: 2px solid rgba(230,232,238,0.4); }
+.toast { position: absolute; left: 50%; bottom: 60px; -webkit-transform: translateX(-50%); transform: translateX(-50%); background: rgba(27,23,40,0.96); color: #fff; padding: 18px 36px; border-radius: 16px; font-size: 23px; font-weight: 600; opacity: 0; -webkit-transition: opacity 0.25s; transition: opacity 0.25s; z-index: 400; max-width: 1400px; border: 2px solid rgba(230,232,238,0.4); }
 .toast.show { opacity: 1; }
 
 /* ---------- Prévia de legenda (Ajustes) ---------- */
@@ -909,7 +909,7 @@ body.oled .franchise-head .fh-shade { background: linear-gradient(to right, #000
 .src-rows-title { font-size: 34px; margin-top: 18px; opacity: 0.95; }
 
 /* A bookmarked page: a coloured ribbon at the top right */
-.rd-ribbon { position: absolute; top: 0; right: 80px; width: 46px; height: 92px; z-index: 20; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); box-shadow: 0 4px 14px rgba(0,0,0,0.5); }
+.rd-ribbon { position: absolute; top: 0; right: 80px; width: 46px; height: 92px; z-index: 20; -webkit-clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); box-shadow: 0 4px 14px rgba(0,0,0,0.5); }
 /* Audiobook player: the page you hear (or the cover) in front, a bar at the bottom */
 .view.listen { background: #05070d; }
 .view.listen:before { display: none; }
@@ -950,9 +950,9 @@ body.oled .franchise-head .fh-shade { background: linear-gradient(to right, #000
 .kg-label { font-size: 17px; color: rgba(255,255,255,0.82); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Age notice as a film starts */
-.p-age { position: absolute; left: 70px; top: 70px; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; padding: 14px 24px 14px 18px; border-left: 5px solid var(--accent, #2f5bd3); background: rgba(0,0,0,0.55); border-radius: 0 12px 12px 0; opacity: 0; -webkit-transform: translateX(-20px); transform: translateX(-20px); -webkit-transition: opacity .4s, -webkit-transform .4s; transition: opacity .4s, transform .4s; pointer-events: none; z-index: 20; max-width: 900px; }
+.p-age { position: absolute; left: 70px; top: 70px; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; padding: 14px 24px 14px 18px; border-left: 5px solid #2f5bd3; background: rgba(0,0,0,0.55); border-radius: 0 12px 12px 0; opacity: 0; -webkit-transform: translateX(-20px); transform: translateX(-20px); -webkit-transition: opacity .4s, -webkit-transform .4s; transition: opacity .4s, transform .4s; pointer-events: none; z-index: 20; max-width: 900px; }
 .p-age.show { opacity: 1; -webkit-transform: none; transform: none; }
-[dir="rtl"] .p-age { left: auto; right: 70px; border-left: 0; border-right: 5px solid var(--accent, #2f5bd3); border-radius: 12px 0 0 12px; padding: 14px 18px 14px 24px; }
+[dir="rtl"] .p-age { left: auto; right: 70px; border-left: 0; border-right: 5px solid #2f5bd3; border-radius: 12px 0 0 12px; padding: 14px 18px 14px 24px; }
 .p-age b { font-size: 34px; font-weight: 900; margin-right: 18px; }
 [dir="rtl"] .p-age b { margin-right: 0; margin-left: 18px; }
 .p-age span { display: block; font-size: 20px; font-weight: 700; color: rgba(255,255,255,0.9); }

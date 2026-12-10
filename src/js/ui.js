@@ -82,10 +82,18 @@ export function confirmDialog(text, okLabel, onOk) {
   document.getElementById('app').appendChild(modal);
   const layer = nav.pushLayer(modal, { onBack: () => close() });
   nav.focusFirst(modal);
+  let closed = false;
   function close() {
+    if (closed) return;
+    closed = true;
+    const i = openMenus.indexOf(handle);
+    if (i >= 0) openMenus.splice(i, 1);
     nav.popLayer(layer);
     if (modal.parentNode) modal.parentNode.removeChild(modal);
   }
+  const handle = { close: close, el: modal };
+  openMenus.push(handle);
+  return handle;
 }
 
 // Text box in a modal: OK on the box opens the TV keyboard; Done on it calls onSubmit(text).
@@ -102,11 +110,19 @@ export function promptText(title, value, placeholder, onSubmit) {
     close();
     if (text) onSubmit(text);
   };
-  setTimeout(() => nav.select(input), 50);
+  setTimeout(() => !closed && nav.select(input), 50);
+  let closed = false;
   function close() {
+    if (closed) return;
+    closed = true;
+    const i = openMenus.indexOf(handle);
+    if (i >= 0) openMenus.splice(i, 1);
     nav.popLayer(layer);
     if (modal.parentNode) modal.parentNode.removeChild(modal);
   }
+  const handle = { close: close, el: modal };
+  openMenus.push(handle);
+  return handle;
 }
 
 // Several text boxes in one window (e.g. IPTV server, username, password) and a confirm button.
@@ -141,10 +157,18 @@ export function formDialog(title, fields, okLabel, onSubmit) {
   document.getElementById('app').appendChild(modal);
   const layer = nav.pushLayer(modal, { onBack: () => close() });
   nav.focusFirst(modal);
+  let closed = false;
   function close() {
+    if (closed) return;
+    closed = true;
+    const i = openMenus.indexOf(handle);
+    if (i >= 0) openMenus.splice(i, 1);
     nav.popLayer(layer);
     if (modal.parentNode) modal.parentNode.removeChild(modal);
   }
+  const handle = { close: close, el: modal };
+  openMenus.push(handle);
+  return handle;
 }
 
 // Barra superior com as abas principais.

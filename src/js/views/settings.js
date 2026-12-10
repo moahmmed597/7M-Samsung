@@ -182,6 +182,9 @@ export function SettingsView() {
     return h('div.toggle', { cls: on ? 'on' : '' }, h('i'));
   }
 
+  let alive = true;
+  let probingCache = false;
+  let testingNet = false;
   let page = 'c-account';
   let focusContent = false; // move the focus into the content after the next render
 
@@ -1117,8 +1120,12 @@ export function SettingsView() {
           t('Destaca o perfil para crianças e família'),
           prof.isKids ? '🧒 ' + t('Ligado') : t('Desligado'),
           () => {
-            store.updateProfile(prof.id, { isKids: !prof.isKids });
-            render();
+            const flipKids = () => {
+              store.updateProfile(prof.id, { isKids: !prof.isKids });
+              window.location.reload();
+            };
+            if (prof.isKids) askKidsPin(flipKids);
+            else flipKids();
           }
         )
       );
@@ -1151,7 +1158,11 @@ export function SettingsView() {
       );
       body.appendChild(
         row(t('Escolher perfil agora'), t('Abre a tela "Quem está assistindo?"'), '', () => {
-          showPicker(() => render());
+          const prevId = store.activeProfile().id;
+          showPicker(() => {
+            if (store.activeProfile().id !== prevId) window.location.reload();
+            else render();
+          });
         })
       );
       if (allProfiles.length > 1) {
@@ -1159,7 +1170,10 @@ export function SettingsView() {
           row(t('Apagar este perfil'), t('Remove deste aparelho a conta e as preferências do perfil (a conta Stremio continua existindo)'), '', () =>
             confirmDialog(t('Apagar o perfil "{name}" desta TV?', { name: prof.name }), t('Apagar'), () => {
               store.removeProfile(prof.id);
-              switchProfile(store.activeProfile().id);
+              try {
+                window.sessionStorage.removeItem('kai.profilePicked');
+              } catch (e) {}
+              window.location.reload();
             })
           )
         );
@@ -1583,6 +1597,8 @@ export function SettingsView() {
         }, toggle(s.cacheUseUsb !== false))
       );
       const cacheProbeRow = row(t('Testar cache 4K e armazenamento'), t('Verifica se o serviço da TV (v17), USB ou memória interna estão prontos'), '', () => {
+        if (probingCache) return;
+        probingCache = true;
         const v = cacheProbeRow.querySelector('.value');
         v.textContent = t('Verificando...');
         const usb = store.settings().cacheUseUsb === false ? '0' : '1';
@@ -1590,6 +1606,8 @@ export function SettingsView() {
         x.open('GET', 'http://127.0.0.1:' + phone.PORT + '/api/cache-probe?usb=' + usb);
         x.timeout = 10000;
         x.onload = () => {
+          probingCache = false;
+          if (!alive) return;
           try {
             const r = JSON.parse(x.responseText || '{}');
             if (r && r.ok) {
@@ -1615,6 +1633,8 @@ export function SettingsView() {
           }
         };
         x.onerror = x.ontimeout = () => {
+          probingCache = false;
+          if (!alive) return;
           v.textContent = t('Offline');
           toast(t('Serviço local da TV não respondeu.'), 5000);
         };
@@ -1836,17 +1856,23 @@ export function SettingsView() {
         ])
       );
       const netRow = row(t('Testar a internet'), t('Ping e velocidade de download (Cloudflare)'), s.lastSpeedMbps > 0 ? s.lastSpeedMbps + ' Mbps' : '', () => {
+        if (testingNet) return;
+        testingNet = true;
         const v = netRow.querySelector('.value');
         v.textContent = t('Medindo o ping...');
         speedtest
-          .run((step) => (v.textContent = step === 'ping' ? t('Medindo o ping...') : t('Baixando arquivo de teste...')))
+          .run((step) => alive && (v.textContent = step === 'ping' ? t('Medindo o ping...') : t('Baixando arquivo de teste...')))
           .then((r) => {
+            testingNet = false;
             store.saveSettings({ lastSpeedMbps: r.mbps });
+            if (!alive) return;
             const verdict = r.mbps >= 40 ? t('dá para 4K') : r.mbps >= 15 ? t('bom para 1080p') : r.mbps >= 6 ? t('só 720p com folga') : t('lenta para vídeo');
             v.textContent = r.mbps + ' Mbps · ' + r.pingMs + ' ms';
             toast(t('Internet: {mbps} Mbps, ping {ms} ms ({verdict})', { mbps: r.mbps, ms: r.pingMs, verdict: verdict }), 8000);
           })
           .catch((e) => {
+            testingNet = false;
+            if (!alive) return;
             v.textContent = '';
             toast(t('O teste falhou: {msg}', { msg: e.message }), 5000);
           });
@@ -1886,9 +1912,10 @@ export function SettingsView() {
       return true;
     },
     onShow: () => {
-      server.check().then(() => render());
+      server.check().then(() => alive && render());
     },
     destroy: () => {
+      alive = false;
       clearTimeout(railTimer);
       if (bar.__destroy) bar.__destroy();
     },
