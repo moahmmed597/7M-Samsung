@@ -1532,4 +1532,5 @@ export const AR = {
   "Diagnóstico do cache 4K": "تشخيص كاش 4K",
   "Continua baixando à frente mesmo pausado (~3–5 min atrás, o resto todo à frente, 3 conexões paralelas) — apaga ao fechar o vídeo": "يكمّل تحميل قدام حتى وأنت موقف الفيلم (~3–5 دقائق ورا والباقي كله قدام، 3 اتصالات متوازية) — وينمسح أول ما تسكّر الفيديو",
   "Verifica se o serviço da TV (v13), USB ou memória interna estão prontos": "يتأكد هل خدمة التلفزيون (v13) والفلاش USB أو التخزين جاهزين للكتابة",
+  "Verifica se o serviço da TV (v14), USB ou memória interna estão prontos": "يتأكد هل خدمة التلفزيون (v14) والفلاش USB أو التخزين جاهزين للكتابة",
 };

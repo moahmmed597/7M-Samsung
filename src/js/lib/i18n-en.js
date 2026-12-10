@@ -1532,4 +1532,5 @@ export const EN = {
   "Diagnóstico do cache 4K": "4K Cache Diagnostics",
   "Continua baixando à frente mesmo pausado (~3–5 min atrás, o resto todo à frente, 3 conexões paralelas) — apaga ao fechar o vídeo": "Keeps downloading ahead while paused (~3–5 min back, the rest all ahead, 3 parallel connections) — deleted when you close the video",
   "Verifica se o serviço da TV (v13), USB ou memória interna estão prontos": "Checks whether the TV service (v13), USB drive, or internal storage is ready",
+  "Verifica se o serviço da TV (v14), USB ou memória interna estão prontos": "Checks whether the TV service (v14), USB drive, or internal storage is ready",
 };

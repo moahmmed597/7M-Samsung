@@ -1570,7 +1570,7 @@ export function SettingsView() {
       const cCur = CACHE_OPTS.find((x) => x.id === cacheVal) || CACHE_OPTS[2];
       choose(
         t('Pré-carregamento 4K na TV'),
-        t('Continua baixando à frente mesmo pausado (~3–5 min atrás, o resto todo à frente, 3 conexões paralelas) — apaga ao fechar o vídeo'),
+        t('Continua baixando à frente mesmo pausado (25% atrás, 75% à frente, 3 conexões paralelas) — apaga ao fechar o vídeo'),
         CACHE_OPTS,
         'streamCacheMB',
         cCur.id,
@@ -1582,7 +1582,7 @@ export function SettingsView() {
           render();
         }, toggle(s.cacheUseUsb !== false))
       );
-      const cacheProbeRow = row(t('Testar cache 4K e armazenamento'), t('Verifica se o serviço da TV (v13), USB ou memória interna estão prontos'), '', () => {
+      const cacheProbeRow = row(t('Testar cache 4K e armazenamento'), t('Verifica se o serviço da TV (v14), USB ou memória interna estão prontos'), '', () => {
         const v = cacheProbeRow.querySelector('.value');
         v.textContent = t('Verificando...');
         const usb = store.settings().cacheUseUsb === false ? '0' : '1';
