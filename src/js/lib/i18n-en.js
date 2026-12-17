@@ -1537,4 +1537,7 @@ export const EN = {
   "Verifica se o serviço da TV (v16), USB ou memória interna estão prontos": "Checks whether the TV service (v16), USB drive, or internal storage is ready",
   "Verifica se o serviço da TV (v17), USB ou memória interna estão prontos": "Checks whether the TV service (v17), USB drive, or internal storage is ready",
   "Verifica se o serviço da TV (v18), USB ou memória interna estão prontos": "Checks whether the TV service (v18), USB drive, or internal storage is ready",
+  "Verifica se o serviço da TV (v19), USB ou memória interna estão prontos": "Checks whether the TV service (v19), USB drive, or internal storage is ready",
+  "Voltar ao retomar da pausa": "Rewind after pause",
+  "Volta alguns segundos sozinho ao despausar (desligado por padrão)": "Automatically rewinds a few seconds when resuming after a pause (off by default)",
 };

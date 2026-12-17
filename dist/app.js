@@ -6426,7 +6426,10 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Verifica se o serviço da TV (v15), USB ou memória interna estão prontos": "Checks whether the TV service (v15), USB drive, or internal storage is ready",
     "Verifica se o serviço da TV (v16), USB ou memória interna estão prontos": "Checks whether the TV service (v16), USB drive, or internal storage is ready",
     "Verifica se o serviço da TV (v17), USB ou memória interna estão prontos": "Checks whether the TV service (v17), USB drive, or internal storage is ready",
-    "Verifica se o serviço da TV (v18), USB ou memória interna estão prontos": "Checks whether the TV service (v18), USB drive, or internal storage is ready"
+    "Verifica se o serviço da TV (v18), USB ou memória interna estão prontos": "Checks whether the TV service (v18), USB drive, or internal storage is ready",
+    "Verifica se o serviço da TV (v19), USB ou memória interna estão prontos": "Checks whether the TV service (v19), USB drive, or internal storage is ready",
+    "Voltar ao retomar da pausa": "Rewind after pause",
+    "Volta alguns segundos sozinho ao despausar (desligado por padrão)": "Automatically rewinds a few seconds when resuming after a pause (off by default)"
   };
 
   // src/js/lib/i18n-ar.js
@@ -7959,7 +7962,10 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Verifica se o serviço da TV (v15), USB ou memória interna estão prontos": "يتأكد هل خدمة التلفزيون (v15) والفلاش USB أو التخزين جاهزين للكتابة",
     "Verifica se o serviço da TV (v16), USB ou memória interna estão prontos": "يتأكد هل خدمة التلفزيون (v16) والفلاش USB أو التخزين جاهزين للكتابة",
     "Verifica se o serviço da TV (v17), USB ou memória interna estão prontos": "يتأكد هل خدمة التلفزيون (v17) والفلاش USB أو التخزين جاهزين للكتابة",
-    "Verifica se o serviço da TV (v18), USB ou memória interna estão prontos": "يتأكد هل خدمة التلفزيون (v18) والفلاش USB أو التخزين جاهزين للكتابة"
+    "Verifica se o serviço da TV (v18), USB ou memória interna estão prontos": "يتأكد هل خدمة التلفزيون (v18) والفلاش USB أو التخزين جاهزين للكتابة",
+    "Verifica se o serviço da TV (v19), USB ou memória interna estão prontos": "يتأكد هل خدمة التلفزيون (v19) والفلاش USB أو التخزين جاهزين للكتابة",
+    "Voltar ao retomar da pausa": "الرجوع عند الاستئناف بعد الإيقاف",
+    "Volta alguns segundos sozinho ao despausar (desligado por padrão)": "يرجّع الفيديو كم ثانية تلقائياً لما تشغّله بعد التوقف المؤقت (مغلق افتراضياً)"
   };
 
   // src/js/lib/i18n-es.js
@@ -10558,7 +10564,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     started = true;
     request2(BASE + "/api/info", 3e3).then(function (r) {
       applyInfo(r);
-      if (svcVersion < 18) {
+      if (svcVersion < 19) {
         request2(BASE + "/api/exit", 3e3).then(function () {
           return setTimeout(function () {
             startService();
@@ -16284,6 +16290,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       scheduleHide();
     });
     videoEl.addEventListener("pause", function () {
+      pausedAt = Date.now();
+      clearTimeout(unstickTimer);
+      unstickTimer = null;
       if (!videoEl.ended && !isLive) onPause(frac());
       updatePlayBtn();
       if (!cleanLock) showControls();
@@ -16984,7 +16993,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     function reopenAt(pos) {
       showSpinner(true);
       toast(t("Reconectando ao vídeo..."));
-      pendingStart = Math.max(0, pos - 1) * 1e3;
+      pendingStart = Math.max(0, pos) * 1e3;
       lastResumeMs = pendingStart;
       if (recoveries >= 2 && cacheSid && mediaUrl) {
         cacheFallbackDone = true;
@@ -17059,8 +17068,35 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       videoEl.load();
       videoEl.play();
     }
+    var pausedAt = 0;
+    var unstickTimer = null;
+    function resumePlay() {
+      var wasPausedMs = pausedAt ? Date.now() - pausedAt : 0;
+      pausedAt = 0;
+      var backSec = +settings().pauseRewindSec || 0;
+      if (backSec > 0 && wasPausedMs >= 4e3 && !isLive && videoEl.currentTime > backSec) {
+        try {
+          videoEl.currentTime = Math.max(0, videoEl.currentTime - backSec);
+        } catch (e) {}
+      }
+      videoEl.play();
+      clearTimeout(unstickTimer);
+      if (cacheSid && wasPausedMs >= 1e4 && !isLive) {
+        var startPos = videoEl.currentTime;
+        unstickTimer = setTimeout(function () {
+          unstickTimer = null;
+          if (!alive || videoEl.paused || seekTarget !== null) return;
+          if (Math.abs(videoEl.currentTime - startPos) < 0.05) {
+            try {
+              var d = videoEl.duration;
+              videoEl.currentTime = isFinite(d) && startPos + 0.1 < d - 1 ? startPos + 0.1 : startPos;
+            } catch (e) {}
+          }
+        }, 3e3);
+      }
+    }
     function togglePlay() {
-      if (videoEl.paused) videoEl.play();else videoEl.pause();
+      if (videoEl.paused) resumePlay();else videoEl.pause();
       if (!cleanLock) showControls();
     }
     function moreMenu() {
@@ -18172,7 +18208,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           return true;
         }
         if (k === KEY.PLAY) {
-          videoEl.play();
+          resumePlay();
           return true;
         }
         if (k === KEY.PAUSE) {
@@ -18216,7 +18252,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       }
       switch (k) {
         case KEY.PLAY:
-          videoEl.play();
+          resumePlay();
           showControls();
           return true;
         case KEY.PAUSE:
@@ -18328,6 +18364,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         pendingErr = null;
         stopCache();
         clearTimeout(undoSkipTimer);
+        clearTimeout(unstickTimer);
         if (errMenu) errMenu.close();
         clearInterval(timeTimer);
         destroyPreview();
@@ -32316,7 +32353,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var REPO = "moahmmed597/7M-Samsung";
   var REPO_URL = "https://github.com/" + REPO;
   var VERSION = "1.2.0";
-  var BUILD = "2026-12-10T12:57:43.522Z";
+  var BUILD = "2026-12-17T10:51:54.638Z";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
   var PURGE = "https://purge.jsdelivr.net/gh/" + REPO + "/";
   var FILES = ["package.json", "dist/index.html", "dist/loader.js", "dist/app.js", "dist/app.css", "dist/remote-service.js", "dist/build.json"];
@@ -35059,7 +35096,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           });
           render();
         }, toggle2(s.cacheUseUsb !== false)));
-        var cacheProbeRow = row3(t("Testar cache 4K e armazenamento"), t("Verifica se o serviço da TV (v18), USB ou memória interna estão prontos"), "", function () {
+        var cacheProbeRow = row3(t("Testar cache 4K e armazenamento"), t("Verifica se o serviço da TV (v19), USB ou memória interna estão prontos"), "", function () {
           if (probingCache) return;
           probingCache = true;
           var v = cacheProbeRow.querySelector(".value");
@@ -35149,6 +35186,21 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           return x.id === (+s.seekStep || 10);
         }) || STEPS[3];
         choose(t("Passo ao avançar e voltar"), t("Quanto cada toque nas setas pula; segurar a tecla acelera"), STEPS, "seekStep", stCur.id, stCur.label);
+        var PAUSE_BACK = [{
+          id: 0,
+          label: t("Desligado")
+        }].concat([2, 3, 5, 10].map(function (n) {
+          return {
+            id: n,
+            label: t("{n} segundos", {
+              n: n
+            })
+          };
+        }));
+        var pbCur = PAUSE_BACK.find(function (x) {
+          return x.id === (+s.pauseRewindSec || 0);
+        }) || PAUSE_BACK[0];
+        choose(t("Voltar ao retomar da pausa"), t("Volta alguns segundos sozinho ao despausar (desligado por padrão)"), PAUSE_BACK, "pauseRewindSec", pbCur.id, pbCur.label);
         var NIGHT = [{
           id: "off",
           label: t("Desligado")

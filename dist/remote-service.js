@@ -11,7 +11,7 @@ var http = require('http');
 var os = require('os');
 
 // Bump when the service changes: a running copy compares it with the newest one on GitHub.
-var SERVICE_VERSION = 18;
+var SERVICE_VERSION = 19;
 var PORT = 8095;
 var HOLD_MS = 25000; // long-poll hold time
 var KEEP = 50; // events kept for late pollers
@@ -990,7 +990,7 @@ function startStreamAt(sess, startChunk, hops) {
       sess.retryTimer = setTimeout(function () { sess.retryTimer = null; maybeResumeUpstream(sess); }, 800);
     }
   });
-  if (typeof req.setTimeout === 'function') req.setTimeout(30000, function () { try { req.abort(); } catch (e) {} });
+  if (typeof req.setTimeout === 'function') req.setTimeout(30000, function () { if (!sess.upPaused) try { req.abort(); } catch (e) {} });
   sess.upReq = req;
   req.end();
 }
@@ -1078,8 +1078,13 @@ function pipeRemainderDirect(finalUrl, pos, end, res, req, hops) {
 function serveFromCache(req, res, sess) {
   sess.lastTouch = Date.now();
   sess.httpReqs++;
-  if (req.socket && typeof req.socket.setNoDelay === 'function') {
-    try { req.socket.setNoDelay(true); } catch (e) {}
+  // Never let Node's 2-minute idle socket timeout kill AVPlay while paused buffering on USB!
+  if (typeof req.setTimeout === 'function') { try { req.setTimeout(0); } catch (e) {} }
+  if (typeof res.setTimeout === 'function') { try { res.setTimeout(0); } catch (e) {} }
+  if (req.socket) {
+    if (typeof req.socket.setNoDelay === 'function') { try { req.socket.setNoDelay(true); } catch (e) {} }
+    if (typeof req.socket.setTimeout === 'function') { try { req.socket.setTimeout(0); } catch (e) {} }
+    if (typeof req.socket.setKeepAlive === 'function') { try { req.socket.setKeepAlive(true, 15000); } catch (e) {} }
   }
   if (sess.broken || (sess.fd === null && !sess.memSlots)) return pipeDirectRange(sess.finalUrl, req.headers.range, sess.contentType, res, 0);
   var total = sess.totalBytes;
@@ -1141,6 +1146,7 @@ function serveFromCache(req, res, sess) {
   var readingDisk = false;
   var SLICE = 262144;
   req.on('close', function () { done = true; });
+  res.on('close', function () { done = true; });
   res.on('error', function () { done = true; });
 
   function pump() {
@@ -1415,6 +1421,9 @@ var server = http.createServer(function (req, res) {
     try { send(res, 500, { error: String(e && e.message) }); } catch (e2) { /* already answered */ }
   }
 });
+// Disable Node 4's default 2-minute idle socket timeout so long 4K pauses never kill AVPlay's stream.
+if (typeof server.setTimeout === 'function') server.setTimeout(0);
+server.timeout = 0;
 
 function handle(req, res) {
   var url = require('url').parse(req.url, true);

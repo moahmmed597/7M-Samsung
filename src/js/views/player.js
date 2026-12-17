@@ -630,6 +630,9 @@ function PlayerView(opts) {
     scheduleHide();
   });
   videoEl.addEventListener('pause', () => {
+    pausedAt = Date.now();
+    clearTimeout(unstickTimer);
+    unstickTimer = null;
     if (!videoEl.ended && !isLive) tracker.onPause(frac());
     updatePlayBtn();
     if (!cleanLock) showControls();
@@ -1294,7 +1297,7 @@ function PlayerView(opts) {
   function reopenAt(pos) {
     showSpinner(true);
     toast(t('Reconectando ao vídeo...'));
-    pendingStart = Math.max(0, pos - 1) * 1000;
+    pendingStart = Math.max(0, pos) * 1000;
     lastResumeMs = pendingStart;
     if (recoveries >= 2 && cacheSid && mediaUrl) {
       cacheFallbackDone = true;
@@ -1361,8 +1364,38 @@ function PlayerView(opts) {
   }
 
   // ---------- Controles ----------
+  let pausedAt = 0;
+  let unstickTimer = null;
+  function resumePlay() {
+    const wasPausedMs = pausedAt ? Date.now() - pausedAt : 0;
+    pausedAt = 0;
+    const backSec = +store.settings().pauseRewindSec || 0;
+    if (backSec > 0 && wasPausedMs >= 4000 && !isLive && videoEl.currentTime > backSec) {
+      try {
+        videoEl.currentTime = Math.max(0, videoEl.currentTime - backSec);
+      } catch (e) {}
+    }
+    videoEl.play();
+    // Safety net after a long pause (>10s) with USB cache: if Samsung AVPlay's own firmware
+    // dropped its idle socket while paused and froze in PLAYING state, nudge-seek in place
+    // after 3s so AVPlay opens a fresh localhost socket straight into the cached USB buffer!
+    clearTimeout(unstickTimer);
+    if (cacheSid && wasPausedMs >= 10000 && !isLive) {
+      const startPos = videoEl.currentTime;
+      unstickTimer = setTimeout(() => {
+        unstickTimer = null;
+        if (!alive || videoEl.paused || seekTarget !== null) return;
+        if (Math.abs(videoEl.currentTime - startPos) < 0.05) {
+          try {
+            const d = videoEl.duration;
+            videoEl.currentTime = isFinite(d) && startPos + 0.1 < d - 1 ? startPos + 0.1 : startPos;
+          } catch (e) {}
+        }
+      }, 3000);
+    }
+  }
   function togglePlay() {
-    if (videoEl.paused) videoEl.play();
+    if (videoEl.paused) resumePlay();
     else videoEl.pause();
     if (!cleanLock) showControls();
   }
@@ -2389,7 +2422,7 @@ function PlayerView(opts) {
         return true;
       }
       if (k === KEY.PLAY) {
-        videoEl.play();
+        resumePlay();
         return true;
       }
       if (k === KEY.PAUSE) {
@@ -2433,7 +2466,7 @@ function PlayerView(opts) {
     }
     switch (k) {
       case KEY.PLAY:
-        videoEl.play();
+        resumePlay();
         showControls();
         return true;
       case KEY.PAUSE:
@@ -2554,6 +2587,7 @@ function PlayerView(opts) {
       pendingErr = null;
       stopCache();
       clearTimeout(undoSkipTimer);
+      clearTimeout(unstickTimer);
       if (errMenu) errMenu.close();
       clearInterval(timeTimer);
       destroyPreview();

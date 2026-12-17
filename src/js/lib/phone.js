@@ -185,7 +185,7 @@ export function start() {
     .then((r) => {
       applyInfo(r);
       // An old copy keeps running after an app update: ask it to quit (newer ones can), then start the new one.
-      if (svcVersion < 18) {
+      if (svcVersion < 19) {
         request(BASE + '/api/exit', 3000).then(
           () =>
             setTimeout(() => {

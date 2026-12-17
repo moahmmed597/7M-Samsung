@@ -1596,7 +1596,7 @@ export function SettingsView() {
           render();
         }, toggle(s.cacheUseUsb !== false))
       );
-      const cacheProbeRow = row(t('Testar cache 4K e armazenamento'), t('Verifica se o serviço da TV (v18), USB ou memória interna estão prontos'), '', () => {
+      const cacheProbeRow = row(t('Testar cache 4K e armazenamento'), t('Verifica se o serviço da TV (v19), USB ou memória interna estão prontos'), '', () => {
         if (probingCache) return;
         probingCache = true;
         const v = cacheProbeRow.querySelector('.value');
@@ -1668,6 +1668,9 @@ export function SettingsView() {
       const STEPS = [1, 3, 5, 10].map((n) => ({ id: n, label: t('{n} segundos', { n: n }) }));
       const stCur = STEPS.find((x) => x.id === (+s.seekStep || 10)) || STEPS[3];
       choose(t('Passo ao avançar e voltar'), t('Quanto cada toque nas setas pula; segurar a tecla acelera'), STEPS, 'seekStep', stCur.id, stCur.label);
+      const PAUSE_BACK = [{ id: 0, label: t('Desligado') }].concat([2, 3, 5, 10].map((n) => ({ id: n, label: t('{n} segundos', { n: n }) })));
+      const pbCur = PAUSE_BACK.find((x) => x.id === (+s.pauseRewindSec || 0)) || PAUSE_BACK[0];
+      choose(t('Voltar ao retomar da pausa'), t('Volta alguns segundos sozinho ao despausar (desligado por padrão)'), PAUSE_BACK, 'pauseRewindSec', pbCur.id, pbCur.label);
       const NIGHT = [
         { id: 'off', label: t('Desligado') },
         { id: 'dim', label: t('Escurecer') },
