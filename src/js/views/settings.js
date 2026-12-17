@@ -1242,30 +1242,64 @@ export function SettingsView() {
 
     if (page === 'c-appearance') {
       body.appendChild(h('div.set-section', { text: t('Estilo da interface') }));
+      const curLayout = theme.UI_LAYOUTS.find((x) => x.id === (s.uiLayout || 'cinema')) || theme.UI_LAYOUTS[0];
+      body.appendChild(
+        row(
+          t('Layout da interface'),
+          t('Escolha entre 7 formatos de tela diferentes (barra lateral, barra no topo, 16:9, compacto...)'),
+          t(curLayout.label),
+          () =>
+            menu(
+              t('Layout da interface'),
+              theme.UI_LAYOUTS.map((x) => ({
+                label: t(x.label),
+                sub: t(x.sub),
+                value: x.id,
+                checked: x.id === curLayout.id,
+              })),
+              {
+                onPick: (v) => {
+                  const prev = store.settings().uiLayout || 'cinema';
+                  store.saveSettings({ uiLayout: v });
+                  theme.applyLook(store.settings());
+                  if (prev === 'landscape' || v === 'landscape' || theme.isTopNavLayout({ uiLayout: prev }) !== theme.isTopNavLayout({ uiLayout: v })) {
+                    router.dropTab('home');
+                    router.dropTab('movies');
+                    router.dropTab('series');
+                    router.dropTab('discover');
+                    router.dropTab('collections');
+                  }
+                  render();
+                },
+              }
+            )
+        )
+      );
       const curStyle = theme.UI_STYLES.find((x) => x.id === (s.uiStyle || 'minimal')) || theme.UI_STYLES[0];
       body.appendChild(
         row(
           t('Visual geral do app'),
-          t('Escolha entre 12 estilos completos — troca na hora sem travar o controle'),
-          t(curStyle.label),
+          t('12 combinações de fundo e destaque — funciona em qualquer layout acima'),
+          s.themePicked ? t('Personalizado') : t(curStyle.label),
           () =>
             menu(
-              t('Estilo da interface'),
+              t('Visual geral do app'),
               theme.UI_STYLES.map((x) => ({
                 label: '● ' + t(x.label),
                 sub: t(x.sub),
                 value: x.id,
-                checked: x.id === curStyle.id,
+                checked: !s.themePicked && x.id === curStyle.id,
               })),
               {
                 onPick: (v) => {
-                  store.saveSettings({ uiStyle: v });
+                  store.saveSettings({ uiStyle: v, themePicked: false });
+                  theme.apply('graphite');
                   theme.applyLook(store.settings());
                   render();
                 },
               }
             ),
-          h('div.swatch', { style: { backgroundColor: curStyle.swatch } })
+          h('div.swatch', { style: { backgroundColor: s.themePicked ? (theme.THEMES.find((x) => x.id === s.theme) || curStyle).main || curStyle.swatch : curStyle.swatch } })
         )
       );
       body.appendChild(
@@ -1360,6 +1394,7 @@ export function SettingsView() {
               onPick: (v) => {
                 store.saveSettings({ theme: v, themePicked: true });
                 theme.apply(v);
+                theme.applyLook(store.settings());
                 render();
               },
             }

@@ -6523,7 +6523,23 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Cartões de fontes refinados": "Refined source cards",
     "Layout mais limpo para as fontes, selos 4K/HDR/Atmos e tamanhos": "Cleaner layout for streams, 4K/HDR/Atmos pills & file sizes",
     "Nomes dos pôsteres só no foco": "Poster titles on focus only",
-    "Estilo Apple TV+: mostra o nome do filme apenas no pôster selecionado": "Apple TV+ look: shows movie title only on the focused poster"
+    "Estilo Apple TV+: mostra o nome do filme apenas no pôster selecionado": "Apple TV+ look: shows movie title only on the focused poster",
+    "Layout da interface": "Interface layout",
+    "Escolha entre 7 formatos de tela diferentes (barra lateral, barra no topo, 16:9, compacto...)": "Choose from 7 distinct screen layouts (sidebar, top bar, 16:9 widescreen, compact...)",
+    "12 combinações de fundo e destaque — funciona em qualquer layout acima": "12 curated dark mood palettes — works with any layout above",
+    "Cinema Minimal (barra lateral)": "Cinema Minimal (floating sidebar)",
+    "Barra lateral flutuante, Hero equilibrado e pôsteres limpos (padrão)": "Floating sidebar, balanced Hero & clean portrait posters (default)",
+    "Apple TV+ (barra no topo)": "Apple TV+ (top pill bar)",
+    "Menu em cápsula no topo — 100% de largura para o Hero e os filmes": "Horizontal top pill menu — 100% full-width Hero & shelves",
+    "Spotlight Theater (Hero 80%)": "Spotlight Theater (80% Hero)",
+    "Estilo Netflix/PS5: filme em destaque quase em tela cheia": "Netflix/PS5 style: huge full-screen Hero with peeking shelf",
+    "Widescreen Cinema (16:9)": "Widescreen Cinema (16:9)",
+    "Estilo Infuse: cartões largos 16:9 com cenas reais dos filmes": "Infuse style: wide 16:9 cards with real movie backdrops",
+    "Pro Compact (mais filmes)": "Pro Compact (dense view)",
+    "Estilo Plex/Kodi: banner fino e 2,5 fileiras visíveis de imediato": "Plex/Kodi style: slim banner & 2.5 rows visible immediately",
+    "Editorial Center Stage": "Editorial Center Stage",
+    "Hero centralizado e simétrico com barra em cápsula no topo": "Centered symmetrical Hero with horizontal top pill bar",
+    "O layout clássico original do Stremio 7M": "The original classic Stremio 7M layout"
   };
 
   // src/js/lib/i18n-ar.js
@@ -8153,7 +8169,23 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Cartões de fontes refinados": "ترتيب بطاقات المصادر",
     "Layout mais limpo para as fontes, selos 4K/HDR/Atmos e tamanhos": "تنظيم أنظف للمصادر وشارات 4K/HDR/Atmos وأحجام الملفات",
     "Nomes dos pôsteres só no foco": "أسماء البوسترات عند التركيز فقط",
-    "Estilo Apple TV+: mostra o nome do filme apenas no pôster selecionado": "أسلوب Apple TV+: يظهر اسم الفيلم فقط على البوستر اللي واقف عليه"
+    "Estilo Apple TV+: mostra o nome do filme apenas no pôster selecionado": "أسلوب Apple TV+: يظهر اسم الفيلم فقط على البوستر اللي واقف عليه",
+    "Layout da interface": "شكل وتخطيط الواجهة",
+    "Escolha entre 7 formatos de tela diferentes (barra lateral, barra no topo, 16:9, compacto...)": "اختر من بين 7 أشكال وهياكل مختلفة (شريط جانبي، شريط علوي، كروت 16:9، مضغوط...)",
+    "12 combinações de fundo e destaque — funciona em qualquer layout acima": "12 ثيم لوني متكامل — تشتغل على أي شكل وتخطيط تختاره فوق",
+    "Cinema Minimal (barra lateral)": "سينمائي هادئ (شريط جانبي عائم)",
+    "Barra lateral flutuante, Hero equilibrado e pôsteres limpos (padrão)": "شريط جانبي عائم، هيرو متوازن وبوسترات نظيفة (الأساسي)",
+    "Apple TV+ (barra no topo)": "أبل تي في (شريط علوي)",
+    "Menu em cápsula no topo — 100% de largura para o Hero e os filmes": "قائمة كبسولة علوية — 100% عرض كامل للهيرو والأفلام بدون شريط جانبي",
+    "Spotlight Theater (Hero 80%)": "مسرح سينمائي (هيرو عملاق 80%)",
+    "Estilo Netflix/PS5: filme em destaque quase em tela cheia": "أسلوب Netflix/PS5: الفيلم يملأ أغلب الشاشة مع صف يطل من الأسفل",
+    "Widescreen Cinema (16:9)": "سينما عريضة (كروت 16:9)",
+    "Estilo Infuse: cartões largos 16:9 com cenas reais dos filmes": "أسلوب Infuse: كروت عريضة 16:9 بخلفيات الأفلام الحقيقية",
+    "Pro Compact (mais filmes)": "مضغوط احترافي (أفلام أكثر)",
+    "Estilo Plex/Kodi: banner fino e 2,5 fileiras visíveis de imediato": "أسلوب Plex/Kodi: هيرو نحيف يعرض صفّين ونصف من الأفلام فوراً",
+    "Editorial Center Stage": "هيرو متمركز (Editorial)",
+    "Hero centralizado e simétrico com barra em cápsula no topo": "هيرو متمركز بالوسط مع شريط تنقل علوي أنيق",
+    "O layout clássico original do Stremio 7M": "التخطيط الكلاسيكي الأصلي لتطبيق Stremio 7M"
   };
 
   // src/js/lib/i18n-es.js
@@ -10082,6 +10114,625 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     });
   }
 
+  // src/js/lib/theme.js
+  var THEMES = [{
+    id: "graphite",
+    label: "Grafite (escuro)",
+    main: "#2f5bd3",
+    light: "#e6e8ee",
+    pale: "#ffffff"
+  }, {
+    id: "purple",
+    label: "Roxo",
+    main: "#7b5bf5",
+    light: "#9d85ff",
+    pale: "#c9bbff"
+  }, {
+    id: "gold",
+    label: "Dourado",
+    main: "#c9961a",
+    light: "#e0b54a",
+    pale: "#f2dca0"
+  }, {
+    id: "teal",
+    label: "Verde-água",
+    main: "#14958c",
+    light: "#3fc9bf",
+    pale: "#a8ebe6"
+  }, {
+    id: "red",
+    label: "Vermelho",
+    main: "#d6334a",
+    light: "#f0596c",
+    pale: "#f7b8c1"
+  }, {
+    id: "blue",
+    label: "Azul",
+    main: "#2f6fe0",
+    light: "#5b93f5",
+    pale: "#b9d0fb"
+  }, {
+    id: "green",
+    label: "Verde",
+    main: "#2e9e57",
+    light: "#4fc27a",
+    pale: "#b6e8c8"
+  }, {
+    id: "pink",
+    label: "Rosa",
+    main: "#d43f8d",
+    light: "#ec6aae",
+    pale: "#f7bcdb"
+  }, {
+    id: "orange",
+    label: "Laranja",
+    main: "#e0661f",
+    light: "#f58c4c",
+    pale: "#fbcfae"
+  }, {
+    id: "cyan",
+    label: "Ciano",
+    main: "#1595b8",
+    light: "#3ec0e0",
+    pale: "#a9e5f4"
+  }, {
+    id: "indigo",
+    label: "Índigo",
+    main: "#4652d6",
+    light: "#6f7af0",
+    pale: "#c3c8fa"
+  }, {
+    id: "silver",
+    label: "Prata",
+    main: "#6f7a8c",
+    light: "#9aa5b8",
+    pale: "#d5dbe6"
+  }, {
+    id: "crimson",
+    label: "Carmim",
+    main: "#e6194b",
+    light: "#f25278",
+    pale: "#f9a8b8"
+  }, {
+    id: "emerald",
+    label: "Esmeralda",
+    main: "#059669",
+    light: "#10b981",
+    pale: "#6ee7b7"
+  }, {
+    id: "amber",
+    label: "Âmbar",
+    main: "#d97706",
+    light: "#f59e0b",
+    pale: "#fcd34d"
+  }, {
+    id: "violet",
+    label: "Violeta real",
+    main: "#6d28d9",
+    light: "#8b5cf6",
+    pale: "#c4b5fd"
+  }, {
+    id: "fuchsia",
+    label: "Fúcsia neon",
+    main: "#c026d3",
+    light: "#d946ef",
+    pale: "#f0abfc"
+  }, {
+    id: "rose",
+    label: "Rosa rubi",
+    main: "#e11d48",
+    light: "#f43f5e",
+    pale: "#fda4af"
+  }, {
+    id: "sky",
+    label: "Azul céu",
+    main: "#0284c7",
+    light: "#0ea5e9",
+    pale: "#7dd3fc"
+  }, {
+    id: "lime",
+    label: "Lima neon",
+    main: "#65a30d",
+    light: "#84cc16",
+    pale: "#bef264"
+  }, {
+    id: "slate",
+    label: "Ardósia",
+    main: "#475569",
+    light: "#64748b",
+    pale: "#94a3b8"
+  }, {
+    id: "netflix",
+    label: "Vermelho Netflix",
+    main: "#e50914",
+    light: "#ff3b47",
+    pale: "#ff999f"
+  }, {
+    id: "samsung",
+    label: "Azul Samsung",
+    main: "#1428a0",
+    light: "#2b50d6",
+    pale: "#8ea7ff"
+  }, {
+    id: "cyberpunk",
+    label: "Cyberpunk neon",
+    main: "#00c8d7",
+    light: "#00f0ff",
+    pale: "#a5faff"
+  }, {
+    id: "sunset",
+    label: "Pôr do sol",
+    main: "#ea580c",
+    light: "#f97316",
+    pale: "#fdba74"
+  }];
+  var UI_LAYOUTS = [{
+    id: "cinema",
+    label: "Cinema Minimal (barra lateral)",
+    sub: "Barra lateral flutuante, Hero equilibrado e pôsteres limpos (padrão)",
+    topNav: false
+  }, {
+    id: "topbar",
+    label: "Apple TV+ (barra no topo)",
+    sub: "Menu em cápsula no topo — 100% de largura para o Hero e os filmes",
+    topNav: true
+  }, {
+    id: "spotlight",
+    label: "Spotlight Theater (Hero 80%)",
+    sub: "Estilo Netflix/PS5: filme em destaque quase em tela cheia",
+    topNav: false
+  }, {
+    id: "landscape",
+    label: "Widescreen Cinema (16:9)",
+    sub: "Estilo Infuse: cartões largos 16:9 com cenas reais dos filmes",
+    topNav: true
+  }, {
+    id: "compact",
+    label: "Pro Compact (mais filmes)",
+    sub: "Estilo Plex/Kodi: banner fino e 2,5 fileiras visíveis de imediato",
+    topNav: false
+  }, {
+    id: "editorial",
+    label: "Editorial Center Stage",
+    sub: "Hero centralizado e simétrico com barra em cápsula no topo",
+    topNav: true
+  }, {
+    id: "classic",
+    label: "Classic 7M",
+    sub: "O layout clássico original do Stremio 7M",
+    topNav: false
+  }];
+  function isTopNavLayout(s) {
+    var id = s && s.uiLayout || "cinema";
+    var lay = UI_LAYOUTS.find(function (x) {
+      return x.id === id;
+    });
+    return !!(lay && lay.topNav);
+  }
+  var UI_STYLES = [{
+    id: "minimal",
+    label: "Cinema Minimal (Apple TV+)",
+    sub: "Obsidiana profunda, botões brancos limpos e foco suave (padrão)",
+    swatch: "#ffffff",
+    bg: "#050608",
+    bgRgb: "5,6,8",
+    panel: "rgba(10,12,17,0.92)",
+    modal: "#0e1118",
+    rail: "rgba(13,15,21,0.92)",
+    surface: "rgba(255,255,255,0.065)",
+    surfaceHi: "rgba(255,255,255,0.14)",
+    border: "rgba(255,255,255,0.13)",
+    accent: "#ffffff",
+    accentFg: "#080a0f",
+    accentSoft: "rgba(255,255,255,0.16)",
+    focusRing: "#ffffff",
+    aura: "rgba(255,255,255,0.07)",
+    buf: "rgba(110,231,183,0.48)",
+    usbBg: "rgba(52,211,153,0.16)",
+    usbFg: "#7ff0bf",
+    radius: 16
+  }, {
+    id: "oledgold",
+    label: "Midnight OLED Gold",
+    sub: "Preto puro OLED com dourado champagne suave para salas escuras",
+    swatch: "#e5b85c",
+    bg: "#000000",
+    bgRgb: "0,0,0",
+    panel: "rgba(8,8,10,0.94)",
+    modal: "#0b0b0e",
+    rail: "rgba(9,9,11,0.94)",
+    surface: "rgba(255,255,255,0.05)",
+    surfaceHi: "rgba(229,184,92,0.18)",
+    border: "rgba(229,184,92,0.22)",
+    accent: "#e5b85c",
+    accentFg: "#141005",
+    accentSoft: "rgba(229,184,92,0.22)",
+    focusRing: "#f4d58d",
+    aura: "rgba(229,184,92,0.12)",
+    buf: "rgba(229,184,92,0.46)",
+    usbBg: "rgba(229,184,92,0.18)",
+    usbFg: "#f4d58d",
+    radius: 14
+  }, {
+    id: "aurora",
+    label: "Aurora Modern",
+    sub: "Azul-noite moderno com halo suave e cartões bem arredondados",
+    swatch: "#3b82f6",
+    bg: "#070b14",
+    bgRgb: "7,11,20",
+    panel: "rgba(10,16,30,0.92)",
+    modal: "#0e1629",
+    rail: "rgba(11,17,32,0.92)",
+    surface: "rgba(148,176,255,0.08)",
+    surfaceHi: "rgba(59,130,246,0.24)",
+    border: "rgba(148,176,255,0.18)",
+    accent: "#3b82f6",
+    accentFg: "#ffffff",
+    accentSoft: "rgba(59,130,246,0.26)",
+    focusRing: "#bfdbfe",
+    aura: "rgba(59,130,246,0.20)",
+    buf: "rgba(52,211,153,0.50)",
+    usbBg: "rgba(52,211,153,0.16)",
+    usbFg: "#6ee7b7",
+    radius: 18
+  }, {
+    id: "crimson",
+    label: "Crimson Theater",
+    sub: "Carvão escuro com vermelho cinema marcante e foco preciso",
+    swatch: "#e50914",
+    bg: "#08080a",
+    bgRgb: "8,8,10",
+    panel: "rgba(14,12,14,0.93)",
+    modal: "#141114",
+    rail: "rgba(14,12,14,0.93)",
+    surface: "rgba(255,255,255,0.06)",
+    surfaceHi: "rgba(229,9,20,0.24)",
+    border: "rgba(255,255,255,0.12)",
+    accent: "#e50914",
+    accentFg: "#ffffff",
+    accentSoft: "rgba(229,9,20,0.28)",
+    focusRing: "#ff525c",
+    aura: "rgba(229,9,20,0.16)",
+    buf: "rgba(255,107,115,0.45)",
+    usbBg: "rgba(229,9,20,0.20)",
+    usbFg: "#ff8a90",
+    radius: 10
+  }, {
+    id: "emerald",
+    label: "Emerald Velvet",
+    sub: "Verde-floresta profundo com brilho esmeralda calmo e elegante",
+    swatch: "#10b981",
+    bg: "#040b08",
+    bgRgb: "4,11,8",
+    panel: "rgba(7,17,13,0.93)",
+    modal: "#0a1813",
+    rail: "rgba(8,18,14,0.92)",
+    surface: "rgba(167,243,208,0.06)",
+    surfaceHi: "rgba(16,185,129,0.22)",
+    border: "rgba(110,231,183,0.18)",
+    accent: "#10b981",
+    accentFg: "#03150e",
+    accentSoft: "rgba(16,185,129,0.24)",
+    focusRing: "#6ee7b7",
+    aura: "rgba(16,185,129,0.16)",
+    buf: "rgba(110,231,183,0.52)",
+    usbBg: "rgba(16,185,129,0.20)",
+    usbFg: "#6ee7b7",
+    radius: 16
+  }, {
+    id: "amethyst",
+    label: "Royal Amethyst",
+    sub: "Veludo cósmico com violeta suave inspirado no Stremio clássico",
+    swatch: "#8b5cf6",
+    bg: "#080612",
+    bgRgb: "8,6,18",
+    panel: "rgba(14,11,28,0.92)",
+    modal: "#141026",
+    rail: "rgba(14,11,28,0.92)",
+    surface: "rgba(196,181,253,0.07)",
+    surfaceHi: "rgba(139,92,246,0.24)",
+    border: "rgba(196,181,253,0.18)",
+    accent: "#8b5cf6",
+    accentFg: "#ffffff",
+    accentSoft: "rgba(139,92,246,0.26)",
+    focusRing: "#ddd6fe",
+    aura: "rgba(139,92,246,0.20)",
+    buf: "rgba(167,139,250,0.48)",
+    usbBg: "rgba(139,92,246,0.22)",
+    usbFg: "#c4b5fd",
+    radius: 16
+  }, {
+    id: "nord",
+    label: "Nordic Frost",
+    sub: "Ardósia fria escandinava com azul-gelo limpo e arejado",
+    swatch: "#38bdf8",
+    bg: "#0b1017",
+    bgRgb: "11,16,23",
+    panel: "rgba(15,22,31,0.92)",
+    modal: "#131c28",
+    rail: "rgba(15,22,31,0.92)",
+    surface: "rgba(186,230,253,0.07)",
+    surfaceHi: "rgba(56,189,248,0.22)",
+    border: "rgba(186,230,253,0.17)",
+    accent: "#38bdf8",
+    accentFg: "#061520",
+    accentSoft: "rgba(56,189,248,0.24)",
+    focusRing: "#bae6fd",
+    aura: "rgba(56,189,248,0.16)",
+    buf: "rgba(125,211,252,0.48)",
+    usbBg: "rgba(56,189,248,0.18)",
+    usbFg: "#7dd3fc",
+    radius: 16
+  }, {
+    id: "amber",
+    label: "Warm Amber Cinema",
+    sub: "Café escuro acolhedor com luz âmbar quente para assistir à noite",
+    swatch: "#f59e0b",
+    bg: "#0b0806",
+    bgRgb: "11,8,6",
+    panel: "rgba(19,14,10,0.93)",
+    modal: "#18120d",
+    rail: "rgba(18,13,10,0.93)",
+    surface: "rgba(253,230,138,0.06)",
+    surfaceHi: "rgba(245,158,11,0.22)",
+    border: "rgba(252,211,77,0.19)",
+    accent: "#f59e0b",
+    accentFg: "#1a1002",
+    accentSoft: "rgba(245,158,11,0.24)",
+    focusRing: "#fde68a",
+    aura: "rgba(245,158,11,0.15)",
+    buf: "rgba(251,191,36,0.46)",
+    usbBg: "rgba(245,158,11,0.20)",
+    usbFg: "#fcd34d",
+    radius: 15
+  }, {
+    id: "rose",
+    label: "Velvet Rose",
+    sub: "Ameixa escura sofisticada com destaque rosa-rubi moderno",
+    swatch: "#f43f5e",
+    bg: "#0b060a",
+    bgRgb: "11,6,10",
+    panel: "rgba(19,11,17,0.93)",
+    modal: "#180e16",
+    rail: "rgba(18,10,16,0.92)",
+    surface: "rgba(253,164,175,0.065)",
+    surfaceHi: "rgba(244,63,94,0.22)",
+    border: "rgba(253,164,175,0.18)",
+    accent: "#f43f5e",
+    accentFg: "#ffffff",
+    accentSoft: "rgba(244,63,94,0.26)",
+    focusRing: "#fecdd3",
+    aura: "rgba(244,63,94,0.17)",
+    buf: "rgba(251,113,133,0.46)",
+    usbBg: "rgba(244,63,94,0.20)",
+    usbFg: "#fda4af",
+    radius: 16
+  }, {
+    id: "cyber",
+    label: "Cyber Neon",
+    sub: "Noite elétrica com contornos ciano nítidos e barra futurista",
+    swatch: "#06b6d4",
+    bg: "#04070e",
+    bgRgb: "4,7,14",
+    panel: "rgba(7,14,26,0.93)",
+    modal: "#091324",
+    rail: "rgba(7,14,26,0.93)",
+    surface: "rgba(103,232,249,0.065)",
+    surfaceHi: "rgba(6,182,212,0.24)",
+    border: "rgba(34,211,238,0.24)",
+    accent: "#06b6d4",
+    accentFg: "#031318",
+    accentSoft: "rgba(6,182,212,0.26)",
+    focusRing: "#67e8f9",
+    aura: "rgba(6,182,212,0.20)",
+    buf: "rgba(34,211,238,0.50)",
+    usbBg: "rgba(6,182,212,0.22)",
+    usbFg: "#67e8f9",
+    radius: 12
+  }, {
+    id: "monochrome",
+    label: "Pure Monochrome OLED",
+    sub: "Preto puro e prata minimalista — foco 100% na arte do filme",
+    swatch: "#d4d4d8",
+    bg: "#000000",
+    bgRgb: "0,0,0",
+    panel: "rgba(10,10,10,0.94)",
+    modal: "#0e0e10",
+    rail: "rgba(10,10,10,0.94)",
+    surface: "rgba(255,255,255,0.055)",
+    surfaceHi: "rgba(255,255,255,0.16)",
+    border: "rgba(255,255,255,0.15)",
+    accent: "#e4e4e7",
+    accentFg: "#09090b",
+    accentSoft: "rgba(255,255,255,0.18)",
+    focusRing: "#ffffff",
+    aura: "rgba(255,255,255,0.05)",
+    buf: "rgba(228,228,231,0.44)",
+    usbBg: "rgba(255,255,255,0.14)",
+    usbFg: "#f4f4f5",
+    radius: 12
+  }, {
+    id: "classic",
+    label: "Classic 7M",
+    sub: "O visual clássico original do Stremio 7M",
+    swatch: "#2f5bd3",
+    classic: true
+  }];
+  var SHAPES = [{
+    id: "rounded",
+    label: "Arredondado"
+  }, {
+    id: "square",
+    label: "Reto"
+  }, {
+    id: "soft",
+    label: "Bem redondo"
+  }];
+  var SIZES = [{
+    id: "small",
+    label: "Pequeno"
+  }, {
+    id: "medium",
+    label: "Médio"
+  }, {
+    id: "large",
+    label: "Grande"
+  }];
+  var FOCUS = [{
+    id: "glow",
+    label: "Contorno e aumento"
+  }, {
+    id: "outline",
+    label: "Só contorno"
+  }, {
+    id: "lift",
+    label: "Só aumento"
+  }];
+  var BACKGROUNDS = [{
+    id: "default",
+    label: "Escuro (padrão)"
+  }, {
+    id: "oled",
+    label: "Preto puro (OLED)"
+  }, {
+    id: "glow",
+    label: "Escuro com brilho da cor"
+  }];
+  var FONTS = [{
+    id: "samsung",
+    label: "Samsung (da TV)"
+  }, {
+    id: "montserrat",
+    label: "Montserrat (Kai)"
+  }];
+  function buildUiStyleCss(st, bgMode, customTheme) {
+    var isOled = bgMode === "oled";
+    var bg = isOled ? "#000000" : st.bg;
+    var bgRgb = isOled ? "0,0,0" : st.bgRgb;
+    var r = st.radius;
+    var accent = customTheme ? customTheme.main : st.accent;
+    var accentFg = customTheme ? "#ffffff" : st.accentFg;
+    var focusRing = customTheme ? customTheme.light : st.focusRing;
+    var accentSoft = customTheme ? "rgba(" + rgb(customTheme.main) + ",0.26)" : st.accentSoft;
+    var surfaceHi = customTheme ? "rgba(" + rgb(customTheme.main) + ",0.24)" : st.surfaceHi;
+    var aura = customTheme ? "rgba(" + rgb(customTheme.main) + ",0.18)" : st.aura;
+    var viewBg = isOled ? "#000000" : "radial-gradient(1250px 720px at 82% -8%, " + aura + ", rgba(" + bgRgb + ",0) 62%), " + bg;
+    return ["html, body { background: " + bg + "; }", ".view:not(.player):not(.reader):not(.listen):not(.bk-view) { background: " + viewBg + "; }", ".hero-shade-left { background: linear-gradient(to right, " + bg + " 22%, rgba(" + bgRgb + ",0.84) 48%, rgba(" + bgRgb + ",0) 100%); }", ".hero-shade-bottom { background: linear-gradient(to top, " + bg + " 4%, rgba(" + bgRgb + ",0) 100%); }", ".details-shade { background: linear-gradient(to right, " + bg + " 24%, rgba(" + bgRgb + ",0.74) 55%, rgba(" + bgRgb + ",0.38) 100%); }", ".details-panel { background: " + st.panel + "; border-left: 1px solid " + st.border + "; }", '[dir="rtl"] .details-panel { border-left: 0; border-right: 1px solid ' + st.border + "; }", ".franchise-head .fh-shade { background: linear-gradient(to right, " + bg + " 18%, rgba(" + bgRgb + ",0.64) 55%, rgba(" + bgRgb + ",0.16)), linear-gradient(to top, " + bg + ", rgba(" + bgRgb + ",0) 60%); }", ".sidebar { background: " + st.rail + "; border-right: 1px solid " + st.border + "; }", '[dir="rtl"] .sidebar { border-right: 0; border-left: 1px solid ' + st.border + "; }", "body.layout-topnav .sidebar { background: " + st.rail + "; border: 1px solid " + st.border + "; }", ".sidebar .nav-ico { background: " + st.surface + "; border-color: " + st.border + "; }", ".sidebar .tab.active .nav-ico { background: " + accentSoft + "; border-color: " + focusRing + "; color: " + focusRing + "; }", ".sidebar .tab.focused .nav-ico { background: " + accent + "; color: " + accentFg + "; border-color: " + focusRing + "; }", ".sidebar.open .tab.focused { background: " + surfaceHi + "; border-radius: 16px; }", "body.layout-topnav .sidebar .tab.active { background: " + accentSoft + "; color: #ffffff; border-color: " + focusRing + "; }", "body.layout-topnav .sidebar .tab.focused, body.layout-topnav .sidebar .tab.active.focused { background: " + accent + "; color: " + accentFg + "; border-color: " + focusRing + "; }", ".btn { background: " + st.surface + "; border: 1px solid " + st.border + "; }", ".btn.primary { background: " + accent + "; color: " + accentFg + "; border-color: transparent; }", ".btn.focused, .btn.primary.focused, .chip.focused, .rail-item.focused, .profile-chip.focused { background: " + accent + "; color: " + accentFg + "; border-color: " + focusRing + "; box-shadow: 0 10px 28px rgba(0,0,0,0.55); }", ".chip { background: " + st.surface + "; border: 1px solid " + st.border + "; }", ".chip.active { background: " + accentSoft + "; border-color: " + focusRing + "; color: #ffffff; }", ".chip.primary-chip { background: " + accent + "; color: " + accentFg + "; border-color: transparent; }", ".card .poster-wrap, .coll-tile .ct-art { border-radius: " + r + "px; border-width: 2px; border-color: " + st.border + "; background: " + st.surface + "; }", ".card.focused .poster-wrap, .coll-tile.focused .ct-art { border-color: " + focusRing + "; box-shadow: 0 12px 32px rgba(0,0,0,0.65); }", ".card .progress i, .coll-tile .ct-bar, .p-bar .pos, .load-bar i, .hero-dots span.on, .resume-bar i { background: " + accent + "; }", ".p-bar.has-usb .buf { background: " + st.buf + "; }", ".ui-usb-pill .p-buf-badge { background: " + st.usbBg + "; color: " + st.usbFg + "; border-color: " + st.border + "; }", ".set-row { background: " + st.surface + "; border: 1px solid " + st.border + "; border-radius: " + r + "px; }", ".set-row.focused, .episode.focused { background: " + surfaceHi + "; border-color: " + focusRing + "; }", ".stream { background: " + st.surface + "; border: 1px solid " + st.border + "; border-radius: " + r + "px; }", ".stream.focused { background: " + surfaceHi + "; border-color: " + focusRing + "; }", ".modal-box { background: " + st.modal + "; border: 1px solid " + st.border + "; border-radius: 24px; box-shadow: 0 24px 64px rgba(0,0,0,0.82); }", ".opt.focused { background: " + surfaceHi + "; border-left-color: " + accent + "; }", '[dir="rtl"] .opt.focused { border-right-color: ' + accent + "; }", ".toast { background: " + st.modal + "; border: 1px solid " + st.border + "; border-radius: 999px; box-shadow: 0 16px 40px rgba(0,0,0,0.78); }", ".resume-card { background: " + st.modal + "; border: 1px solid " + st.border + "; border-radius: 20px; }", ".toggle.on { background: " + accent + "; }", ".toggle.on i { background: " + accentFg + "; }", ".spinner { border-top-color: " + accent + "; }", ".home-search { background: " + st.panel + "; border: 1px solid " + st.border + "; }", ".home-search.focused { background: " + accent + "; color: " + accentFg + "; border-color: " + focusRing + "; }", ".p-age { border-left-color: " + accent + "; }", '[dir="rtl"] .p-age { border-right-color: ' + accent + "; }",
+    // Always preserve Samsung AVPlay hardware video transparency!
+    "html.av-playing, html.av-playing body, html.av-playing .view.player { background: transparent !important; }"].join("\n");
+  }
+  function syncNavBars(topNav) {
+    var bars = document.querySelectorAll(".sidebar");
+    for (var i = 0; i < bars.length; i++) {
+      var side = bars[i];
+      var sn = side.querySelector(".side-nav");
+      if (topNav) {
+        side.removeAttribute("data-vertical");
+        side.classList.remove("open");
+        if (sn) {
+          sn.removeAttribute("data-scroll-y");
+          sn.setAttribute("data-scroll-x", "");
+          sn.setAttribute("data-pad", "48");
+        }
+      } else {
+        side.setAttribute("data-vertical", "");
+        if (sn) {
+          sn.removeAttribute("data-scroll-x");
+          sn.setAttribute("data-scroll-y", "");
+          sn.setAttribute("data-pad-y", "90");
+        }
+      }
+    }
+  }
+  function applyUiStyle(s) {
+    var layoutId = s.uiLayout || "cinema";
+    var styleId = s.uiStyle || "minimal";
+    var st = UI_STYLES.find(function (x) {
+      return x.id === styleId;
+    }) || UI_STYLES[0];
+    var old = document.getElementById("ui-style-css");
+    var b = document.body;
+    if (layoutId === "classic" || st.classic) {
+      if (old) old.parentNode.removeChild(old);
+      b.classList.remove("ui-modern");
+      return;
+    }
+    b.classList.add("ui-modern");
+    var bgMode = s.bgStyle || (s.oled ? "oled" : "default");
+    var customTheme = s.themePicked ? THEMES.find(function (x) {
+      return x.id === s.theme;
+    }) : null;
+    var el = old;
+    if (!el) {
+      el = document.createElement("style");
+      el.id = "ui-style-css";
+      document.head.appendChild(el);
+    }
+    el.textContent = buildUiStyleCss(st, bgMode, customTheme);
+  }
+  function applyLook(s) {
+    document.body.classList.toggle("font-samsung", (s.appFont || "samsung") === "samsung");
+    var b = document.body;
+    var set2 = function set2(prefix, value, all3) {
+      return all3.forEach(function (x) {
+        return b.classList.toggle(prefix + x.id, x.id === value);
+      });
+    };
+    set2("shape-", s.cardShape || "rounded", SHAPES);
+    set2("cards-", s.cardSize || "medium", SIZES);
+    set2("focus-", s.focusStyle || "glow", FOCUS);
+    var layoutId = s.uiLayout || "cinema";
+    set2("layout-", layoutId, UI_LAYOUTS);
+    var topNav = isTopNavLayout(s);
+    b.classList.toggle("layout-topnav", topNav);
+    syncNavBars(topNav);
+    var bg = s.bgStyle || (s.oled ? "oled" : "default");
+    b.classList.toggle("oled", bg === "oled");
+    b.classList.toggle("bg-glow", bg === "glow");
+    b.classList.toggle("glow-on", s.posterGlow === true);
+    b.classList.toggle("ui-circle-search", s.uiCircleSearch !== false);
+    b.classList.toggle("ui-float-rail", !topNav && s.uiFloatRail !== false);
+    b.classList.toggle("ui-usb-pill", s.uiUsbPill !== false);
+    b.classList.toggle("ui-clean-sources", s.uiCleanSources !== false);
+    b.classList.toggle("ui-quiet-titles", s.uiQuietTitles === true);
+    applyUiStyle(s);
+    var z = (+s.uiScale || 100) / 100;
+    b.style.zoom = z === 1 ? "" : String(z);
+    b.style.width = z === 1 ? "" : Math.round(1920 / z) + "px";
+    b.style.height = z === 1 ? "" : Math.round(1080 / z) + "px";
+  }
+  var BASE = THEMES[0];
+  function rgb(hex) {
+    var n = parseInt(hex.slice(1), 16);
+    return [n >> 16 & 255, n >> 8 & 255, n & 255].join(",");
+  }
+  function recolor(css, th) {
+    var swap = [[BASE.main, th.main], [BASE.light, th.light], [BASE.pale, th.pale], ["rgba(" + rgb(BASE.main) + ",", "rgba(" + rgb(th.main) + ","], ["rgba(" + rgb(BASE.light) + ",", "rgba(" + rgb(th.light) + ","]];
+    swap.forEach(function (p) {
+      css = css.split(p[0]).join(p[1]).split(p[0].toUpperCase()).join(p[1]);
+    });
+    return css;
+  }
+  function apply2(id) {
+    var old = document.getElementById("theme-css");
+    if (old) old.parentNode.removeChild(old);
+    var th = THEMES.find(function (x2) {
+      return x2.id === id;
+    });
+    if (!th || th === BASE) return;
+    var x = new XMLHttpRequest();
+    x.open("GET", (window.__KAI_BASE__ || "") + "app.css");
+    x.onload = function () {
+      if (x.status !== 200) return;
+      var style = document.createElement("style");
+      style.id = "theme-css";
+      style.textContent = recolor(x.responseText, th);
+      var uiEl = document.getElementById("ui-style-css");
+      if (uiEl && uiEl.parentNode) uiEl.parentNode.insertBefore(style, uiEl);else document.head.appendChild(style);
+    };
+    x.send();
+  }
+
   // src/js/ui.js
   var toastTimer = null;
   function toast(msg, ms) {
@@ -10395,8 +11046,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     tick();
     var timer2 = setInterval(tick, 2e4);
     var side = null;
+    var topNav = isTopNavLayout(settings());
     var open2 = function open2() {
-      return side && keyed && side.classList.add("open");
+      return side && keyed && !document.body.classList.contains("layout-topnav") && side.classList.add("open");
     };
     var closeSoon = function closeSoon() {
       return setTimeout(function () {
@@ -10409,9 +11061,12 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     });
     side = h("div.sidebar", {
       "data-group": "",
-      "data-vertical": "",
+      "data-vertical": topNav ? null : "",
       "data-scroll-stop": ""
-    }, [profileButton(onTab), h("div.side-nav", {
+    }, [profileButton(onTab), h("div.side-nav", topNav ? {
+      "data-scroll-x": "",
+      "data-pad": "48"
+    } : {
       "data-scroll-y": "",
       "data-pad-y": "90"
     }, tabs2.map(function (tab) {
@@ -10516,8 +11171,11 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   function card(item2, opts) {
     var o = opts || {};
     var wrap = h("div.poster-wrap");
-    var plain3 = o.wide ? smallBackground(o.image || item2.background || item2.poster) : smallPoster(item2.poster);
-    var rated = o.wide ? null : ratedPoster(item2.id || item2.imdb_id, settings().rpdbKey);
+    var landMode = !o.wide && !o.overlay && settings().uiLayout === "landscape" && (item2.background || /^tt\d+/.test(String(item2.id || item2.imdb_id || "")));
+    var imdbBg = /^tt\d+/.test(String(item2.id || item2.imdb_id || "")) ? "https://images.metahub.space/background/medium/" + String(item2.id || item2.imdb_id) + "/img" : "";
+    var plain3 = o.wide ? smallBackground(o.image || item2.background || item2.poster) : landMode ? smallBackground(item2.background || imdbBg || item2.poster) : smallPoster(item2.poster);
+    var landFallback = landMode ? smallPoster(item2.poster) : "";
+    var rated = o.wide || landMode ? null : ratedPoster(item2.id || item2.imdb_id, settings().rpdbKey);
     var src = rated || plain3;
     if (src) {
       var im = h("img", {
@@ -10527,6 +11185,10 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       im.onerror = function () {
         if (rated && plain3 && im.src.indexOf(plain3) < 0) {
           im.src = plain3;
+          return;
+        }
+        if (landFallback && im.src.indexOf(landFallback) < 0) {
+          im.src = landFallback;
           return;
         }
         if (o.fallback && im.src.indexOf(o.fallback) < 0) {
@@ -10571,7 +11233,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     };
     return h("div.card", {
       focusable: true,
-      cls: (o.wide ? "wide" : "") + (o.overlay ? " cw" : ""),
+      cls: (o.wide ? "wide" : landMode ? "land-card" : "") + (o.overlay ? " cw" : ""),
       onSelect: o.onSelect,
       onFocus: onFocus
     }, [glow, wrap, h("div.name", {
@@ -10606,7 +11268,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   function fetchUrl(url2) {
     return "http://127.0.0.1:" + PORT + "/api/fetch?url=" + encodeURIComponent(url2);
   }
-  var BASE = "http://127.0.0.1:" + PORT;
+  var BASE2 = "http://127.0.0.1:" + PORT;
   var ENTER = 13;
   var last = 0;
   var started = false;
@@ -10655,13 +11317,13 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   }
   function nowPlaying(state) {
     var x = new XMLHttpRequest();
-    x.open("POST", BASE + "/api/state");
+    x.open("POST", BASE2 + "/api/state");
     x.onerror = function () {};
     x.send(JSON.stringify(state || null));
   }
   function browse(data) {
     var x = new XMLHttpRequest();
-    x.open("POST", BASE + "/api/browse");
+    x.open("POST", BASE2 + "/api/browse");
     x.onerror = function () {};
     x.send(JSON.stringify(data));
   }
@@ -10696,7 +11358,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   }
   function poll(wait2) {
     setTimeout(function () {
-      request2(BASE + "/api/events?since=" + last, 35e3).then(function (r) {
+      request2(BASE2 + "/api/events?since=" + last, 35e3).then(function (r) {
         if (r) {
           (r.events || []).forEach(handle);
           last = r.last || last;
@@ -10750,24 +11412,24 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   function start() {
     if (started) return;
     started = true;
-    request2(BASE + "/api/info", 3e3).then(function (r) {
+    request2(BASE2 + "/api/info", 3e3).then(function (r) {
       applyInfo(r);
       if (svcVersion < 20) {
-        request2(BASE + "/api/exit", 3e3).then(function () {
+        request2(BASE2 + "/api/exit", 3e3).then(function () {
           return setTimeout(function () {
             startService();
             setTimeout(function () {
-              return request2(BASE + "/api/info", 4e3).then(applyInfo).catch(function () {});
+              return request2(BASE2 + "/api/info", 4e3).then(applyInfo).catch(function () {});
             }, 5e3);
           }, 1500);
         }, function () {});
       }
     }).catch(function () {
       setTimeout(function () {
-        request2(BASE + "/api/info", 4e3).then(applyInfo).catch(function () {
+        request2(BASE2 + "/api/info", 4e3).then(applyInfo).catch(function () {
           startService();
           setTimeout(function () {
-            return request2(BASE + "/api/info", 4e3).then(applyInfo).catch(function () {});
+            return request2(BASE2 + "/api/info", 4e3).then(applyInfo).catch(function () {});
           }, 5e3);
         });
       }, 15e3);
@@ -10777,7 +11439,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   }
   function info2() {
     var get5 = function get5() {
-      return request2(BASE + "/api/info", 4e3).then(function (r) {
+      return request2(BASE2 + "/api/info", 4e3).then(function (r) {
         applyInfo(r);
         return r && r.ip ? {
           ip: r.ip,
@@ -13094,7 +13756,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   }
 
   // src/js/lib/substyle.js
-  var FONTS = [{
+  var FONTS2 = [{
     id: "nata",
     label: "Nata Sans (padrão Kai)",
     css: "'Nata Sans', 'Montserrat', sans-serif"
@@ -13180,7 +13842,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     bottom: 200,
     webos: 2
   }];
-  var SIZES = [70, 85, 100, 115, 130, 150];
+  var SIZES2 = [70, 85, 100, 115, 130, 150];
   var BASE_PX = 64;
   var SHADOWS = {
     kai: "-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 2px 2px 3px rgba(0,0,0,0.9)",
@@ -13194,8 +13856,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       return x.id === id;
     }) || list5[0];
   }
-  function apply2(el, s) {
-    var font = find(FONTS, s.subtitleFont);
+  function apply3(el, s) {
+    var font = find(FONTS2, s.subtitleFont);
     var pos = find(POSITIONS, s.subtitlePosition);
     el.style.fontFamily = font.css;
     el.style.fontSize = Math.round(BASE_PX * ((s.subtitleSize || 100) / 100)) + "px";
@@ -13240,7 +13902,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   }
   function labels(s) {
     return {
-      font: find(FONTS, s.subtitleFont).label,
+      font: find(FONTS2, s.subtitleFont).label,
       style: find(STYLES, s.subtitleStyle).label,
       color: find(COLORS2, s.subtitleColor).label,
       position: find(POSITIONS, s.subtitlePosition).label
@@ -15425,7 +16087,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   }
 
   // src/js/api/seekr.js
-  var BASE2 = "https://api.seekr.tv";
+  var BASE3 = "https://api.seekr.tv";
   function key2() {
     return (settings().seekrKey || "").trim();
   }
@@ -15497,7 +16159,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         "X-API-Key": k
       }
     };
-    return viaService(BASE2 + "/sprites?" + q2.join("&"), opts, false).then(function (r) {
+    return viaService(BASE3 + "/sprites?" + q2.join("&"), opts, false).then(function (r) {
       if (!r || !r.vtt_url) return [];
       var vtt = r.vtt_url + (r.vtt_url.indexOf("?") >= 0 ? "&" : "?") + "st=1";
       return viaService(vtt, {
@@ -15936,7 +16598,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     statsEl.style.display = "none";
     var el = h("div.view.player", null, [videoNode, nightEl, subsEl, statsEl, overlay2, clockEl, skipBox, undoSkipBox, upNextBox, postBox, spinner, msgEl, ageEl]);
     var renderer = Renderer(subsEl);
-    apply2(subsEl, settings2);
+    apply3(subsEl, settings2);
     var FITS = [{
       id: "original",
       label: "Original"
@@ -18309,7 +18971,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           var next = saveSettings({
             subtitleSize: v
           });
-          apply2(subsEl, next);
+          apply3(subsEl, next);
           if (currentSub.kind === "embedded") applyNative(mediaId(), next);
         }
       });
@@ -20318,7 +20980,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   }
 
   // src/js/views/bookReader.js
-  var SIZES2 = [24, 27, 30, 34, 38, 44];
+  var SIZES3 = [24, 27, 30, 34, 38, 44];
   var PAPERS = [{
     id: "paper",
     label: "Papel",
@@ -20345,7 +21007,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     var token = 0;
     var alive = true;
     var s0 = settings();
-    var size = SIZES2.indexOf(s0.bookFont) >= 0 ? s0.bookFont : 30;
+    var size = SIZES3.indexOf(s0.bookFont) >= 0 ? s0.bookFont : 30;
     var paper = paperNow();
     var spread = s0.bookSpread !== false;
     var book = Paper({
@@ -20435,10 +21097,10 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       show3(Math.floor(share * book.count));
     }
     function setSize(d) {
-      var i = Math.max(0, Math.min(SIZES2.length - 1, SIZES2.indexOf(size) + d));
-      if (SIZES2[i] === size) return;
+      var i = Math.max(0, Math.min(SIZES3.length - 1, SIZES3.indexOf(size) + d));
+      if (SIZES3[i] === size) return;
       relayout(function () {
-        size = SIZES2[i];
+        size = SIZES3[i];
         saveSettings({
           bookFont: size
         });
@@ -20527,7 +21189,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         value: "spread"
       }], {
         onPick: function onPick(v) {
-          if (v === "mark") markMenu();else if (v === "marks") marksMenu();else if (v === "size") menu(t("Tamanho do texto"), SIZES2.map(function (x) {
+          if (v === "mark") markMenu();else if (v === "marks") marksMenu();else if (v === "size") menu(t("Tamanho do texto"), SIZES3.map(function (x) {
             return {
               label: String(x),
               value: x,
@@ -20535,7 +21197,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
             };
           }), {
             onPick: function onPick(x) {
-              return setSize(SIZES2.indexOf(x) - SIZES2.indexOf(size));
+              return setSize(SIZES3.indexOf(x) - SIZES3.indexOf(size));
             }
           });else if (v === "paper") menu(t("Cor do papel"), PAPERS.map(function (p) {
             return {
@@ -21256,7 +21918,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var STUDIO_LIST = ["MAPPA", "Madhouse", "ufotable", "Kyoto Animation", "Bones", "Wit Studio", "Production I.G", "Sunrise", "Trigger", "CloverWorks", "A-1 Pictures", "Toei Animation", "Studio Pierrot", "David Production", "TMS Entertainment", "P.A. Works", "J.C.Staff", "Studio Ghibli"];
   var GENRE_LIST = [["Action", "Ação", 'genre: "Action"'], ["Adventure", "Aventura", 'genre: "Adventure"'], ["Comedy", "Comédia", 'genre: "Comedy"'], ["Drama", "Drama", 'genre: "Drama"'], ["Fantasy", "Fantasia", 'genre: "Fantasy"'], ["Horror", "Terror", 'genre: "Horror"'], ["Mahou Shoujo", null, 'genre: "Mahou Shoujo"'], ["Mecha", "Mecha", 'genre: "Mecha"'], ["Music", "Música", 'genre: "Music"'], ["Mystery", "Mistério", 'genre: "Mystery"'], ["Psychological", "Psicológico", 'genre: "Psychological"'], ["Romance", "Romance", 'genre: "Romance"'], ["Sci-Fi", "Ficção científica", 'genre: "Sci-Fi"'], ["Slice of Life", "Cotidiano", 'genre: "Slice of Life"'], ["Sports", "Esportes", 'genre: "Sports"'], ["Supernatural", "Sobrenatural", 'genre: "Supernatural"'], ["Suspense", null, 'genre: "Thriller"']];
   var DEMOGRAPHICS = [["Shounen", null, 'tag: "Shounen"'], ["Seinen", null, 'tag: "Seinen"'], ["Shoujo", null, 'tag: "Shoujo"'], ["Josei", null, 'tag: "Josei"'], ["Kids", "Infantil", 'tag: "Kids"']];
-  var THEMES = [["Isekai", null, 'tag: "Isekai"'], ["Reincarnation", null, 'tag: "Reincarnation"'], ["Mythology", null, 'tag: "Mythology"'], ["Vampire", null, 'tag: "Vampire"'], ["Super Power", null, 'tag: "Super Power"'], ["Samurai", null, 'tag: "Samurai"'], ["Martial Arts", null, 'tag: "Martial Arts"'], ["Survival", null, 'tag: "Survival"'], ["Military", null, 'tag: "Military"'], ["Time Travel", null, 'tag: "Time Manipulation"'], ["Space", null, 'tag: "Space"'], ["Mecha", null, 'tag: "Real Robot"'], ["Urban Fantasy", null, 'tag: "Urban Fantasy"'], ["Team Sports", null, 'tag: "Team Sports"'], ["Love Polygon", null, 'tag: "Love Triangle"']];
+  var THEMES2 = [["Isekai", null, 'tag: "Isekai"'], ["Reincarnation", null, 'tag: "Reincarnation"'], ["Mythology", null, 'tag: "Mythology"'], ["Vampire", null, 'tag: "Vampire"'], ["Super Power", null, 'tag: "Super Power"'], ["Samurai", null, 'tag: "Samurai"'], ["Martial Arts", null, 'tag: "Martial Arts"'], ["Survival", null, 'tag: "Survival"'], ["Military", null, 'tag: "Military"'], ["Time Travel", null, 'tag: "Time Manipulation"'], ["Space", null, 'tag: "Space"'], ["Mecha", null, 'tag: "Real Robot"'], ["Urban Fantasy", null, 'tag: "Urban Fantasy"'], ["Team Sports", null, 'tag: "Team Sports"'], ["Love Polygon", null, 'tag: "Love Triangle"']];
   var EVERYDAY = [["Detective", null, 'tag: "Detective"'], ["Organized Crime", null, 'tag: "Organized Crime"'], ["Gore", null, 'tag: "Gore"'], ["Medical", null, 'tag: "Medicine"'], ["Historical", null, 'tag: "Historical"'], ["CGDCT", null, 'tag: "Cute Girls Doing Cute Things"'], ["Iyashikei", null, 'tag: "Iyashikei"'], ["Childcare", null, 'tag: "Parenthood"'], ["Gourmet", null, 'tag: "Food"'], ["Workplace", null, 'tag: "Workplace"'], ["School", null, 'tag: "School"'], ["Performing Arts", null, 'tag: "Acting"'], ["Visual Arts", null, 'tag: "Drawing"'], ["Pets", null, 'tag: "Pets"'], ["Showbiz", null, 'tag: "Idol"']];
   var STYLES2 = [["Parody", null, 'tag: "Parody"'], ["Gag Humor", null, 'tag: "Slapstick"'], ["Otaku Culture", null, 'tag: "Otaku Culture"'], ["Delinquents", null, 'tag: "Delinquents"'], ["Crossdressing", null, 'tag: "Crossdressing"'], ["Harem", null, 'tag: "Male Harem"'], ["Reverse Harem", null, 'tag: "Female Harem"'], ["Love Polygon", null, 'tag: "Love Triangle"']];
   var DECADES = [[1980, "80s"], [1990, "90s"], [2e3, "2000s"], [2010, "2010s"], [2020, "2020s"]];
@@ -21684,7 +22346,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         src: listSource(null, null, "startDate_greater: " + d[0] + "0000, startDate_lesser: " + (d[0] + 10) + "0000, sort: SCORE_DESC")
       };
     }), "genre");
-    malList(THEMES, "discover", t("Temas"), true);
+    malList(THEMES2, "discover", t("Temas"), true);
     malList(EVERYDAY, "genre", t("Crime e vida cotidiana"));
     malList(STYLES2, "discover", t("Estilos de comédia e romance"));
     add2(t("Filmes de anime"), function () {
@@ -33255,7 +33917,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var REPO = "moahmmed597/7M-Samsung";
   var REPO_URL = "https://github.com/" + REPO;
   var VERSION = "1.2.0";
-  var BUILD = "2026-12-17T15:03:27.617Z";
+  var BUILD = "2026-12-17T15:15:13.738Z";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
   var PURGE = "https://purge.jsdelivr.net/gh/" + REPO + "/";
   var FILES = ["package.json", "dist/index.html", "dist/loader.js", "dist/app.js", "dist/app.css", "dist/remote-service.js", "dist/build.json"];
@@ -33288,7 +33950,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       return info3.build && info3.build !== BUILD && Date.parse(info3.build) > Date.parse(BUILD) ? info3 : null;
     });
   }
-  function apply3() {
+  function apply4() {
     return Promise.all(FILES.map(function (f) {
       return getJSON(PURGE + f, {
         timeout: 8e3,
@@ -33420,544 +34082,6 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         clearTimeout(pollTimer);
       }
     };
-  }
-
-  // src/js/lib/theme.js
-  var THEMES2 = [{
-    id: "graphite",
-    label: "Grafite (escuro)",
-    main: "#2f5bd3",
-    light: "#e6e8ee",
-    pale: "#ffffff"
-  }, {
-    id: "purple",
-    label: "Roxo",
-    main: "#7b5bf5",
-    light: "#9d85ff",
-    pale: "#c9bbff"
-  }, {
-    id: "gold",
-    label: "Dourado",
-    main: "#c9961a",
-    light: "#e0b54a",
-    pale: "#f2dca0"
-  }, {
-    id: "teal",
-    label: "Verde-água",
-    main: "#14958c",
-    light: "#3fc9bf",
-    pale: "#a8ebe6"
-  }, {
-    id: "red",
-    label: "Vermelho",
-    main: "#d6334a",
-    light: "#f0596c",
-    pale: "#f7b8c1"
-  }, {
-    id: "blue",
-    label: "Azul",
-    main: "#2f6fe0",
-    light: "#5b93f5",
-    pale: "#b9d0fb"
-  }, {
-    id: "green",
-    label: "Verde",
-    main: "#2e9e57",
-    light: "#4fc27a",
-    pale: "#b6e8c8"
-  }, {
-    id: "pink",
-    label: "Rosa",
-    main: "#d43f8d",
-    light: "#ec6aae",
-    pale: "#f7bcdb"
-  }, {
-    id: "orange",
-    label: "Laranja",
-    main: "#e0661f",
-    light: "#f58c4c",
-    pale: "#fbcfae"
-  }, {
-    id: "cyan",
-    label: "Ciano",
-    main: "#1595b8",
-    light: "#3ec0e0",
-    pale: "#a9e5f4"
-  }, {
-    id: "indigo",
-    label: "Índigo",
-    main: "#4652d6",
-    light: "#6f7af0",
-    pale: "#c3c8fa"
-  }, {
-    id: "silver",
-    label: "Prata",
-    main: "#6f7a8c",
-    light: "#9aa5b8",
-    pale: "#d5dbe6"
-  }, {
-    id: "crimson",
-    label: "Carmim",
-    main: "#e6194b",
-    light: "#f25278",
-    pale: "#f9a8b8"
-  }, {
-    id: "emerald",
-    label: "Esmeralda",
-    main: "#059669",
-    light: "#10b981",
-    pale: "#6ee7b7"
-  }, {
-    id: "amber",
-    label: "Âmbar",
-    main: "#d97706",
-    light: "#f59e0b",
-    pale: "#fcd34d"
-  }, {
-    id: "violet",
-    label: "Violeta real",
-    main: "#6d28d9",
-    light: "#8b5cf6",
-    pale: "#c4b5fd"
-  }, {
-    id: "fuchsia",
-    label: "Fúcsia neon",
-    main: "#c026d3",
-    light: "#d946ef",
-    pale: "#f0abfc"
-  }, {
-    id: "rose",
-    label: "Rosa rubi",
-    main: "#e11d48",
-    light: "#f43f5e",
-    pale: "#fda4af"
-  }, {
-    id: "sky",
-    label: "Azul céu",
-    main: "#0284c7",
-    light: "#0ea5e9",
-    pale: "#7dd3fc"
-  }, {
-    id: "lime",
-    label: "Lima neon",
-    main: "#65a30d",
-    light: "#84cc16",
-    pale: "#bef264"
-  }, {
-    id: "slate",
-    label: "Ardósia",
-    main: "#475569",
-    light: "#64748b",
-    pale: "#94a3b8"
-  }, {
-    id: "netflix",
-    label: "Vermelho Netflix",
-    main: "#e50914",
-    light: "#ff3b47",
-    pale: "#ff999f"
-  }, {
-    id: "samsung",
-    label: "Azul Samsung",
-    main: "#1428a0",
-    light: "#2b50d6",
-    pale: "#8ea7ff"
-  }, {
-    id: "cyberpunk",
-    label: "Cyberpunk neon",
-    main: "#00c8d7",
-    light: "#00f0ff",
-    pale: "#a5faff"
-  }, {
-    id: "sunset",
-    label: "Pôr do sol",
-    main: "#ea580c",
-    light: "#f97316",
-    pale: "#fdba74"
-  }];
-  var UI_STYLES = [{
-    id: "minimal",
-    label: "Cinema Minimal (Apple TV+)",
-    sub: "Obsidiana profunda, botões brancos limpos e foco suave (padrão)",
-    swatch: "#ffffff",
-    bg: "#050608",
-    bgRgb: "5,6,8",
-    panel: "rgba(10,12,17,0.92)",
-    modal: "#0e1118",
-    rail: "rgba(13,15,21,0.92)",
-    surface: "rgba(255,255,255,0.065)",
-    surfaceHi: "rgba(255,255,255,0.14)",
-    border: "rgba(255,255,255,0.13)",
-    accent: "#ffffff",
-    accentFg: "#080a0f",
-    accentSoft: "rgba(255,255,255,0.16)",
-    focusRing: "#ffffff",
-    aura: "rgba(255,255,255,0.07)",
-    buf: "rgba(110,231,183,0.48)",
-    usbBg: "rgba(52,211,153,0.16)",
-    usbFg: "#7ff0bf",
-    radius: 16
-  }, {
-    id: "oledgold",
-    label: "Midnight OLED Gold",
-    sub: "Preto puro OLED com dourado champagne suave para salas escuras",
-    swatch: "#e5b85c",
-    bg: "#000000",
-    bgRgb: "0,0,0",
-    panel: "rgba(8,8,10,0.94)",
-    modal: "#0b0b0e",
-    rail: "rgba(9,9,11,0.94)",
-    surface: "rgba(255,255,255,0.05)",
-    surfaceHi: "rgba(229,184,92,0.18)",
-    border: "rgba(229,184,92,0.22)",
-    accent: "#e5b85c",
-    accentFg: "#141005",
-    accentSoft: "rgba(229,184,92,0.22)",
-    focusRing: "#f4d58d",
-    aura: "rgba(229,184,92,0.12)",
-    buf: "rgba(229,184,92,0.46)",
-    usbBg: "rgba(229,184,92,0.18)",
-    usbFg: "#f4d58d",
-    radius: 14
-  }, {
-    id: "aurora",
-    label: "Aurora Modern",
-    sub: "Azul-noite moderno com halo suave e cartões bem arredondados",
-    swatch: "#3b82f6",
-    bg: "#070b14",
-    bgRgb: "7,11,20",
-    panel: "rgba(10,16,30,0.92)",
-    modal: "#0e1629",
-    rail: "rgba(11,17,32,0.92)",
-    surface: "rgba(148,176,255,0.08)",
-    surfaceHi: "rgba(59,130,246,0.24)",
-    border: "rgba(148,176,255,0.18)",
-    accent: "#3b82f6",
-    accentFg: "#ffffff",
-    accentSoft: "rgba(59,130,246,0.26)",
-    focusRing: "#bfdbfe",
-    aura: "rgba(59,130,246,0.20)",
-    buf: "rgba(52,211,153,0.50)",
-    usbBg: "rgba(52,211,153,0.16)",
-    usbFg: "#6ee7b7",
-    radius: 18
-  }, {
-    id: "crimson",
-    label: "Crimson Theater",
-    sub: "Carvão escuro com vermelho cinema marcante e foco preciso",
-    swatch: "#e50914",
-    bg: "#08080a",
-    bgRgb: "8,8,10",
-    panel: "rgba(14,12,14,0.93)",
-    modal: "#141114",
-    rail: "rgba(14,12,14,0.93)",
-    surface: "rgba(255,255,255,0.06)",
-    surfaceHi: "rgba(229,9,20,0.24)",
-    border: "rgba(255,255,255,0.12)",
-    accent: "#e50914",
-    accentFg: "#ffffff",
-    accentSoft: "rgba(229,9,20,0.28)",
-    focusRing: "#ff525c",
-    aura: "rgba(229,9,20,0.16)",
-    buf: "rgba(255,107,115,0.45)",
-    usbBg: "rgba(229,9,20,0.20)",
-    usbFg: "#ff8a90",
-    radius: 10
-  }, {
-    id: "emerald",
-    label: "Emerald Velvet",
-    sub: "Verde-floresta profundo com brilho esmeralda calmo e elegante",
-    swatch: "#10b981",
-    bg: "#040b08",
-    bgRgb: "4,11,8",
-    panel: "rgba(7,17,13,0.93)",
-    modal: "#0a1813",
-    rail: "rgba(8,18,14,0.92)",
-    surface: "rgba(167,243,208,0.06)",
-    surfaceHi: "rgba(16,185,129,0.22)",
-    border: "rgba(110,231,183,0.18)",
-    accent: "#10b981",
-    accentFg: "#03150e",
-    accentSoft: "rgba(16,185,129,0.24)",
-    focusRing: "#6ee7b7",
-    aura: "rgba(16,185,129,0.16)",
-    buf: "rgba(110,231,183,0.52)",
-    usbBg: "rgba(16,185,129,0.20)",
-    usbFg: "#6ee7b7",
-    radius: 16
-  }, {
-    id: "amethyst",
-    label: "Royal Amethyst",
-    sub: "Veludo cósmico com violeta suave inspirado no Stremio clássico",
-    swatch: "#8b5cf6",
-    bg: "#080612",
-    bgRgb: "8,6,18",
-    panel: "rgba(14,11,28,0.92)",
-    modal: "#141026",
-    rail: "rgba(14,11,28,0.92)",
-    surface: "rgba(196,181,253,0.07)",
-    surfaceHi: "rgba(139,92,246,0.24)",
-    border: "rgba(196,181,253,0.18)",
-    accent: "#8b5cf6",
-    accentFg: "#ffffff",
-    accentSoft: "rgba(139,92,246,0.26)",
-    focusRing: "#ddd6fe",
-    aura: "rgba(139,92,246,0.20)",
-    buf: "rgba(167,139,250,0.48)",
-    usbBg: "rgba(139,92,246,0.22)",
-    usbFg: "#c4b5fd",
-    radius: 16
-  }, {
-    id: "nord",
-    label: "Nordic Frost",
-    sub: "Ardósia fria escandinava com azul-gelo limpo e arejado",
-    swatch: "#38bdf8",
-    bg: "#0b1017",
-    bgRgb: "11,16,23",
-    panel: "rgba(15,22,31,0.92)",
-    modal: "#131c28",
-    rail: "rgba(15,22,31,0.92)",
-    surface: "rgba(186,230,253,0.07)",
-    surfaceHi: "rgba(56,189,248,0.22)",
-    border: "rgba(186,230,253,0.17)",
-    accent: "#38bdf8",
-    accentFg: "#061520",
-    accentSoft: "rgba(56,189,248,0.24)",
-    focusRing: "#bae6fd",
-    aura: "rgba(56,189,248,0.16)",
-    buf: "rgba(125,211,252,0.48)",
-    usbBg: "rgba(56,189,248,0.18)",
-    usbFg: "#7dd3fc",
-    radius: 16
-  }, {
-    id: "amber",
-    label: "Warm Amber Cinema",
-    sub: "Café escuro acolhedor com luz âmbar quente para assistir à noite",
-    swatch: "#f59e0b",
-    bg: "#0b0806",
-    bgRgb: "11,8,6",
-    panel: "rgba(19,14,10,0.93)",
-    modal: "#18120d",
-    rail: "rgba(18,13,10,0.93)",
-    surface: "rgba(253,230,138,0.06)",
-    surfaceHi: "rgba(245,158,11,0.22)",
-    border: "rgba(252,211,77,0.19)",
-    accent: "#f59e0b",
-    accentFg: "#1a1002",
-    accentSoft: "rgba(245,158,11,0.24)",
-    focusRing: "#fde68a",
-    aura: "rgba(245,158,11,0.15)",
-    buf: "rgba(251,191,36,0.46)",
-    usbBg: "rgba(245,158,11,0.20)",
-    usbFg: "#fcd34d",
-    radius: 15
-  }, {
-    id: "rose",
-    label: "Velvet Rose",
-    sub: "Ameixa escura sofisticada com destaque rosa-rubi moderno",
-    swatch: "#f43f5e",
-    bg: "#0b060a",
-    bgRgb: "11,6,10",
-    panel: "rgba(19,11,17,0.93)",
-    modal: "#180e16",
-    rail: "rgba(18,10,16,0.92)",
-    surface: "rgba(253,164,175,0.065)",
-    surfaceHi: "rgba(244,63,94,0.22)",
-    border: "rgba(253,164,175,0.18)",
-    accent: "#f43f5e",
-    accentFg: "#ffffff",
-    accentSoft: "rgba(244,63,94,0.26)",
-    focusRing: "#fecdd3",
-    aura: "rgba(244,63,94,0.17)",
-    buf: "rgba(251,113,133,0.46)",
-    usbBg: "rgba(244,63,94,0.20)",
-    usbFg: "#fda4af",
-    radius: 16
-  }, {
-    id: "cyber",
-    label: "Cyber Neon",
-    sub: "Noite elétrica com contornos ciano nítidos e barra futurista",
-    swatch: "#06b6d4",
-    bg: "#04070e",
-    bgRgb: "4,7,14",
-    panel: "rgba(7,14,26,0.93)",
-    modal: "#091324",
-    rail: "rgba(7,14,26,0.93)",
-    surface: "rgba(103,232,249,0.065)",
-    surfaceHi: "rgba(6,182,212,0.24)",
-    border: "rgba(34,211,238,0.24)",
-    accent: "#06b6d4",
-    accentFg: "#031318",
-    accentSoft: "rgba(6,182,212,0.26)",
-    focusRing: "#67e8f9",
-    aura: "rgba(6,182,212,0.20)",
-    buf: "rgba(34,211,238,0.50)",
-    usbBg: "rgba(6,182,212,0.22)",
-    usbFg: "#67e8f9",
-    radius: 12
-  }, {
-    id: "monochrome",
-    label: "Pure Monochrome OLED",
-    sub: "Preto puro e prata minimalista — foco 100% na arte do filme",
-    swatch: "#d4d4d8",
-    bg: "#000000",
-    bgRgb: "0,0,0",
-    panel: "rgba(10,10,10,0.94)",
-    modal: "#0e0e10",
-    rail: "rgba(10,10,10,0.94)",
-    surface: "rgba(255,255,255,0.055)",
-    surfaceHi: "rgba(255,255,255,0.16)",
-    border: "rgba(255,255,255,0.15)",
-    accent: "#e4e4e7",
-    accentFg: "#09090b",
-    accentSoft: "rgba(255,255,255,0.18)",
-    focusRing: "#ffffff",
-    aura: "rgba(255,255,255,0.05)",
-    buf: "rgba(228,228,231,0.44)",
-    usbBg: "rgba(255,255,255,0.14)",
-    usbFg: "#f4f4f5",
-    radius: 12
-  }, {
-    id: "classic",
-    label: "Classic 7M",
-    sub: "O visual clássico original do Stremio 7M",
-    swatch: "#2f5bd3",
-    classic: true
-  }];
-  var SHAPES = [{
-    id: "rounded",
-    label: "Arredondado"
-  }, {
-    id: "square",
-    label: "Reto"
-  }, {
-    id: "soft",
-    label: "Bem redondo"
-  }];
-  var SIZES3 = [{
-    id: "small",
-    label: "Pequeno"
-  }, {
-    id: "medium",
-    label: "Médio"
-  }, {
-    id: "large",
-    label: "Grande"
-  }];
-  var FOCUS = [{
-    id: "glow",
-    label: "Contorno e aumento"
-  }, {
-    id: "outline",
-    label: "Só contorno"
-  }, {
-    id: "lift",
-    label: "Só aumento"
-  }];
-  var BACKGROUNDS = [{
-    id: "default",
-    label: "Escuro (padrão)"
-  }, {
-    id: "oled",
-    label: "Preto puro (OLED)"
-  }, {
-    id: "glow",
-    label: "Escuro com brilho da cor"
-  }];
-  var FONTS2 = [{
-    id: "samsung",
-    label: "Samsung (da TV)"
-  }, {
-    id: "montserrat",
-    label: "Montserrat (Kai)"
-  }];
-  function buildUiStyleCss(st, bgMode) {
-    var isOled = bgMode === "oled";
-    var bg = isOled ? "#000000" : st.bg;
-    var bgRgb = isOled ? "0,0,0" : st.bgRgb;
-    var r = st.radius;
-    var viewBg = isOled ? "#000000" : "radial-gradient(1250px 720px at 82% -8%, " + st.aura + ", rgba(" + bgRgb + ",0) 62%), " + bg;
-    return ["html, body { background: " + bg + "; }", ".view:not(.player):not(.reader):not(.listen):not(.bk-view) { background: " + viewBg + "; }", ".hero-shade-left { background: linear-gradient(to right, " + bg + " 22%, rgba(" + bgRgb + ",0.84) 48%, rgba(" + bgRgb + ",0) 100%); }", ".hero-shade-bottom { background: linear-gradient(to top, " + bg + " 4%, rgba(" + bgRgb + ",0) 100%); }", ".details-shade { background: linear-gradient(to right, " + bg + " 24%, rgba(" + bgRgb + ",0.74) 55%, rgba(" + bgRgb + ",0.38) 100%); }", ".details-panel { background: " + st.panel + "; border-left: 1px solid " + st.border + "; }", '[dir="rtl"] .details-panel { border-left: 0; border-right: 1px solid ' + st.border + "; }", ".franchise-head .fh-shade { background: linear-gradient(to right, " + bg + " 18%, rgba(" + bgRgb + ",0.64) 55%, rgba(" + bgRgb + ",0.16)), linear-gradient(to top, " + bg + ", rgba(" + bgRgb + ",0) 60%); }", ".sidebar { background: " + st.rail + "; border-right: 1px solid " + st.border + "; }", '[dir="rtl"] .sidebar { border-right: 0; border-left: 1px solid ' + st.border + "; }", ".sidebar .nav-ico { background: " + st.surface + "; border-color: " + st.border + "; }", ".sidebar .tab.active .nav-ico { background: " + st.accentSoft + "; border-color: " + st.focusRing + "; color: " + st.focusRing + "; }", ".sidebar .tab.focused .nav-ico { background: " + st.accent + "; color: " + st.accentFg + "; border-color: " + st.focusRing + "; }", ".sidebar.open .tab.focused { background: " + st.surfaceHi + "; border-radius: 16px; }", ".btn { background: " + st.surface + "; border: 1px solid " + st.border + "; }", ".btn.primary { background: " + st.accent + "; color: " + st.accentFg + "; border-color: transparent; }", ".btn.focused, .btn.primary.focused, .chip.focused, .rail-item.focused, .profile-chip.focused { background: " + st.accent + "; color: " + st.accentFg + "; border-color: " + st.focusRing + "; box-shadow: 0 10px 28px rgba(0,0,0,0.55); }", ".chip { background: " + st.surface + "; border: 1px solid " + st.border + "; }", ".chip.active { background: " + st.accentSoft + "; border-color: " + st.focusRing + "; color: #ffffff; }", ".chip.primary-chip { background: " + st.accent + "; color: " + st.accentFg + "; border-color: transparent; }", ".card .poster-wrap, .coll-tile .ct-art { border-radius: " + r + "px; border-width: 2px; border-color: " + st.border + "; background: " + st.surface + "; }", ".card.focused .poster-wrap, .coll-tile.focused .ct-art { border-color: " + st.focusRing + "; box-shadow: 0 12px 32px rgba(0,0,0,0.65); }", ".card .progress i, .coll-tile .ct-bar, .p-bar .pos, .load-bar i, .hero-dots span.on, .resume-bar i { background: " + st.accent + "; }", ".p-bar.has-usb .buf { background: " + st.buf + "; }", ".ui-usb-pill .p-buf-badge { background: " + st.usbBg + "; color: " + st.usbFg + "; border-color: " + st.border + "; }", ".set-row { background: " + st.surface + "; border: 1px solid " + st.border + "; border-radius: " + r + "px; }", ".set-row.focused, .episode.focused { background: " + st.surfaceHi + "; border-color: " + st.focusRing + "; }", ".stream { background: " + st.surface + "; border: 1px solid " + st.border + "; border-radius: " + r + "px; }", ".stream.focused { background: " + st.surfaceHi + "; border-color: " + st.focusRing + "; }", ".modal-box { background: " + st.modal + "; border: 1px solid " + st.border + "; border-radius: 24px; box-shadow: 0 24px 64px rgba(0,0,0,0.82); }", ".opt.focused { background: " + st.surfaceHi + "; border-left-color: " + st.accent + "; }", '[dir="rtl"] .opt.focused { border-right-color: ' + st.accent + "; }", ".toast { background: " + st.modal + "; border: 1px solid " + st.border + "; border-radius: 999px; box-shadow: 0 16px 40px rgba(0,0,0,0.78); }", ".resume-card { background: " + st.modal + "; border: 1px solid " + st.border + "; border-radius: 20px; }", ".toggle.on { background: " + st.accent + "; }", ".toggle.on i { background: " + st.accentFg + "; }", ".spinner { border-top-color: " + st.accent + "; }", ".home-search { background: " + st.panel + "; border: 1px solid " + st.border + "; }", ".home-search.focused { background: " + st.accent + "; color: " + st.accentFg + "; border-color: " + st.focusRing + "; }", ".p-age { border-left-color: " + st.accent + "; }", '[dir="rtl"] .p-age { border-right-color: ' + st.accent + "; }",
-    // Always preserve Samsung AVPlay hardware video transparency!
-    "html.av-playing, html.av-playing body, html.av-playing .view.player { background: transparent !important; }"].join("\n");
-  }
-  function applyUiStyle(s) {
-    var styleId = s.uiStyle || "minimal";
-    var st = UI_STYLES.find(function (x) {
-      return x.id === styleId;
-    }) || UI_STYLES[0];
-    var old = document.getElementById("ui-style-css");
-    var b = document.body;
-    if (st.classic) {
-      if (old) old.parentNode.removeChild(old);
-      b.classList.remove("ui-modern");
-      return;
-    }
-    b.classList.add("ui-modern");
-    var bgMode = s.bgStyle || (s.oled ? "oled" : "default");
-    var el = old;
-    if (!el) {
-      el = document.createElement("style");
-      el.id = "ui-style-css";
-      document.head.appendChild(el);
-    }
-    el.textContent = buildUiStyleCss(st, bgMode);
-  }
-  function applyLook(s) {
-    document.body.classList.toggle("font-samsung", (s.appFont || "samsung") === "samsung");
-    var b = document.body;
-    var set2 = function set2(prefix, value, all3) {
-      return all3.forEach(function (x) {
-        return b.classList.toggle(prefix + x.id, x.id === value);
-      });
-    };
-    set2("shape-", s.cardShape || "rounded", SHAPES);
-    set2("cards-", s.cardSize || "medium", SIZES3);
-    set2("focus-", s.focusStyle || "glow", FOCUS);
-    var bg = s.bgStyle || (s.oled ? "oled" : "default");
-    b.classList.toggle("oled", bg === "oled");
-    b.classList.toggle("bg-glow", bg === "glow");
-    b.classList.toggle("glow-on", s.posterGlow === true);
-    b.classList.toggle("ui-circle-search", s.uiCircleSearch !== false);
-    b.classList.toggle("ui-float-rail", s.uiFloatRail !== false);
-    b.classList.toggle("ui-usb-pill", s.uiUsbPill !== false);
-    b.classList.toggle("ui-clean-sources", s.uiCleanSources !== false);
-    b.classList.toggle("ui-quiet-titles", s.uiQuietTitles === true);
-    applyUiStyle(s);
-    var z = (+s.uiScale || 100) / 100;
-    b.style.zoom = z === 1 ? "" : String(z);
-    b.style.width = z === 1 ? "" : Math.round(1920 / z) + "px";
-    b.style.height = z === 1 ? "" : Math.round(1080 / z) + "px";
-  }
-  var BASE3 = THEMES2[0];
-  function rgb(hex) {
-    var n = parseInt(hex.slice(1), 16);
-    return [n >> 16 & 255, n >> 8 & 255, n & 255].join(",");
-  }
-  function recolor(css, th) {
-    var swap = [[BASE3.main, th.main], [BASE3.light, th.light], [BASE3.pale, th.pale], ["rgba(" + rgb(BASE3.main) + ",", "rgba(" + rgb(th.main) + ","], ["rgba(" + rgb(BASE3.light) + ",", "rgba(" + rgb(th.light) + ","]];
-    swap.forEach(function (p) {
-      css = css.split(p[0]).join(p[1]).split(p[0].toUpperCase()).join(p[1]);
-    });
-    return css;
-  }
-  function apply4(id) {
-    var old = document.getElementById("theme-css");
-    if (old) old.parentNode.removeChild(old);
-    var th = THEMES2.find(function (x2) {
-      return x2.id === id;
-    });
-    if (!th || th === BASE3) return;
-    var x = new XMLHttpRequest();
-    x.open("GET", (window.__KAI_BASE__ || "") + "app.css");
-    x.onload = function () {
-      if (x.status !== 200) return;
-      var style = document.createElement("style");
-      style.id = "theme-css";
-      style.textContent = recolor(x.responseText, th);
-      var uiEl = document.getElementById("ui-style-css");
-      if (uiEl && uiEl.parentNode) uiEl.parentNode.insertBefore(style, uiEl);else document.head.appendChild(style);
-    };
-    x.send();
   }
 
   // src/js/views/trackLink.js
@@ -34311,7 +34435,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           msg: info3.message || ""
         }), t("Atualizar agora"), function () {
           toast(t("Atualizando... o app vai recarregar."), 6e4);
-          apply3(info3).then(function (ok) {
+          apply4(info3).then(function (ok) {
             if (!ok) toast(t("A atualização ainda está chegando. Tente de novo em alguns minutos."), 6e3);
           });
         });
@@ -35689,7 +35813,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
                   from: from.name
                 }), t("Copiar"), function () {
                   copySettingsFrom(id);
-                  apply4(settings().themePicked ? settings().theme : "graphite");
+                  apply2(settings().themePicked ? settings().theme : "graphite");
                   document.body.classList.toggle("oled", !!settings().oled);
                   dropTab("home");
                   toast(t("Ajustes copiados de {name}", {
@@ -35799,29 +35923,66 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         body.appendChild(h("div.set-section", {
           text: t("Estilo da interface")
         }));
+        var curLayout = UI_LAYOUTS.find(function (x) {
+          return x.id === (s.uiLayout || "cinema");
+        }) || UI_LAYOUTS[0];
+        body.appendChild(row3(t("Layout da interface"), t("Escolha entre 7 formatos de tela diferentes (barra lateral, barra no topo, 16:9, compacto...)"), t(curLayout.label), function () {
+          return menu(t("Layout da interface"), UI_LAYOUTS.map(function (x) {
+            return {
+              label: t(x.label),
+              sub: t(x.sub),
+              value: x.id,
+              checked: x.id === curLayout.id
+            };
+          }), {
+            onPick: function onPick(v) {
+              var prev = settings().uiLayout || "cinema";
+              saveSettings({
+                uiLayout: v
+              });
+              applyLook(settings());
+              if (prev === "landscape" || v === "landscape" || isTopNavLayout({
+                uiLayout: prev
+              }) !== isTopNavLayout({
+                uiLayout: v
+              })) {
+                dropTab("home");
+                dropTab("movies");
+                dropTab("series");
+                dropTab("discover");
+                dropTab("collections");
+              }
+              render();
+            }
+          });
+        }));
         var curStyle = UI_STYLES.find(function (x) {
           return x.id === (s.uiStyle || "minimal");
         }) || UI_STYLES[0];
-        body.appendChild(row3(t("Visual geral do app"), t("Escolha entre 12 estilos completos — troca na hora sem travar o controle"), t(curStyle.label), function () {
-          return menu(t("Estilo da interface"), UI_STYLES.map(function (x) {
+        body.appendChild(row3(t("Visual geral do app"), t("12 combinações de fundo e destaque — funciona em qualquer layout acima"), s.themePicked ? t("Personalizado") : t(curStyle.label), function () {
+          return menu(t("Visual geral do app"), UI_STYLES.map(function (x) {
             return {
               label: "● " + t(x.label),
               sub: t(x.sub),
               value: x.id,
-              checked: x.id === curStyle.id
+              checked: !s.themePicked && x.id === curStyle.id
             };
           }), {
             onPick: function onPick(v) {
               saveSettings({
-                uiStyle: v
+                uiStyle: v,
+                themePicked: false
               });
+              apply2("graphite");
               applyLook(settings());
               render();
             }
           });
         }, h("div.swatch", {
           style: {
-            backgroundColor: curStyle.swatch
+            backgroundColor: s.themePicked ? (THEMES.find(function (x) {
+              return x.id === s.theme;
+            }) || curStyle).main || curStyle.swatch : curStyle.swatch
           }
         })));
         body.appendChild(row3(t("Barra lateral flutuante"), t("Menu lateral fino que suaviza enquanto você navega e abre ao focar"), "", function () {
@@ -35933,17 +36094,17 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
                 bgStyle: v === "black" ? "oled" : "default",
                 oled: v === "black"
               });
-              apply4("graphite");
+              apply2("graphite");
               applyLook(settings());
               render();
             }
           });
         }));
-        var curTheme = THEMES2.find(function (x) {
+        var curTheme = THEMES.find(function (x) {
           return x.id === (s.themePicked ? s.theme : "graphite");
-        }) || THEMES2[0];
+        }) || THEMES[0];
         body.appendChild(row3(t("Cor do app"), t("Cor de destaque de botões, foco e barras"), t(curTheme.label), function () {
-          return menu(t("Cor do app"), THEMES2.map(function (x) {
+          return menu(t("Cor do app"), THEMES.map(function (x) {
             return {
               label: "● " + t(x.label),
               value: x.id,
@@ -35955,7 +36116,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
                 theme: v,
                 themePicked: true
               });
-              apply4(v);
+              apply2(v);
+              applyLook(settings());
               render();
             }
           });
@@ -35993,9 +36155,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           });
         }));
         lookChoose(t("Formato dos cartões"), t("Cantos dos pôsteres e botões"), SHAPES, "cardShape", "rounded");
-        lookChoose(t("Tamanho dos pôsteres"), t("Mais pôsteres por linha ou pôsteres maiores"), SIZES3, "cardSize", "medium");
+        lookChoose(t("Tamanho dos pôsteres"), t("Mais pôsteres por linha ou pôsteres maiores"), SIZES, "cardSize", "medium");
         lookChoose(t("Estilo do foco"), t("Como o item selecionado aparece"), FOCUS, "focusStyle", "glow");
-        lookChoose(t("Fonte do app"), t("Letra dos menus e textos"), FONTS2, "appFont", "samsung");
+        lookChoose(t("Fonte do app"), t("Letra dos menus e textos"), FONTS, "appFont", "samsung");
         body.appendChild(h("div.set-section", {
           text: t("Tela inicial")
         }));
@@ -36238,13 +36400,13 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         var preview = h("div.subs", null, h("span", {
           html: t("Oi. Meu nome é Peter Parker.") + "\n<i>" + t("Você não lembra de mim...") + "</i>"
         }));
-        apply2(preview, s);
+        apply3(preview, s);
         body.appendChild(h("div.sub-preview", null, preview));
         var lb = labels(s);
-        choose(t("Fonte"), t("Vale para legendas de addons (OpenSubtitles etc.)"), FONTS, "subtitleFont", s.subtitleFont, lb.font);
+        choose(t("Fonte"), t("Vale para legendas de addons (OpenSubtitles etc.)"), FONTS2, "subtitleFont", s.subtitleFont, lb.font);
         choose(t("Estilo"), t("Contorno, sombra ou caixa de fundo"), STYLES, "subtitleStyle", s.subtitleStyle, lb.style);
         choose(t("Cor do texto"), "", COLORS2, "subtitleColor", s.subtitleColor, lb.color);
-        choose(t("Tamanho"), "", SIZES.map(function (v) {
+        choose(t("Tamanho"), "", SIZES2.map(function (v) {
           return {
             id: v,
             label: v + "%"
@@ -37644,7 +37806,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       navyLook1: true
     });
     applyLook(s);
-    apply4(s.themePicked ? s.theme : "graphite");
+    apply2(s.themePicked ? s.theme : "graphite");
     document.body.classList.toggle("perf", s.perfMode !== false);
     log.info("Perfil", activeProfile().name);
     if (isLoggedIn()) {

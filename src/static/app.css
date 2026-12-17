@@ -1232,3 +1232,130 @@ body.ui-quiet-titles .row-track .card:not(.wide):not(.coll-tile):not(.ne-toggle)
 body.ui-quiet-titles .row-track .card:not(.wide):not(.coll-tile):not(.ne-toggle).focused .name {
   opacity: 1;
 }
+
+/* ============================================================================
+   7 Structural Layout Models (Top Pill Bar, Spotlight 80%, Widescreen 16:9,
+   Pro Compact, Editorial Center Stage, Cinema Minimal, Classic 7M)
+   100% Chrome 38 ES5 safe, full LTR & RTL support, zero nav.js focus traps!
+   ============================================================================ */
+
+/* A) Top Horizontal Pill Bar (shared by Apple TV+ Top Bar, Widescreen 16:9 & Editorial) */
+body.layout-topnav .side-anchor { height: 96px; }
+body.layout-topnav .scroll-y.with-side { left: 0 !important; right: 0 !important; }
+body.layout-topnav .sidebar,
+body.layout-topnav .sidebar.open {
+  position: fixed;
+  top: 16px; left: 48px; right: 270px; bottom: auto;
+  width: auto !important; height: 68px;
+  padding: 6px 14px;
+  border-radius: 34px;
+  -webkit-flex-direction: row; flex-direction: row;
+  -webkit-align-items: center; align-items: center;
+  opacity: 1;
+  box-shadow: 0 12px 36px rgba(0,0,0,0.58);
+}
+[dir="rtl"] body.layout-topnav .sidebar,
+body.layout-topnav[dir="rtl"] .sidebar,
+[dir="rtl"] body.layout-topnav .sidebar.open,
+body.layout-topnav[dir="rtl"] .sidebar.open {
+  left: 270px; right: 48px;
+}
+body.layout-topnav .sidebar .profile-chip,
+body.layout-topnav .sidebar:not(.open) .profile-chip {
+  width: auto; margin: 0 12px 0 0; padding: 4px;
+  -webkit-flex-shrink: 0; flex-shrink: 0;
+}
+[dir="rtl"] body.layout-topnav .sidebar .profile-chip,
+body.layout-topnav[dir="rtl"] .sidebar .profile-chip { margin: 0 0 0 12px; }
+body.layout-topnav .sidebar .profile-chip span { display: none !important; }
+body.layout-topnav .sidebar .side-nav {
+  -webkit-flex: 1; flex: 1;
+  display: -webkit-flex; display: flex;
+  -webkit-flex-direction: row; flex-direction: row;
+  -webkit-align-items: center; align-items: center;
+  overflow: hidden; white-space: nowrap;
+  padding: 0; height: 56px;
+}
+body.layout-topnav .sidebar .tab {
+  display: -webkit-inline-flex; display: inline-flex;
+  -webkit-align-items: center; align-items: center;
+  height: 48px; padding: 0 18px; margin: 0 6px 0 0;
+  border-radius: 24px; border: 2px solid transparent;
+  font-size: 20px; font-weight: 700;
+  -webkit-flex-shrink: 0; flex-shrink: 0;
+}
+body.layout-topnav .sidebar .nav-ico { display: none !important; }
+body.layout-topnav .sidebar .tab-label { opacity: 1 !important; display: inline-block; }
+body.layout-topnav .with-side .hero { margin-top: -96px; }
+body.layout-topnav .with-side .hero-info { left: 72px; top: 150px; }
+[dir="rtl"] body.layout-topnav .with-side .hero-info,
+body.layout-topnav[dir="rtl"] .with-side .hero-info { left: auto; right: 72px; }
+body.layout-topnav .with-side .row-title,
+body.layout-topnav .with-side .row-track,
+body.layout-topnav .with-side .grid,
+body.layout-topnav .with-side .filters,
+body.layout-topnav .with-side .catalog-title,
+body.layout-topnav .with-side .details-buttons,
+body.layout-topnav .with-side .flat-list { padding-left: 72px; padding-right: 72px; }
+body.layout-topnav .with-side .search-box { margin-left: 72px; margin-right: 72px; }
+body.layout-topnav .home-search { top: 24px; right: 184px; }
+[dir="rtl"] body.layout-topnav .home-search,
+body.layout-topnav[dir="rtl"] .home-search { right: auto; left: 184px; }
+body.layout-topnav .view.has-side .set-rail { top: 116px; left: 56px; width: 420px; }
+body.layout-topnav .with-side .settings { padding-top: 24px; padding-left: 510px; padding-right: 56px; }
+[dir="rtl"] body.layout-topnav .view.has-side .set-rail,
+body.layout-topnav[dir="rtl"] .view.has-side .set-rail { left: auto; right: 56px; }
+[dir="rtl"] body.layout-topnav .with-side .settings,
+body.layout-topnav[dir="rtl"] .with-side .settings { padding-left: 56px; padding-right: 510px; }
+
+/* B) Spotlight Theater (Netflix / PS5 — huge dramatic 80% Hero + peeking bottom shelf) */
+body.layout-spotlight .hero { height: 840px; }
+body.layout-spotlight .hero-bg { width: 1760px; height: 840px; }
+body.layout-spotlight .hero-shade-left { width: 1450px; height: 840px; }
+body.layout-spotlight .hero-shade-bottom { height: 340px; }
+body.layout-spotlight .hero-info { top: auto; bottom: 86px; width: 880px; }
+body.layout-spotlight .hero-title { font-size: 72px; max-height: 156px; }
+body.layout-spotlight .hero-desc { font-size: 23px; max-height: 98px; }
+
+/* C) Widescreen Cinema (Apple TV+ / Infuse — 16:9 wide movie backdrop cards!) */
+body.layout-landscape .card.land-card { width: 360px; margin-right: 26px; }
+body.layout-landscape .card.land-card .poster-wrap { width: 360px; height: 202px; }
+body.layout-landscape .card.land-card .poster-glow { width: 404px; height: 234px; }
+body.layout-landscape .row-track.pending { height: 270px; }
+body.layout-landscape .hero { height: 590px; }
+body.layout-landscape .hero-bg, body.layout-landscape .hero-shade-left { height: 590px; }
+
+/* D) Pro Compact (Plex / Kodi — slim compact banner + dense multi-row shelves & sources) */
+body.layout-compact .hero { height: 390px; }
+body.layout-compact .hero-bg, body.layout-compact .hero-shade-left { height: 390px; }
+body.layout-compact .hero-shade-bottom { height: 150px; }
+body.layout-compact .hero-info { top: 68px; width: 900px; }
+body.layout-compact .hero-logo { max-height: 92px; margin-bottom: 10px; }
+body.layout-compact .hero-title { font-size: 46px; max-height: 60px; -webkit-line-clamp: 1; margin-bottom: 10px; }
+body.layout-compact .hero-desc { -webkit-line-clamp: 2; max-height: 58px; margin-bottom: 16px; font-size: 19px; }
+body.layout-compact .hero-dots { margin-top: 14px; }
+body.layout-compact .row { margin-bottom: 22px; }
+body.layout-compact .row-title { font-size: 25px; margin-bottom: 10px; }
+body.layout-compact .row-track { padding-top: 10px; padding-bottom: 14px; }
+body.layout-compact .card { width: 176px; margin-right: 20px; }
+body.layout-compact .card .poster-wrap { width: 176px; height: 264px; border-radius: 8px; }
+body.layout-compact .card .name { font-size: 18px; margin-top: 8px; }
+body.layout-compact .stream { padding: 12px 18px; margin: 0 32px 10px; border-radius: 10px; }
+body.layout-compact .stream .s-title { font-size: 17px; }
+
+/* E) Editorial Center Stage (Symmetrical centered Hero + soft pill cards) */
+body.layout-editorial .hero { height: 670px; }
+body.layout-editorial .hero-bg { width: 1920px; height: 670px; background-position: center 22%; }
+body.layout-editorial .hero-shade-left {
+  width: 1920px; height: 670px;
+  background: radial-gradient(ellipse at 50% 35%, rgba(5,6,8,0.12) 0%, rgba(5,6,8,0.86) 80%);
+}
+body.layout-editorial .hero-info {
+  left: 50% !important; right: auto !important; top: auto; bottom: 54px;
+  width: 1040px; margin-left: -520px; text-align: center;
+}
+body.layout-editorial .hero-logo { margin-left: auto; margin-right: auto; }
+body.layout-editorial .hero-buttons { -webkit-justify-content: center; justify-content: center; }
+body.layout-editorial .hero-dots { -webkit-justify-content: center; justify-content: center; }
+body.layout-editorial .card .poster-wrap,
+body.layout-editorial .coll-tile .ct-art { border-radius: 22px; }

@@ -27,7 +27,24 @@ export const THEMES = [
   { id: 'sunset', label: 'Pôr do sol', main: '#ea580c', light: '#f97316', pale: '#fdba74' },
 ];
 
-// 12 complete TV Interface Styles (pure CSS palette & layout skins — zero remote nav risk, 60fps on Tizen).
+// 7 structural TV Interface Layouts (real shape/navigation/card architecture differences — 60fps, 100% nav.js safe).
+export const UI_LAYOUTS = [
+  { id: 'cinema', label: 'Cinema Minimal (barra lateral)', sub: 'Barra lateral flutuante, Hero equilibrado e pôsteres limpos (padrão)', topNav: false },
+  { id: 'topbar', label: 'Apple TV+ (barra no topo)', sub: 'Menu em cápsula no topo — 100% de largura para o Hero e os filmes', topNav: true },
+  { id: 'spotlight', label: 'Spotlight Theater (Hero 80%)', sub: 'Estilo Netflix/PS5: filme em destaque quase em tela cheia', topNav: false },
+  { id: 'landscape', label: 'Widescreen Cinema (16:9)', sub: 'Estilo Infuse: cartões largos 16:9 com cenas reais dos filmes', topNav: true },
+  { id: 'compact', label: 'Pro Compact (mais filmes)', sub: 'Estilo Plex/Kodi: banner fino e 2,5 fileiras visíveis de imediato', topNav: false },
+  { id: 'editorial', label: 'Editorial Center Stage', sub: 'Hero centralizado e simétrico com barra em cápsula no topo', topNav: true },
+  { id: 'classic', label: 'Classic 7M', sub: 'O layout clássico original do Stremio 7M', topNav: false },
+];
+
+export function isTopNavLayout(s) {
+  const id = (s && s.uiLayout) || 'cinema';
+  const lay = UI_LAYOUTS.find((x) => x.id === id);
+  return !!(lay && lay.topNav);
+}
+
+// 12 complete TV Color Moods (pure CSS palette skins — work on EVERY layout model!).
 export const UI_STYLES = [
   {
     id: 'minimal',
@@ -186,14 +203,20 @@ export const FONTS = [
   { id: 'montserrat', label: 'Montserrat (Kai)' },
 ];
 
-function buildUiStyleCss(st, bgMode) {
+function buildUiStyleCss(st, bgMode, customTheme) {
   const isOled = bgMode === 'oled';
   const bg = isOled ? '#000000' : st.bg;
   const bgRgb = isOled ? '0,0,0' : st.bgRgb;
   const r = st.radius;
+  const accent = customTheme ? customTheme.main : st.accent;
+  const accentFg = customTheme ? '#ffffff' : st.accentFg;
+  const focusRing = customTheme ? customTheme.light : st.focusRing;
+  const accentSoft = customTheme ? 'rgba(' + rgb(customTheme.main) + ',0.26)' : st.accentSoft;
+  const surfaceHi = customTheme ? 'rgba(' + rgb(customTheme.main) + ',0.24)' : st.surfaceHi;
+  const aura = customTheme ? 'rgba(' + rgb(customTheme.main) + ',0.18)' : st.aura;
   const viewBg = isOled
     ? '#000000'
-    : 'radial-gradient(1250px 720px at 82% -8%, ' + st.aura + ', rgba(' + bgRgb + ',0) 62%), ' + bg;
+    : 'radial-gradient(1250px 720px at 82% -8%, ' + aura + ', rgba(' + bgRgb + ',0) 62%), ' + bg;
   return [
     'html, body { background: ' + bg + '; }',
     '.view:not(.player):not(.reader):not(.listen):not(.bk-view) { background: ' + viewBg + '; }',
@@ -205,61 +228,90 @@ function buildUiStyleCss(st, bgMode) {
     '.franchise-head .fh-shade { background: linear-gradient(to right, ' + bg + ' 18%, rgba(' + bgRgb + ',0.64) 55%, rgba(' + bgRgb + ',0.16)), linear-gradient(to top, ' + bg + ', rgba(' + bgRgb + ',0) 60%); }',
     '.sidebar { background: ' + st.rail + '; border-right: 1px solid ' + st.border + '; }',
     '[dir="rtl"] .sidebar { border-right: 0; border-left: 1px solid ' + st.border + '; }',
+    'body.layout-topnav .sidebar { background: ' + st.rail + '; border: 1px solid ' + st.border + '; }',
     '.sidebar .nav-ico { background: ' + st.surface + '; border-color: ' + st.border + '; }',
-    '.sidebar .tab.active .nav-ico { background: ' + st.accentSoft + '; border-color: ' + st.focusRing + '; color: ' + st.focusRing + '; }',
-    '.sidebar .tab.focused .nav-ico { background: ' + st.accent + '; color: ' + st.accentFg + '; border-color: ' + st.focusRing + '; }',
-    '.sidebar.open .tab.focused { background: ' + st.surfaceHi + '; border-radius: 16px; }',
+    '.sidebar .tab.active .nav-ico { background: ' + accentSoft + '; border-color: ' + focusRing + '; color: ' + focusRing + '; }',
+    '.sidebar .tab.focused .nav-ico { background: ' + accent + '; color: ' + accentFg + '; border-color: ' + focusRing + '; }',
+    '.sidebar.open .tab.focused { background: ' + surfaceHi + '; border-radius: 16px; }',
+    'body.layout-topnav .sidebar .tab.active { background: ' + accentSoft + '; color: #ffffff; border-color: ' + focusRing + '; }',
+    'body.layout-topnav .sidebar .tab.focused, body.layout-topnav .sidebar .tab.active.focused { background: ' + accent + '; color: ' + accentFg + '; border-color: ' + focusRing + '; }',
     '.btn { background: ' + st.surface + '; border: 1px solid ' + st.border + '; }',
-    '.btn.primary { background: ' + st.accent + '; color: ' + st.accentFg + '; border-color: transparent; }',
-    '.btn.focused, .btn.primary.focused, .chip.focused, .rail-item.focused, .profile-chip.focused { background: ' + st.accent + '; color: ' + st.accentFg + '; border-color: ' + st.focusRing + '; box-shadow: 0 10px 28px rgba(0,0,0,0.55); }',
+    '.btn.primary { background: ' + accent + '; color: ' + accentFg + '; border-color: transparent; }',
+    '.btn.focused, .btn.primary.focused, .chip.focused, .rail-item.focused, .profile-chip.focused { background: ' + accent + '; color: ' + accentFg + '; border-color: ' + focusRing + '; box-shadow: 0 10px 28px rgba(0,0,0,0.55); }',
     '.chip { background: ' + st.surface + '; border: 1px solid ' + st.border + '; }',
-    '.chip.active { background: ' + st.accentSoft + '; border-color: ' + st.focusRing + '; color: #ffffff; }',
-    '.chip.primary-chip { background: ' + st.accent + '; color: ' + st.accentFg + '; border-color: transparent; }',
+    '.chip.active { background: ' + accentSoft + '; border-color: ' + focusRing + '; color: #ffffff; }',
+    '.chip.primary-chip { background: ' + accent + '; color: ' + accentFg + '; border-color: transparent; }',
     '.card .poster-wrap, .coll-tile .ct-art { border-radius: ' + r + 'px; border-width: 2px; border-color: ' + st.border + '; background: ' + st.surface + '; }',
-    '.card.focused .poster-wrap, .coll-tile.focused .ct-art { border-color: ' + st.focusRing + '; box-shadow: 0 12px 32px rgba(0,0,0,0.65); }',
-    '.card .progress i, .coll-tile .ct-bar, .p-bar .pos, .load-bar i, .hero-dots span.on, .resume-bar i { background: ' + st.accent + '; }',
+    '.card.focused .poster-wrap, .coll-tile.focused .ct-art { border-color: ' + focusRing + '; box-shadow: 0 12px 32px rgba(0,0,0,0.65); }',
+    '.card .progress i, .coll-tile .ct-bar, .p-bar .pos, .load-bar i, .hero-dots span.on, .resume-bar i { background: ' + accent + '; }',
     '.p-bar.has-usb .buf { background: ' + st.buf + '; }',
     '.ui-usb-pill .p-buf-badge { background: ' + st.usbBg + '; color: ' + st.usbFg + '; border-color: ' + st.border + '; }',
     '.set-row { background: ' + st.surface + '; border: 1px solid ' + st.border + '; border-radius: ' + r + 'px; }',
-    '.set-row.focused, .episode.focused { background: ' + st.surfaceHi + '; border-color: ' + st.focusRing + '; }',
+    '.set-row.focused, .episode.focused { background: ' + surfaceHi + '; border-color: ' + focusRing + '; }',
     '.stream { background: ' + st.surface + '; border: 1px solid ' + st.border + '; border-radius: ' + r + 'px; }',
-    '.stream.focused { background: ' + st.surfaceHi + '; border-color: ' + st.focusRing + '; }',
+    '.stream.focused { background: ' + surfaceHi + '; border-color: ' + focusRing + '; }',
     '.modal-box { background: ' + st.modal + '; border: 1px solid ' + st.border + '; border-radius: 24px; box-shadow: 0 24px 64px rgba(0,0,0,0.82); }',
-    '.opt.focused { background: ' + st.surfaceHi + '; border-left-color: ' + st.accent + '; }',
-    '[dir="rtl"] .opt.focused { border-right-color: ' + st.accent + '; }',
+    '.opt.focused { background: ' + surfaceHi + '; border-left-color: ' + accent + '; }',
+    '[dir="rtl"] .opt.focused { border-right-color: ' + accent + '; }',
     '.toast { background: ' + st.modal + '; border: 1px solid ' + st.border + '; border-radius: 999px; box-shadow: 0 16px 40px rgba(0,0,0,0.78); }',
     '.resume-card { background: ' + st.modal + '; border: 1px solid ' + st.border + '; border-radius: 20px; }',
-    '.toggle.on { background: ' + st.accent + '; }',
-    '.toggle.on i { background: ' + st.accentFg + '; }',
-    '.spinner { border-top-color: ' + st.accent + '; }',
+    '.toggle.on { background: ' + accent + '; }',
+    '.toggle.on i { background: ' + accentFg + '; }',
+    '.spinner { border-top-color: ' + accent + '; }',
     '.home-search { background: ' + st.panel + '; border: 1px solid ' + st.border + '; }',
-    '.home-search.focused { background: ' + st.accent + '; color: ' + st.accentFg + '; border-color: ' + st.focusRing + '; }',
-    '.p-age { border-left-color: ' + st.accent + '; }',
-    '[dir="rtl"] .p-age { border-right-color: ' + st.accent + '; }',
+    '.home-search.focused { background: ' + accent + '; color: ' + accentFg + '; border-color: ' + focusRing + '; }',
+    '.p-age { border-left-color: ' + accent + '; }',
+    '[dir="rtl"] .p-age { border-right-color: ' + accent + '; }',
     // Always preserve Samsung AVPlay hardware video transparency!
     'html.av-playing, html.av-playing body, html.av-playing .view.player { background: transparent !important; }',
   ].join('\n');
 }
 
+function syncNavBars(topNav) {
+  const bars = document.querySelectorAll('.sidebar');
+  for (let i = 0; i < bars.length; i++) {
+    const side = bars[i];
+    const sn = side.querySelector('.side-nav');
+    if (topNav) {
+      side.removeAttribute('data-vertical');
+      side.classList.remove('open');
+      if (sn) {
+        sn.removeAttribute('data-scroll-y');
+        sn.setAttribute('data-scroll-x', '');
+        sn.setAttribute('data-pad', '48');
+      }
+    } else {
+      side.setAttribute('data-vertical', '');
+      if (sn) {
+        sn.removeAttribute('data-scroll-x');
+        sn.setAttribute('data-scroll-y', '');
+        sn.setAttribute('data-pad-y', '90');
+      }
+    }
+  }
+}
+
 function applyUiStyle(s) {
+  const layoutId = s.uiLayout || 'cinema';
   const styleId = s.uiStyle || 'minimal';
   const st = UI_STYLES.find((x) => x.id === styleId) || UI_STYLES[0];
   const old = document.getElementById('ui-style-css');
   const b = document.body;
-  if (st.classic) {
+  if (layoutId === 'classic' || st.classic) {
     if (old) old.parentNode.removeChild(old);
     b.classList.remove('ui-modern');
     return;
   }
   b.classList.add('ui-modern');
   const bgMode = s.bgStyle || (s.oled ? 'oled' : 'default');
+  const customTheme = s.themePicked ? THEMES.find((x) => x.id === s.theme) : null;
   let el = old;
   if (!el) {
     el = document.createElement('style');
     el.id = 'ui-style-css';
     document.head.appendChild(el);
   }
-  el.textContent = buildUiStyleCss(st, bgMode);
+  el.textContent = buildUiStyleCss(st, bgMode, customTheme);
 }
 
 export function applyLook(s) {
@@ -269,13 +321,18 @@ export function applyLook(s) {
   set('shape-', s.cardShape || 'rounded', SHAPES);
   set('cards-', s.cardSize || 'medium', SIZES);
   set('focus-', s.focusStyle || 'glow', FOCUS);
+  const layoutId = s.uiLayout || 'cinema';
+  set('layout-', layoutId, UI_LAYOUTS);
+  const topNav = isTopNavLayout(s);
+  b.classList.toggle('layout-topnav', topNav);
+  syncNavBars(topNav);
   const bg = s.bgStyle || (s.oled ? 'oled' : 'default');
   b.classList.toggle('oled', bg === 'oled');
   b.classList.toggle('bg-glow', bg === 'glow');
   b.classList.toggle('glow-on', s.posterGlow === true);
-  // Visual polish toggles (smooth 60fps CSS-only enhancements; safe on all 12 styles)
+  // Visual polish toggles (smooth 60fps CSS-only enhancements; safe on all layouts)
   b.classList.toggle('ui-circle-search', s.uiCircleSearch !== false);
-  b.classList.toggle('ui-float-rail', s.uiFloatRail !== false);
+  b.classList.toggle('ui-float-rail', !topNav && s.uiFloatRail !== false);
   b.classList.toggle('ui-usb-pill', s.uiUsbPill !== false);
   b.classList.toggle('ui-clean-sources', s.uiCleanSources !== false);
   b.classList.toggle('ui-quiet-titles', s.uiQuietTitles === true);

@@ -6,6 +6,7 @@ import * as store from './lib/store.js';
 import { avatar, switchProfile, createProfile, showPicker } from './views/profiles.js';
 import { t } from './lib/i18n.js';
 import * as kids from './lib/kids.js';
+import * as theme from './lib/theme.js';
 
 let toastTimer = null;
 export function toast(msg, ms) {
@@ -223,19 +224,20 @@ export function topbar(activeId, onTab) {
   const timer = setInterval(tick, 20000);
   // Collapsed to a thin row of icons; it opens (names shown, over the page) while the focus is on it.
   let side = null;
-  // Only a key press opens it (not the focus the page gets when it first appears).
-  const open = () => side && keyed && side.classList.add('open');
+  const topNav = theme.isTopNavLayout(store.settings());
+  // Only a key press opens the left sidebar (top pill bar stays compact horizontal).
+  const open = () => side && keyed && !document.body.classList.contains('layout-topnav') && side.classList.add('open');
   const closeSoon = () =>
     setTimeout(() => {
       if (side && !side.querySelector('.focused')) side.classList.remove('open');
     }, 0);
   const kidsOn = kids.on();
   const tabs = TABS.filter((tab) => (tab.id !== 'anime' || store.settings().animeTab !== false) && !(kidsOn && kids.HIDDEN_TABS.indexOf(tab.id) >= 0));
-  side = h('div.sidebar', { 'data-group': '', 'data-vertical': '', 'data-scroll-stop': '' }, [
+  side = h('div.sidebar', { 'data-group': '', 'data-vertical': topNav ? null : '', 'data-scroll-stop': '' }, [
     profileButton(onTab),
     h(
       'div.side-nav',
-      { 'data-scroll-y': '', 'data-pad-y': '90' },
+      topNav ? { 'data-scroll-x': '', 'data-pad': '48' } : { 'data-scroll-y': '', 'data-pad-y': '90' },
       tabs.map((tab) =>
         h('div.tab', { focusable: true, cls: tab.id === activeId ? 'active' : '', onSelect: () => onTab(tab.id), onFocus: open }, [
           h('span.nav-ico', { html: NAV_ICONS[tab.id] || NAV_ICONS.home }),
@@ -316,10 +318,19 @@ export function fmtTime(sec) {
 export function card(item, opts) {
   const o = opts || {};
   const wrap = h('div.poster-wrap');
+  const landMode = !o.wide && !o.overlay && store.settings().uiLayout === 'landscape' && (item.background || /^tt\d+/.test(String(item.id || item.imdb_id || '')));
+  const imdbBg = /^tt\d+/.test(String(item.id || item.imdb_id || ''))
+    ? 'https://images.metahub.space/background/medium/' + String(item.id || item.imdb_id) + '/img'
+    : '';
   // Versões pequenas das imagens (o cartão tem 210x315 / 380x214).
-  const plain = o.wide ? smallBackground(o.image || item.background || item.poster) : smallPoster(item.poster);
+  const plain = o.wide
+    ? smallBackground(o.image || item.background || item.poster)
+    : landMode
+      ? smallBackground(item.background || imdbBg || item.poster)
+      : smallPoster(item.poster);
+  const landFallback = landMode ? smallPoster(item.poster) : '';
   // Rating posters (RPDB) when the user typed their own key in Settings; falls back to the normal one.
-  const rated = o.wide ? null : ratedPoster(item.id || item.imdb_id, store.settings().rpdbKey);
+  const rated = o.wide || landMode ? null : ratedPoster(item.id || item.imdb_id, store.settings().rpdbKey);
   const src = rated || plain;
   if (src) {
     const im = h('img', { alt: '' });
@@ -327,6 +338,10 @@ export function card(item, opts) {
     im.onerror = () => {
       if (rated && plain && im.src.indexOf(plain) < 0) {
         im.src = plain;
+        return;
+      }
+      if (landFallback && im.src.indexOf(landFallback) < 0) {
+        im.src = landFallback;
         return;
       }
       if (o.fallback && im.src.indexOf(o.fallback) < 0) {
@@ -356,7 +371,7 @@ export function card(item, opts) {
     }
     if (o.onFocus) return o.onFocus(e);
   };
-  return h('div.card', { focusable: true, cls: (o.wide ? 'wide' : '') + (o.overlay ? ' cw' : ''), onSelect: o.onSelect, onFocus: onFocus }, [
+  return h('div.card', { focusable: true, cls: (o.wide ? 'wide' : landMode ? 'land-card' : '') + (o.overlay ? ' cw' : ''), onSelect: o.onSelect, onFocus: onFocus }, [
     glow,
     wrap,
     h('div.name', { text: o.title || item.name || '' }),
