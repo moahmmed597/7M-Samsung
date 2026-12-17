@@ -6428,8 +6428,14 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Verifica se o serviço da TV (v17), USB ou memória interna estão prontos": "Checks whether the TV service (v17), USB drive, or internal storage is ready",
     "Verifica se o serviço da TV (v18), USB ou memória interna estão prontos": "Checks whether the TV service (v18), USB drive, or internal storage is ready",
     "Verifica se o serviço da TV (v19), USB ou memória interna estão prontos": "Checks whether the TV service (v19), USB drive, or internal storage is ready",
+    "Verifica se o serviço da TV (v20), USB ou memória interna estão prontos": "Checks whether the TV service (v20), USB drive, or internal storage is ready",
     "Voltar ao retomar da pausa": "Rewind after pause",
-    "Volta alguns segundos sozinho ao despausar (desligado por padrão)": "Automatically rewinds a few seconds when resuming after a pause (off by default)"
+    "Volta alguns segundos sozinho ao despausar (desligado por padrão)": "Automatically rewinds a few seconds when resuming after a pause (off by default)",
+    "Todos (filmes, séries e animações)": "All (movies, series & animated)",
+    "Live-action (sem animações)": "Live-action (no cartoons)",
+    "Só séries live-action": "Live-action series only",
+    "Só animações": "Animated / cartoons only",
+    "Filtro": "Filter"
   };
 
   // src/js/lib/i18n-ar.js
@@ -7964,8 +7970,14 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Verifica se o serviço da TV (v17), USB ou memória interna estão prontos": "يتأكد هل خدمة التلفزيون (v17) والفلاش USB أو التخزين جاهزين للكتابة",
     "Verifica se o serviço da TV (v18), USB ou memória interna estão prontos": "يتأكد هل خدمة التلفزيون (v18) والفلاش USB أو التخزين جاهزين للكتابة",
     "Verifica se o serviço da TV (v19), USB ou memória interna estão prontos": "يتأكد هل خدمة التلفزيون (v19) والفلاش USB أو التخزين جاهزين للكتابة",
+    "Verifica se o serviço da TV (v20), USB ou memória interna estão prontos": "يتأكد هل خدمة التلفزيون (v20) والفلاش USB أو التخزين جاهزين للكتابة",
     "Voltar ao retomar da pausa": "الرجوع عند الاستئناف بعد الإيقاف",
-    "Volta alguns segundos sozinho ao despausar (desligado por padrão)": "يرجّع الفيديو كم ثانية تلقائياً لما تشغّله بعد التوقف المؤقت (مغلق افتراضياً)"
+    "Volta alguns segundos sozinho ao despausar (desligado por padrão)": "يرجّع الفيديو كم ثانية تلقائياً لما تشغّله بعد التوقف المؤقت (مغلق افتراضياً)",
+    "Todos (filmes, séries e animações)": "الكل (أفلام ومسلسلات وكرتون)",
+    "Live-action (sem animações)": "أفلام ومسلسلات (بدون كرتون)",
+    "Só séries live-action": "مسلسلات حقيقية فقط",
+    "Só animações": "الكرتون والأنيميشن فقط",
+    "Filtro": "فلتر"
   };
 
   // src/js/lib/i18n-es.js
@@ -10564,7 +10576,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     started = true;
     request2(BASE + "/api/info", 3e3).then(function (r) {
       applyInfo(r);
-      if (svcVersion < 19) {
+      if (svcVersion < 20) {
         request2(BASE + "/api/exit", 3e3).then(function () {
           return setTimeout(function () {
             startService();
@@ -13827,7 +13839,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         if (then) then();
       };
       try {
-        AV.seekTo(Math.max(0, Math.floor(ms)), done, function (e) {
+        var safeMs = Math.floor(ms) === 0 && readState() !== "READY" ? 100 : Math.max(0, Math.floor(ms));
+        AV.seekTo(safeMs, done, function (e) {
           log.warn("avplay seek", e && e.name);
           emit("seeked");
           if (then) then();
@@ -15885,7 +15898,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       if (!viaServer && !isLive && !cacheFallbackDone && mb > 0 && serviceVersion() >= 10 && /^https?:\/\//i.test(rawUrl) && !/\.m3u8(\?|$)/i.test(rawUrl)) {
         cacheSid = "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
         startCachePoll();
-        return "http://127.0.0.1:" + PORT + "/api/cache-stream?id=" + encodeURIComponent(cacheSid) + "&mb=" + mb + "&usb=" + useUsb + "&url=" + encodeURIComponent(rawUrl);
+        var extM = /\.(mkv|mp4|mov|avi|ts|m4v|webm)(?:[?#]|$)/i.exec(rawUrl);
+        var ext = extM ? extM[1].toLowerCase() : "mkv";
+        return "http://127.0.0.1:" + PORT + "/api/cache-stream/video." + ext + "?id=" + encodeURIComponent(cacheSid) + "&mb=" + mb + "&usb=" + useUsb + "&url=" + encodeURIComponent(rawUrl);
       }
       return rawUrl;
     }
@@ -16280,8 +16295,16 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       loadSegments();
     });
     videoEl.addEventListener("playing", function () {
+      wantPlaying = true;
       if (!hasPlayed) scheduleAudioPick();
       if (!hasPlayed) showAge();
+      if (pendingRestoreAudio !== null) {
+        var aIdx = pendingRestoreAudio;
+        pendingRestoreAudio = null;
+        setTimeout(function () {
+          return alive && selectEmbeddedAudio(aIdx, true);
+        }, 400);
+      }
       hasPlayed = true;
       if (meta.id !== "dev" && !isLive) onPlay(meta, video, frac());
       showSpinner(false);
@@ -16290,6 +16313,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       scheduleHide();
     });
     videoEl.addEventListener("pause", function () {
+      wantPlaying = false;
       pausedAt = Date.now();
       clearTimeout(unstickTimer);
       unstickTimer = null;
@@ -16993,6 +17017,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     function reopenAt(pos) {
       showSpinner(true);
       toast(t("Reconectando ao vídeo..."));
+      wantPlaying = true;
+      if (currentAudio !== null && currentAudio > 0) pendingRestoreAudio = currentAudio;
       pendingStart = Math.max(0, pos) * 1e3;
       lastResumeMs = pendingStart;
       if (recoveries >= 2 && cacheSid && mediaUrl) {
@@ -17069,10 +17095,13 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       videoEl.play();
     }
     var pausedAt = 0;
+    var wantPlaying = false;
+    var pendingRestoreAudio = null;
     var unstickTimer = null;
     function resumePlay() {
       var wasPausedMs = pausedAt ? Date.now() - pausedAt : 0;
       pausedAt = 0;
+      wantPlaying = true;
       var backSec = +settings().pauseRewindSec || 0;
       if (backSec > 0 && wasPausedMs >= 4e3 && !isLive && videoEl.currentTime > backSec) {
         try {
@@ -17081,22 +17110,22 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       }
       videoEl.play();
       clearTimeout(unstickTimer);
-      if (cacheSid && wasPausedMs >= 1e4 && !isLive) {
+      if (cacheSid && wasPausedMs >= 1500 && !isLive) {
         var startPos = videoEl.currentTime;
         unstickTimer = setTimeout(function () {
           unstickTimer = null;
-          if (!alive || videoEl.paused || seekTarget !== null) return;
+          if (!alive || !wantPlaying || seekTarget !== null) return;
           if (Math.abs(videoEl.currentTime - startPos) < 0.05) {
-            try {
-              var d = videoEl.duration;
-              videoEl.currentTime = isFinite(d) && startPos + 0.1 < d - 1 ? startPos + 0.1 : startPos;
-            } catch (e) {}
+            reopenAt(startPos);
           }
-        }, 3e3);
+        }, 3500);
       }
     }
     function togglePlay() {
-      if (videoEl.paused) resumePlay();else videoEl.pause();
+      if (videoEl.paused) resumePlay();else {
+        wantPlaying = false;
+        videoEl.pause();
+      }
       if (!cleanLock) showControls();
     }
     function moreMenu() {
@@ -27643,6 +27672,14 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     // Disney+'s timeline order.
     chrono: ["tt0458339", "tt1270798", "tt0458525", "tt1877832", "tt3385516", "tt6565702", "tt4154664", "tt0120903", "tt0145487", "tt0290334", "tt0316654", "tt0376994", "tt0413300", "tt0371746", "tt1228705", "tt0800080", "tt0800369", "tt1430132", "tt0848228", "tt0948470", "tt1300854", "tt1872181", "tt1981115", "tt1843866", "tt2015381", "tt3896198", "tt2395427", "tt0478970", "tt1431045", "tt3498820", "tt3480822", "tt1825683", "tt2250912", "tt1211837", "tt3501632", "tt5095030", "tt5463162", "tt4154756", "tt4154796", "tt9140554", "tt10168312", "tt9140560", "tt9208876", "tt9376612", "tt9032400", "tt6320628", "tt10872600", "tt10160804", "tt10234724", "tt9419884", "tt10857164", "tt10648342", "tt15318872", "tt4682266", "tt10857160", "tt9114286", "tt13623136", "tt10954600", "tt6791350", "tt13157618", "tt10676048", "tt13966962", "tt3315342", "tt6263850", "tt15571732", "tt14513804", "tt18923754", "tt20969586", "tt13623126", "tt10676052"]
   }, {
+    id: "starwars",
+    name: "Star Wars",
+    ar: "حرب النجوم (Star Wars)",
+    related: ["starwars-animated"],
+    items: [["tt0076759", "Star Wars: Episode IV - A New Hope", 1977], ["tt0080684", "Star Wars: Episode V - The Empire Strikes Back", 1980], ["tt0086190", "Star Wars: Episode VI - Return of the Jedi", 1983], ["tt0120915", "Star Wars: Episode I - The Phantom Menace", 1999], ["tt0121765", "Star Wars: Episode II - Attack of the Clones", 2002], ["tt0121766", "Star Wars: Episode III - Revenge of the Sith", 2005], ["tt1185834", "Star Wars: The Clone Wars", 2008], ["tt0458290", "Star Wars: The Clone Wars", 2008, "s"], ["tt2930604", "Star Wars Rebels", 2014, "s"], ["tt2488496", "Star Wars: Episode VII - The Force Awakens", 2015], ["tt3748528", "Rogue One: A Star Wars Story", 2016], ["tt2527336", "Star Wars: Episode VIII - The Last Jedi", 2017], ["tt3778644", "Solo: A Star Wars Story", 2018], ["tt8336340", "Star Wars: Resistance", 2018, "s"], ["tt2527338", "Star Wars: Episode IX - The Rise of Skywalker", 2019], ["tt8111088", "The Mandalorian", 2019, "s"], ["tt12708542", "Star Wars: The Bad Batch", 2021, "s"], ["tt13622982", "Star Wars: Visions", 2021, "s"], ["tt13668894", "The Book of Boba Fett", 2021, "s"], ["tt8466564", "Obi-Wan Kenobi", 2022, "s"], ["tt9253284", "Andor", 2022, "s"], ["tt20723374", "Star Wars: Tales of the Jedi", 2022, "s"], ["tt13622776", "Ahsoka", 2023, "s"], ["tt32019314", "Star Wars: Tales of the Empire", 2024, "s"], ["tt12262202", "The Acolyte", 2024, "s"], ["tt20600980", "Skeleton Crew", 2024, "s"]],
+    // Canon chronological story timeline order.
+    chrono: ["tt12262202", "tt20723374", "tt0120915", "tt0121765", "tt1185834", "tt0458290", "tt32019314", "tt0121766", "tt12708542", "tt3778644", "tt8466564", "tt2930604", "tt9253284", "tt3748528", "tt0076759", "tt0080684", "tt0086190", "tt8111088", "tt13668894", "tt13622776", "tt20600980", "tt8336340", "tt2488496", "tt2527336", "tt2527338", "tt13622982"]
+  }, {
     id: "xmen",
     name: "X-Men",
     ar: "إكس-مين (X-Men)",
@@ -27698,12 +27735,6 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     ar: "هاري بوتر والوحوش المذهلة",
     items: [["tt0241527", "Harry Potter and the Sorcerer's Stone", 2001], ["tt0295297", "Harry Potter and the Chamber of Secrets", 2002], ["tt0304141", "Harry Potter and the Prisoner of Azkaban", 2004], ["tt0330373", "Harry Potter and the Goblet of Fire", 2005], ["tt0373889", "Harry Potter and the Order of the Phoenix", 2007], ["tt0417741", "Harry Potter and the Half-Blood Prince", 2009], ["tt0926084", "Harry Potter and the Deathly Hallows: Part 1", 2010], ["tt1201607", "Harry Potter and the Deathly Hallows: Part 2", 2011], ["tt3183660", "Fantastic Beasts and Where to Find Them", 2016], ["tt4123430", "Fantastic Beasts: The Crimes of Grindelwald", 2018], ["tt4123432", "Fantastic Beasts: The Secrets of Dumbledore", 2022]],
     chrono: ["tt3183660", "tt4123430", "tt4123432", "tt0241527", "tt0295297", "tt0304141", "tt0330373", "tt0373889", "tt0417741", "tt0926084", "tt1201607"]
-  }, {
-    id: "starwars",
-    name: "Star Wars",
-    ar: "حرب النجوم (Star Wars)",
-    items: [["tt0076759", "Star Wars: Episode IV - A New Hope", 1977], ["tt0080684", "Star Wars: Episode V - The Empire Strikes Back", 1980], ["tt0086190", "Star Wars: Episode VI - Return of the Jedi", 1983], ["tt0120915", "Star Wars: Episode I - The Phantom Menace", 1999], ["tt0121765", "Star Wars: Episode II - Attack of the Clones", 2002], ["tt0121766", "Star Wars: Episode III - Revenge of the Sith", 2005], ["tt1185834", "Star Wars: The Clone Wars", 2008], ["tt0458290", "Star Wars: The Clone Wars", 2008, "s"], ["tt2488496", "Star Wars: Episode VII - The Force Awakens", 2015], ["tt3748528", "Rogue One: A Star Wars Story", 2016], ["tt2527336", "Star Wars: Episode VIII - The Last Jedi", 2017], ["tt3778644", "Solo: A Star Wars Story", 2018], ["tt2527338", "Star Wars: Episode IX - The Rise of Skywalker", 2019], ["tt8111088", "The Mandalorian", 2019, "s"], ["tt12708542", "Star Wars: The Bad Batch", 2021, "s"], ["tt13668894", "The Book of Boba Fett", 2021, "s"], ["tt8466564", "Obi-Wan Kenobi", 2022, "s"], ["tt9253284", "Andor", 2022, "s"], ["tt13622776", "Ahsoka", 2023, "s"], ["tt12262202", "The Acolyte", 2024, "s"]],
-    chrono: ["tt12262202", "tt0120915", "tt0121765", "tt1185834", "tt0458290", "tt0121766", "tt12708542", "tt3778644", "tt8466564", "tt9253284", "tt3748528", "tt0076759", "tt0080684", "tt0086190", "tt8111088", "tt13668894", "tt13622776", "tt2488496", "tt2527336", "tt2527338"]
   }, {
     id: "dollars",
     name: "The Dollars Trilogy",
@@ -27966,7 +27997,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     cat: "cartoon",
     name: "Star Wars (animated)",
     ar: "ستار وورز الكرتونية",
-    items: [["tt0458290", "Star Wars: The Clone Wars", 2008, "s"], ["tt2930604", "Star Wars Rebels", 2014, "s"], ["tt12708542", "Star Wars: The Bad Batch", 2021, "s"]]
+    related: ["starwars"],
+    items: [["tt1185834", "Star Wars: The Clone Wars", 2008], ["tt0458290", "Star Wars: The Clone Wars", 2008, "s"], ["tt2930604", "Star Wars Rebels", 2014, "s"], ["tt8336340", "Star Wars: Resistance", 2018, "s"], ["tt12708542", "Star Wars: The Bad Batch", 2021, "s"], ["tt13622982", "Star Wars: Visions", 2021, "s"], ["tt20723374", "Star Wars: Tales of the Jedi", 2022, "s"], ["tt32019314", "Star Wars: Tales of the Empire", 2024, "s"]]
   }, {
     id: "dragonball",
     cat: "anime",
@@ -28708,16 +28740,26 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     var XMEN_IDS = /* @__PURE__ */new Set(["tt0120903", "tt0290334", "tt0376994", "tt0458525", "tt1270798", "tt1430132", "tt1877832", "tt1431045", "tt3385516", "tt3315342", "tt5463162", "tt6565702", "tt4682266", "tt6263850"]);
     var SPIDEY_LEGACY_IDS = /* @__PURE__ */new Set(["tt0145487", "tt0316654", "tt0413300", "tt0948470", "tt1872181"]);
     var SPIDEY_ALL_IDS = /* @__PURE__ */new Set(["tt0145487", "tt0316654", "tt0413300", "tt0948470", "tt1872181", "tt2250912", "tt6320628", "tt10872600"]);
-    function matchSaga(id) {
-      if (f.id !== "mcu" || sagaFilter === "all") return true;
-      if (sagaFilter === "xmen") return XMEN_IDS.has(id);
-      if (sagaFilter === "spiderman") return SPIDEY_ALL_IDS.has(id);
-      if (sagaFilter === "mcu_core") return (!XMEN_IDS.has(id) || id === "tt6263850") && !SPIDEY_LEGACY_IDS.has(id);
+    var SW_ANIM_IDS = /* @__PURE__ */new Set(["tt1185834", "tt0458290", "tt2930604", "tt8336340", "tt12708542", "tt13622982", "tt20723374", "tt32019314"]);
+    function matchSaga(it) {
+      var id = it[0];
+      if (sagaFilter === "all") return true;
+      if (f.id === "mcu") {
+        if (sagaFilter === "xmen") return XMEN_IDS.has(id);
+        if (sagaFilter === "spiderman") return SPIDEY_ALL_IDS.has(id);
+        if (sagaFilter === "mcu_core") return (!XMEN_IDS.has(id) || id === "tt6263850") && !SPIDEY_LEGACY_IDS.has(id);
+      }
+      if (f.id === "starwars") {
+        if (sagaFilter === "sw_live") return !SW_ANIM_IDS.has(id);
+        if (sagaFilter === "sw_movies") return !SW_ANIM_IDS.has(id) && !isSeriesItem(it);
+        if (sagaFilter === "sw_series") return !SW_ANIM_IDS.has(id) && isSeriesItem(it);
+        if (sagaFilter === "sw_anim") return SW_ANIM_IDS.has(id);
+      }
       return true;
     }
     function nextUp(list5) {
       return list5.find(function (it) {
-        if (!matchSaga(it[0])) return false;
+        if (!matchSaga(it)) return false;
         if (mediaFilter === "movies" && isSeriesItem(it)) return false;
         if (mediaFilter === "series" && !isSeriesItem(it)) return false;
         return !itemWatched(it);
@@ -28799,13 +28841,24 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           });
         }, sagaFilter !== "all");
       }
+      if (f.id === "starwars") {
+        var SW_FILTERS = [["all", t("Todos (filmes, séries e animações)")], ["sw_live", t("Live-action (sem animações)")], ["sw_movies", t("Só filmes")], ["sw_series", t("Só séries live-action")], ["sw_anim", t("Só animações")]];
+        var swCur = SW_FILTERS.find(function (x) {
+          return x[0] === sagaFilter;
+        }) || SW_FILTERS[0];
+        btn("saga", t("Filtro") + ": " + swCur[1] + " ▾", function () {
+          return choose("saga", t("Filtro"), SW_FILTERS, sagaFilter, function (v) {
+            return sagaFilter = v;
+          });
+        }, sagaFilter !== "all");
+      }
       var hasMovies = f.items.some(function (it) {
         return !isSeriesItem(it);
       });
       var hasSeries = f.items.some(function (it) {
         return isSeriesItem(it);
       });
-      if (hasMovies && hasSeries) {
+      if (hasMovies && hasSeries && f.id !== "starwars") {
         var KINDS4 = [["all", t("Todos")], ["movies", t("Só filmes")], ["series", t("Só séries")]];
         btn("type", t("Mostrar") + ": " + KINDS4.find(function (x) {
           return x[0] === mediaFilter;
@@ -28854,7 +28907,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       clear(grid);
       var count = 0;
       list5.forEach(function (it, i) {
-        if (!matchSaga(it[0])) return;
+        if (!matchSaga(it)) return;
         if (mediaFilter === "movies" && isSeriesItem(it)) return;
         if (mediaFilter === "series" && !isSeriesItem(it)) return;
         var seen = itemWatched(it);
@@ -32353,7 +32406,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var REPO = "moahmmed597/7M-Samsung";
   var REPO_URL = "https://github.com/" + REPO;
   var VERSION = "1.2.0";
-  var BUILD = "2026-12-17T10:51:54.638Z";
+  var BUILD = "2026-12-17T11:12:54.619Z";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
   var PURGE = "https://purge.jsdelivr.net/gh/" + REPO + "/";
   var FILES = ["package.json", "dist/index.html", "dist/loader.js", "dist/app.js", "dist/app.css", "dist/remote-service.js", "dist/build.json"];
@@ -35096,7 +35149,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           });
           render();
         }, toggle2(s.cacheUseUsb !== false)));
-        var cacheProbeRow = row3(t("Testar cache 4K e armazenamento"), t("Verifica se o serviço da TV (v19), USB ou memória interna estão prontos"), "", function () {
+        var cacheProbeRow = row3(t("Testar cache 4K e armazenamento"), t("Verifica se o serviço da TV (v20), USB ou memória interna estão prontos"), "", function () {
           if (probingCache) return;
           probingCache = true;
           var v = cacheProbeRow.querySelector(".value");

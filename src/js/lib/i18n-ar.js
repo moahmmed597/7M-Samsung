@@ -1538,6 +1538,12 @@ export const AR = {
   "Verifica se o serviço da TV (v17), USB ou memória interna estão prontos": "يتأكد هل خدمة التلفزيون (v17) والفلاش USB أو التخزين جاهزين للكتابة",
   "Verifica se o serviço da TV (v18), USB ou memória interna estão prontos": "يتأكد هل خدمة التلفزيون (v18) والفلاش USB أو التخزين جاهزين للكتابة",
   "Verifica se o serviço da TV (v19), USB ou memória interna estão prontos": "يتأكد هل خدمة التلفزيون (v19) والفلاش USB أو التخزين جاهزين للكتابة",
+  "Verifica se o serviço da TV (v20), USB ou memória interna estão prontos": "يتأكد هل خدمة التلفزيون (v20) والفلاش USB أو التخزين جاهزين للكتابة",
   "Voltar ao retomar da pausa": "الرجوع عند الاستئناف بعد الإيقاف",
   "Volta alguns segundos sozinho ao despausar (desligado por padrão)": "يرجّع الفيديو كم ثانية تلقائياً لما تشغّله بعد التوقف المؤقت (مغلق افتراضياً)",
+  "Todos (filmes, séries e animações)": "الكل (أفلام ومسلسلات وكرتون)",
+  "Live-action (sem animações)": "أفلام ومسلسلات (بدون كرتون)",
+  "Só séries live-action": "مسلسلات حقيقية فقط",
+  "Só animações": "الكرتون والأنيميشن فقط",
+  "Filtro": "فلتر",
 };

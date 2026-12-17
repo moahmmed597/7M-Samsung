@@ -11,7 +11,7 @@ var http = require('http');
 var os = require('os');
 
 // Bump when the service changes: a running copy compares it with the newest one on GitHub.
-var SERVICE_VERSION = 19;
+var SERVICE_VERSION = 20;
 var PORT = 8095;
 var HOLD_MS = 25000; // long-poll hold time
 var KEEP = 50; // events kept for late pollers
@@ -455,8 +455,10 @@ var SKIP_HEADERS = { host: 1, 'content-length': 1, connection: 1, 'accept-encodi
 // Uses ONE persistent full-speed HTTP/HTTPS stream (zero per-chunk TLS handshakes, zero CDN throttling)
 // with async non-blocking sequential USB writes (zero exFAT sparse holes). Deleted on stop/exit.
 var CACHE_CHUNK = 256 * 1024; // 256 KB slots
-var HOT_RAM_MAX = 64; // 16 MB hot RAM ring so live playback never waits on USB reads
-var MAX_PENDING_WRITES = 24; // max 6 MB in-flight async USB writes
+var READ_RAM_MAX = 48; // 12 MB RAM cushion right at AVPlay's playback position
+var READ_AHEAD_TARGET = 32; // pre-load 8 MB from USB into RAM ahead of readChunk
+var WRITE_Q_MAX = 24; // max 6 MB queued USB writes in RAM
+var WRITE_HOLD_MS = 250; // yield USB 100% to AVPlay reads for 250ms after seek/resume
 var cacheSess = null;
 
 function allocBuf(n) {
@@ -549,6 +551,7 @@ function cacheFileCandidates(useUsb) {
 
 function finalizeCacheClose(sess) {
   if (!sess) return;
+  if (sess.writeHoldTimer) { clearTimeout(sess.writeHoldTimer); sess.writeHoldTimer = null; }
   if (sess.fd !== null) {
     try { require('fs').closeSync(sess.fd); } catch (e) {}
     sess.fd = null;
@@ -558,8 +561,11 @@ function finalizeCacheClose(sess) {
     sess.file = '';
   }
   sess.pendingMem = {};
-  sess.hotMem = {};
-  sess.hotOrder = [];
+  sess.readCache = {};
+  sess.readCacheCount = 0;
+  sess.readQ = [];
+  sess.readInFlight = {};
+  sess.writeQ = [];
   sess.memSlots = null;
   sess.chunkToSlot = {};
 }
@@ -582,6 +588,14 @@ function destroyCacheSess(sess) {
   if (!sess || sess.closed) return;
   sess.closed = true;
   stopUpstream(sess);
+  if (sess.writeHoldTimer) { clearTimeout(sess.writeHoldTimer); sess.writeHoldTimer = null; }
+  sess.writeQ = [];
+  var rq = sess.readQ || [];
+  sess.readQ = [];
+  sess.readInFlight = {};
+  rq.forEach(function (job) {
+    (job.cbs || []).forEach(function (fn) { try { fn(new Error('closed'), null); } catch (e) {} });
+  });
   var w = sess.waiters;
   sess.waiters = [];
   w.forEach(function (fn) { try { fn(); } catch (e) {} });
@@ -589,7 +603,7 @@ function destroyCacheSess(sess) {
   sess.readyWaiters = [];
   rw.forEach(function (fn) { try { fn(new Error('closed')); } catch (e) {} });
   if (cacheSess === sess) cacheSess = null;
-  if (!sess.pendingWrites) finalizeCacheClose(sess);
+  if (!sess.diskBusy) finalizeCacheClose(sess);
 }
 
 function notifyCacheWaiters(sess) {
@@ -707,20 +721,40 @@ function probeMediaUrl(rawUrl, hops, done) {
 }
 
 function cacheHasChunk(sess, c) {
-  if (sess.hotMem && sess.hotMem[c]) return true;
+  if (sess.readCache && sess.readCache[c]) return true;
   var slot = sess.chunkToSlot[c];
   return slot !== undefined && sess.slotChunk[slot] === c && sess.slotLen[slot] > 0;
 }
 
-function putHotRam(sess, c, buf) {
-  if (!sess.hotMem) return;
-  if (!sess.hotMem[c]) sess.hotOrder.push(c);
-  sess.hotMem[c] = buf;
-  while (sess.hotOrder.length > HOT_RAM_MAX) {
-    var oldC = sess.hotOrder.shift();
-    // Only drop from hot RAM once committed to USB (or out of window).
-    delete sess.hotMem[oldC];
+function pruneReadCache(sess) {
+  if (!sess.readCache || sess.readCacheCount <= READ_RAM_MAX) return;
+  var keys = Object.keys(sess.readCache);
+  var rc = sess.readChunk;
+  // Drop chunks behind playback first, then chunks farthest ahead.
+  keys.sort(function (a, b) {
+    var ca = +a;
+    var cb = +b;
+    var aBack = ca < rc - 2 ? 1 : 0;
+    var bBack = cb < rc - 2 ? 1 : 0;
+    if (aBack !== bBack) return bBack - aBack;
+    return Math.abs(cb - rc) - Math.abs(ca - rc);
+  });
+  var i = 0;
+  while (sess.readCacheCount > READ_RAM_MAX && i < keys.length) {
+    var k = keys[i++];
+    if (sess.readCache[k]) {
+      delete sess.readCache[k];
+      sess.readCacheCount--;
+    }
   }
+}
+
+function putReadCache(sess, c, buf) {
+  if (!sess.readCache) return;
+  if (c < sess.readChunk - 2 || c > sess.readChunk + READ_RAM_MAX) return;
+  if (!sess.readCache[c]) sess.readCacheCount++;
+  sess.readCache[c] = buf;
+  if (sess.readCacheCount > READ_RAM_MAX) pruneReadCache(sess);
 }
 
 function nextMissingChunk(sess, fromC) {
@@ -754,7 +788,7 @@ function evictCacheSlot(sess) {
 function maybeResumeUpstream(sess) {
   if (!sess || sess.closed || sess.broken) return;
   if (sess.upResp && sess.upPaused) {
-    if (sess.pendingWrites < MAX_PENDING_WRITES && sess.streamChunk <= sess.readChunk + sess.aheadSlots) {
+    if (sess.writeQ.length <= Math.floor(WRITE_Q_MAX / 2) && sess.streamChunk <= sess.readChunk + sess.aheadSlots) {
       sess.upPaused = false;
       try { sess.upResp.resume(); } catch (e) {}
     }
@@ -766,11 +800,134 @@ function maybeResumeUpstream(sess) {
   }
 }
 
+function enqueueReadChunk(sess, c, cb, urgent) {
+  if (sess.closed || sess.broken) { if (cb) cb(new Error('closed'), null); return; }
+  if (sess.readCache[c]) { if (cb) cb(null, sess.readCache[c]); return; }
+  var slot = sess.chunkToSlot[c];
+  if (slot === undefined || sess.slotChunk[slot] !== c || sess.slotLen[slot] <= 0) {
+    if (cb) cb(new Error('missing'), null);
+    return;
+  }
+  var mem = (sess.pendingMem && sess.pendingMem[slot]) || (sess.memSlots && sess.memSlots[slot]);
+  if (mem) {
+    putReadCache(sess, c, mem);
+    if (cb) cb(null, mem);
+    return;
+  }
+  if (sess.readInFlight[c]) {
+    if (cb) sess.readInFlight[c].cbs.push(cb);
+    return;
+  }
+  var job = { c: c, slot: slot, len: sess.slotLen[slot], cbs: cb ? [cb] : [] };
+  sess.readInFlight[c] = job;
+  if (urgent) sess.readQ.unshift(job);
+  else sess.readQ.push(job);
+  pumpDisk(sess);
+}
+
+function fillReadAhead(sess) {
+  if (sess.closed || sess.broken || sess.fd === null || sess.diskBusy || sess.readQ.length > 0) return false;
+  var limit = Math.min(sess.lastChunk, sess.readChunk + READ_AHEAD_TARGET);
+  for (var c = sess.readChunk; c <= limit; c++) {
+    if (sess.readCache[c] || sess.readInFlight[c]) continue;
+    var slot = sess.chunkToSlot[c];
+    if (slot === undefined || sess.slotChunk[slot] !== c || sess.slotLen[slot] <= 0) break;
+    if (sess.pendingMem && sess.pendingMem[slot]) {
+      putReadCache(sess, c, sess.pendingMem[slot]);
+      continue;
+    }
+    enqueueReadChunk(sess, c, null, false);
+    return true;
+  }
+  return false;
+}
+
+// Strict 1-op-at-a-time USB flash I/O scheduler:
+// Priority 1: Direct AVPlay read -> Priority 2: Pre-load 8 MB Read-Head RAM cushion -> Priority 3: USB write.
+// Prevents half-duplex USB flash drives from ever locking out AVPlay reads behind queued NAND writes!
+function pumpDisk(sess) {
+  if (!sess || sess.diskBusy || sess.fd === null) return;
+  if (sess.closed) { finalizeCacheClose(sess); return; }
+  if (sess.broken) return;
+
+  // Priority 1: Serve active AVPlay read requests immediately!
+  if (sess.readQ.length > 0) {
+    var rJob = sess.readQ.shift();
+    sess.diskBusy = true;
+    var rBuf = allocBuf(rJob.len);
+    require('fs').read(sess.fd, rBuf, 0, rJob.len, rJob.slot * CACHE_CHUNK, function (rErr, bytesRead) {
+      sess.diskBusy = false;
+      delete sess.readInFlight[rJob.c];
+      if (sess.closed) {
+        rJob.cbs.forEach(function (fn) { try { fn(new Error('closed'), null); } catch (e) {} });
+        finalizeCacheClose(sess);
+        return;
+      }
+      if (!rErr && bytesRead > 0) {
+        var exact = bytesRead === rJob.len ? rBuf : rBuf.slice(0, bytesRead);
+        putReadCache(sess, rJob.c, exact);
+        sess.usbHits++;
+        rJob.cbs.forEach(function (fn) { try { fn(null, exact); } catch (e) {} });
+      } else {
+        rJob.cbs.forEach(function (fn) { try { fn(rErr || new Error('eof'), null); } catch (e) {} });
+      }
+      pumpDisk(sess);
+    });
+    return;
+  }
+
+  // Priority 2: Keep 8 MB ahead of AVPlay's playback cursor pre-loaded in RAM!
+  if (fillReadAhead(sess)) return;
+
+  // Priority 3: Flush ONE queued 256 KB write to USB when no reads are needed and cooldown passed.
+  if (sess.writeQ.length > 0) {
+    var waitMs = sess.writeHoldUntil - Date.now();
+    if (waitMs > 0) {
+      if (!sess.writeHoldTimer) {
+        sess.writeHoldTimer = setTimeout(function () {
+          sess.writeHoldTimer = null;
+          pumpDisk(sess);
+        }, waitMs);
+      }
+      return;
+    }
+    var wJob = sess.writeQ.shift();
+    sess.diskBusy = true;
+    require('fs').write(sess.fd, wJob.buf, 0, wJob.len, wJob.slot * CACHE_CHUNK, function (wErr) {
+      sess.diskBusy = false;
+      if (sess.pendingMem && sess.pendingMem[wJob.slot] === wJob.buf) delete sess.pendingMem[wJob.slot];
+      if (sess.closed) { finalizeCacheClose(sess); return; }
+      if (wErr) {
+        if (sess.chunkToSlot[wJob.c] === wJob.slot) delete sess.chunkToSlot[wJob.c];
+        if (sess.slotChunk[wJob.slot] === wJob.c) {
+          sess.slotChunk[wJob.slot] = -1;
+          sess.slotLen[wJob.slot] = 0;
+        }
+        if (sess.allocCursor >= 64) {
+          sess.numSlots = Math.min(sess.numSlots, Math.max(64, sess.allocCursor - 1));
+          sess.backSlots = Math.max(8, Math.floor(sess.numSlots * 0.25));
+          sess.aheadSlots = Math.max(16, sess.numSlots - sess.backSlots - 2);
+          sess.evictCursor = sess.evictCursor % sess.numSlots;
+        } else {
+          sess.broken = true;
+        }
+        notifyCacheWaiters(sess);
+      }
+      if (Date.now() - sess.lastReadAt < 1000) {
+        var nextPace = Date.now() + 12;
+        if (nextPace > sess.writeHoldUntil) sess.writeHoldUntil = nextPace;
+      }
+      maybeResumeUpstream(sess);
+      pumpDisk(sess);
+    });
+  }
+}
+
 function storeChunkAsync(sess, c, buf, len) {
   if (sess.closed || sess.broken || (sess.fd === null && !sess.memSlots)) return false;
   var exactBuf = len === buf.length ? buf : buf.slice(0, len);
-  // Always keep the newest 16 MB in hot RAM so live playback reads 100% from RAM (zero USB read latency!).
-  putHotRam(sess, c, exactBuf);
+  // If this chunk is near AVPlay's playback head, keep it immediately in the Read-Head RAM cushion!
+  putReadCache(sess, c, exactBuf);
   if (sess.chunkToSlot[c] !== undefined) {
     notifyCacheWaiters(sess);
     return true;
@@ -779,14 +936,7 @@ function storeChunkAsync(sess, c, buf, len) {
     notifyCacheWaiters(sess);
     return true;
   }
-  // If USB is mid-NAND-erase while live playback is right behind us (< 4 MB ahead),
-  // keep the chunk in hot RAM and skip queueing another USB write so live playback NEVER stalls!
-  if (!sess.memSlots && sess.pendingWrites >= MAX_PENDING_WRITES && (sess.streamChunk - sess.readChunk) < 16) {
-    notifyCacheWaiters(sess);
-    return true;
-  }
-  // Sequential slot allocation starting at file offset 0 (never sparse!) so exFAT/FAT32 USB
-  // drives never freeze zero-filling gigabytes when resuming from the middle of a 4K movie.
+  // Sequential slot allocation starting at file offset 0 (never sparse on exFAT/FAT32!).
   var slot = sess.chunkToSlot[c];
   var isFresh = false;
   if (slot === undefined) {
@@ -810,41 +960,15 @@ function storeChunkAsync(sess, c, buf, len) {
     notifyCacheWaiters(sess);
     return true;
   }
-  // Keep buffer in pendingMem while async fs.write runs on libuv thread pool:
-  // readers hit RAM in 0.01ms immediately, and the event loop never stalls!
+  // Queue onto the serialized USB write queue; pendingMem serves reads at 0.01ms until flushed!
   sess.pendingMem[slot] = exactBuf;
-  sess.pendingWrites++;
   if (isFresh) sess.allocCursor++;
   sess.slotChunk[slot] = c;
   sess.slotLen[slot] = len;
   sess.chunkToSlot[c] = slot;
+  sess.writeQ.push({ c: c, slot: slot, buf: exactBuf, len: len });
   notifyCacheWaiters(sess);
-  require('fs').write(sess.fd, exactBuf, 0, len, slot * CACHE_CHUNK, function (err) {
-    sess.pendingWrites = Math.max(0, sess.pendingWrites - 1);
-    if (sess.pendingMem && sess.pendingMem[slot] === exactBuf) delete sess.pendingMem[slot];
-    if (sess.closed) {
-      if (sess.pendingWrites === 0) finalizeCacheClose(sess);
-      return;
-    }
-    if (err) {
-      if (sess.chunkToSlot[c] === slot) delete sess.chunkToSlot[c];
-      if (sess.slotChunk[slot] === c) {
-        sess.slotChunk[slot] = -1;
-        sess.slotLen[slot] = 0;
-      }
-      // Hit USB free-space limit or FAT32 4 GB cap: shrink ring to valid size and recycle in-place.
-      if (sess.allocCursor >= 64) {
-        sess.numSlots = Math.min(sess.numSlots, Math.max(64, sess.allocCursor - 1));
-        sess.backSlots = Math.max(8, Math.floor(sess.numSlots * 0.25));
-        sess.aheadSlots = Math.max(16, sess.numSlots - sess.backSlots - 2);
-        sess.evictCursor = sess.evictCursor % sess.numSlots;
-      } else {
-        sess.broken = true;
-      }
-      notifyCacheWaiters(sess);
-    }
-    maybeResumeUpstream(sess);
-  });
+  pumpDisk(sess);
   return true;
 }
 
@@ -938,10 +1062,7 @@ function startStreamAt(sess, startChunk, hops) {
           return startStreamAt(sess, nextGap, 0);
         }
       }
-      var aheadChunks = sess.streamChunk - sess.readChunk;
-      // Pause ONLY when 75% ahead window is full, OR when paused/well ahead (>=4 MB) and USB write queue is full.
-      // NEVER pause the internet stream for USB writes while live playback is right behind us!
-      if (sess.streamChunk > sess.readChunk + sess.aheadSlots || (sess.pendingWrites >= MAX_PENDING_WRITES && aheadChunks >= 16)) {
+      if (sess.streamChunk > sess.readChunk + sess.aheadSlots || sess.writeQ.length >= WRITE_Q_MAX) {
         sess.upPaused = true;
         if (sess.streamChunk > sess.readChunk + sess.aheadSlots) sess.speedBps = 0;
         try { resp.pause(); } catch (e) {}
@@ -1089,6 +1210,7 @@ function serveFromCache(req, res, sess) {
   if (sess.broken || (sess.fd === null && !sess.memSlots)) return pipeDirectRange(sess.finalUrl, req.headers.range, sess.contentType, res, 0);
   var total = sess.totalBytes;
   var hasRange = !!req.headers.range;
+  var hasExplicitEnd = false;
   var start = 0;
   var end = total - 1;
   if (hasRange) {
@@ -1096,9 +1218,13 @@ function serveFromCache(req, res, sess) {
     if (m) {
       if (m[1] === '' && m[2] !== '') {
         start = Math.max(0, total - parseInt(m[2], 10));
+        hasExplicitEnd = true;
       } else {
         if (m[1] !== '') start = parseInt(m[1], 10);
-        if (m[2] !== '') end = Math.min(total - 1, parseInt(m[2], 10));
+        if (m[2] !== '') {
+          end = Math.min(total - 1, parseInt(m[2], 10));
+          hasExplicitEnd = true;
+        }
       }
     }
   }
@@ -1121,7 +1247,7 @@ function serveFromCache(req, res, sess) {
   var reqChunk = Math.floor(start / CACHE_CHUNK);
   var reqLen = end - start + 1;
   var nearEof = total > 32 * 1024 * 1024 && (total - start) <= 8 * 1024 * 1024;
-  var smallFarProbe = hasRange && reqLen <= 512 * 1024 && sess.readByte > 0 && Math.abs(start - sess.readByte) > 4 * 1024 * 1024;
+  var smallFarProbe = hasRange && hasExplicitEnd && reqLen <= 2 * 1024 * 1024 && sess.readByte > 0 && Math.abs(start - sess.readByte) > 4 * 1024 * 1024;
   if (nearEof || smallFarProbe) {
     return pipeDirectRange(sess.finalUrl, 'bytes=' + start + '-' + end, sess.contentType, res, 0);
   }
@@ -1129,7 +1255,11 @@ function serveFromCache(req, res, sess) {
   var myGen = ++sess.streamGen;
   sess.readByte = start;
   sess.readChunk = reqChunk;
+  // Hold USB writes briefly so AVPlay's seek/resume burst gets 100% exclusive USB read bandwidth!
+  sess.writeHoldUntil = Date.now() + WRITE_HOLD_MS;
+  pruneReadCache(sess);
   ensureStreamFor(sess, reqChunk);
+  pumpDisk(sess);
 
   var headers = {
     'Content-Type': sess.contentType,
@@ -1145,7 +1275,7 @@ function serveFromCache(req, res, sess) {
   var done = false;
   var readingDisk = false;
   var SLICE = 262144;
-  req.on('close', function () { done = true; });
+  req.on('aborted', function () { done = true; });
   res.on('close', function () { done = true; });
   res.on('error', function () { done = true; });
 
@@ -1153,17 +1283,20 @@ function serveFromCache(req, res, sess) {
     if (readingDisk) return;
     while (!done && pos <= end) {
       if (sess.closed || sess.broken || (sess.fd === null && !sess.memSlots)) { done = true; try { res.end(); } catch (e) {} return; }
+      sess.lastReadAt = Date.now();
       var c = Math.floor(pos / CACHE_CHUNK);
       var off = pos - c * CACHE_CHUNK;
       if (myGen === sess.streamGen) {
         sess.readByte = pos;
         if (c !== sess.readChunk) {
           sess.readChunk = c;
+          pruneReadCache(sess);
+          pumpDisk(sess);
           maybeResumeUpstream(sess);
         }
       }
-      // 1) Serve from Hot RAM ring (0.01 ms, zero disk I/O!)
-      var hot = sess.hotMem && sess.hotMem[c];
+      // 1) Serve from Read-Head RAM cushion (0.01 ms, ZERO USB latency!)
+      var hot = sess.readCache && sess.readCache[c];
       if (hot && off < hot.length) {
         var hWant = Math.min(SLICE, end - pos + 1, hot.length - off);
         var hOut = off === 0 && hWant === hot.length ? hot : hot.slice(off, off + hWant);
@@ -1175,7 +1308,7 @@ function serveFromCache(req, res, sess) {
         }
         continue;
       }
-      // 2) Serve from USB / pendingMem / RAM-fallback (100% async fs.read, NEVER blocks event loop!)
+      // 2) Serve from USB / pendingMem / RAM-fallback via serialized read-priority queue!
       var slot = sess.chunkToSlot[c];
       if (slot !== undefined && sess.slotChunk[slot] === c && sess.slotLen[slot] > 0) {
         var avail = sess.slotLen[slot] - off;
@@ -1193,21 +1326,20 @@ function serveFromCache(req, res, sess) {
           continue;
         }
         readingDisk = true;
-        var readBuf = allocBuf(want);
-        require('fs').read(sess.fd, readBuf, 0, want, slot * CACHE_CHUNK + off, function (rErr, bytesRead) {
+        enqueueReadChunk(sess, c, function (rErr, chunkBuf) {
           readingDisk = false;
           if (done || sess.closed) return;
-          if (rErr || bytesRead <= 0) {
+          if (rErr || !chunkBuf || off >= chunkBuf.length) {
             done = true;
             try { res.end(); } catch (e2) {}
             return;
           }
-          pos += bytesRead;
-          sess.usbHits++;
-          var out = bytesRead === want ? readBuf : readBuf.slice(0, bytesRead);
+          var got = Math.min(SLICE, end - pos + 1, chunkBuf.length - off);
+          var out = off === 0 && got === chunkBuf.length ? chunkBuf : chunkBuf.slice(off, off + got);
+          pos += got;
           if (!res.write(out)) res.once('drain', function () { if (!done) pump(); });
           else pump();
-        });
+        }, true);
         return;
       }
       // 3) Live fast-path: chunk is actively streaming right now -> forward bytes on the VERY FIRST packet!
@@ -1254,7 +1386,7 @@ function cacheStatusObj(sess) {
   var curOff = Math.max(0, sess.readByte - startC * CACHE_CHUNK);
   var end = Math.min(sess.lastChunk, startC + sess.aheadSlots);
   for (var c = startC; c <= end; c++) {
-    var hot = sess.hotMem && sess.hotMem[c];
+    var hot = sess.readCache && sess.readCache[c];
     var sA = sess.chunkToSlot[c];
     if (hot) {
       ahead += c === startC ? Math.max(0, hot.length - curOff) : hot.length;
@@ -1269,7 +1401,7 @@ function cacheStatusObj(sess) {
   }
   var startBack = Math.max(0, startC - sess.backSlots);
   for (var b = startC - 1; b >= startBack; b--) {
-    var hotB = sess.hotMem && sess.hotMem[b];
+    var hotB = sess.readCache && sess.readCache[b];
     var sB = sess.chunkToSlot[b];
     if (hotB) back += hotB.length;
     else if (sB !== undefined && sess.slotChunk[sB] === b && sess.slotLen[sB] > 0) back += sess.slotLen[sB];
@@ -1529,7 +1661,7 @@ function handle(req, res) {
     if (!isLocal(req)) return send(res, 403, { error: 'local only' });
     return send(res, 200, probeDiskCache(String(q.usb || '1') !== '0'));
   }
-  if (url.pathname === '/api/cache-stream') {
+  if (url.pathname === '/api/cache-stream' || url.pathname.indexOf('/api/cache-stream/') === 0) {
     if (!isLocal(req)) return send(res, 403, { error: 'local only' });
     var cSid = String(q.id || '');
     var cUrl = String(q.url || '');
@@ -1556,7 +1688,8 @@ function handle(req, res) {
       id: cSid, rawUrl: cUrl, finalUrl: cUrl, totalBytes: 0, lastChunk: 0, contentType: 'video/x-matroska',
       numSlots: numSlots, backSlots: backSlots, aheadSlots: aheadSlots,
       slotChunk: slotChunkArr, slotLen: slotLenArr, chunkToSlot: {}, allocCursor: 0, evictCursor: 0,
-      pendingMem: {}, pendingWrites: 0, hotMem: {}, hotOrder: [],
+      pendingMem: {}, readCache: {}, readCacheCount: 0, readQ: [], readInFlight: {}, writeQ: [],
+      diskBusy: false, writeHoldUntil: 0, writeHoldTimer: null, lastReadAt: 0,
       httpReqs: 0, upResets: 0, ramHits: 0, usbHits: 0,
       readByte: 0, readChunk: 0, streamGen: 0,
       upReq: null, upResp: null, upPaused: false, streamChunk: -1, streamBuf: null, streamFilled: 0, retryTimer: null,

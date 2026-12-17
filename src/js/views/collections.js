@@ -468,19 +468,32 @@ function FranchiseView(f) {
     'tt0145487', 'tt0316654', 'tt0413300', 'tt0948470', 'tt1872181',
     'tt2250912', 'tt6320628', 'tt10872600'
   ]);
+  const SW_ANIM_IDS = new Set([
+    'tt1185834', 'tt0458290', 'tt2930604', 'tt8336340',
+    'tt12708542', 'tt13622982', 'tt20723374', 'tt32019314'
+  ]);
 
-  function matchSaga(id) {
-    if (f.id !== 'mcu' || sagaFilter === 'all') return true;
-    if (sagaFilter === 'xmen') return XMEN_IDS.has(id);
-    if (sagaFilter === 'spiderman') return SPIDEY_ALL_IDS.has(id);
-    if (sagaFilter === 'mcu_core') return (!XMEN_IDS.has(id) || id === 'tt6263850') && !SPIDEY_LEGACY_IDS.has(id);
+  function matchSaga(it) {
+    const id = it[0];
+    if (sagaFilter === 'all') return true;
+    if (f.id === 'mcu') {
+      if (sagaFilter === 'xmen') return XMEN_IDS.has(id);
+      if (sagaFilter === 'spiderman') return SPIDEY_ALL_IDS.has(id);
+      if (sagaFilter === 'mcu_core') return (!XMEN_IDS.has(id) || id === 'tt6263850') && !SPIDEY_LEGACY_IDS.has(id);
+    }
+    if (f.id === 'starwars') {
+      if (sagaFilter === 'sw_live') return !SW_ANIM_IDS.has(id);
+      if (sagaFilter === 'sw_movies') return !SW_ANIM_IDS.has(id) && !isSeriesItem(it);
+      if (sagaFilter === 'sw_series') return !SW_ANIM_IDS.has(id) && isSeriesItem(it);
+      if (sagaFilter === 'sw_anim') return SW_ANIM_IDS.has(id);
+    }
     return true;
   }
 
   function nextUp(list) {
     return (
       list.find((it) => {
-        if (!matchSaga(it[0])) return false;
+        if (!matchSaga(it)) return false;
         if (mediaFilter === 'movies' && isSeriesItem(it)) return false;
         if (mediaFilter === 'series' && !isSeriesItem(it)) return false;
         return !itemWatched(it);
@@ -535,9 +548,20 @@ function FranchiseView(f) {
       const SAGAS = [['all', t('Todos')], ['mcu_core', t('Marvel Studios')], ['xmen', 'X-Men'], ['spiderman', 'Spider-Man']];
       btn('saga', t('Saga') + ': ' + SAGAS.find((x) => x[0] === sagaFilter)[1] + ' ▾', () => choose('saga', t('Saga'), SAGAS, sagaFilter, (v) => (sagaFilter = v)), sagaFilter !== 'all');
     }
+    if (f.id === 'starwars') {
+      const SW_FILTERS = [
+        ['all', t('Todos (filmes, séries e animações)')],
+        ['sw_live', t('Live-action (sem animações)')],
+        ['sw_movies', t('Só filmes')],
+        ['sw_series', t('Só séries live-action')],
+        ['sw_anim', t('Só animações')],
+      ];
+      const swCur = SW_FILTERS.find((x) => x[0] === sagaFilter) || SW_FILTERS[0];
+      btn('saga', t('Filtro') + ': ' + swCur[1] + ' ▾', () => choose('saga', t('Filtro'), SW_FILTERS, sagaFilter, (v) => (sagaFilter = v)), sagaFilter !== 'all');
+    }
     const hasMovies = f.items.some((it) => !isSeriesItem(it));
     const hasSeries = f.items.some((it) => isSeriesItem(it));
-    if (hasMovies && hasSeries) {
+    if (hasMovies && hasSeries && f.id !== 'starwars') {
       const KINDS = [['all', t('Todos')], ['movies', t('Só filmes')], ['series', t('Só séries')]];
       btn('type', t('Mostrar') + ': ' + KINDS.find((x) => x[0] === mediaFilter)[1] + ' ▾', () => choose('type', t('Mostrar'), KINDS, mediaFilter, (v) => (mediaFilter = v)), mediaFilter !== 'all');
     }
@@ -568,7 +592,7 @@ function FranchiseView(f) {
     clear(grid);
     let count = 0;
     list.forEach((it, i) => {
-      if (!matchSaga(it[0])) return;
+      if (!matchSaga(it)) return;
       if (mediaFilter === 'movies' && isSeriesItem(it)) return;
       if (mediaFilter === 'series' && !isSeriesItem(it)) return;
       const seen = itemWatched(it);

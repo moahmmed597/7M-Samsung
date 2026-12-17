@@ -287,7 +287,9 @@ function PlayerView(opts) {
     if (!viaServer && !isLive && !cacheFallbackDone && mb > 0 && phone.serviceVersion() >= 10 && /^https?:\/\//i.test(rawUrl) && !/\.m3u8(\?|$)/i.test(rawUrl)) {
       cacheSid = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
       startCachePoll();
-      return 'http://127.0.0.1:' + phone.PORT + '/api/cache-stream?id=' + encodeURIComponent(cacheSid) + '&mb=' + mb + '&usb=' + useUsb + '&url=' + encodeURIComponent(rawUrl);
+      const extM = /\.(mkv|mp4|mov|avi|ts|m4v|webm)(?:[?#]|$)/i.exec(rawUrl);
+      const ext = extM ? extM[1].toLowerCase() : 'mkv';
+      return 'http://127.0.0.1:' + phone.PORT + '/api/cache-stream/video.' + ext + '?id=' + encodeURIComponent(cacheSid) + '&mb=' + mb + '&usb=' + useUsb + '&url=' + encodeURIComponent(rawUrl);
     }
     return rawUrl;
   }
@@ -620,8 +622,14 @@ function PlayerView(opts) {
     loadSegments();
   });
   videoEl.addEventListener('playing', () => {
+    wantPlaying = true;
     if (!hasPlayed) scheduleAudioPick();
     if (!hasPlayed) showAge();
+    if (pendingRestoreAudio !== null) {
+      const aIdx = pendingRestoreAudio;
+      pendingRestoreAudio = null;
+      setTimeout(() => alive && selectEmbeddedAudio(aIdx, true), 400);
+    }
     hasPlayed = true;
     if (meta.id !== 'dev' && !isLive) tracker.onPlay(meta, video, frac());
     showSpinner(false);
@@ -630,6 +638,7 @@ function PlayerView(opts) {
     scheduleHide();
   });
   videoEl.addEventListener('pause', () => {
+    wantPlaying = false;
     pausedAt = Date.now();
     clearTimeout(unstickTimer);
     unstickTimer = null;
@@ -1297,6 +1306,8 @@ function PlayerView(opts) {
   function reopenAt(pos) {
     showSpinner(true);
     toast(t('Reconectando ao vídeo...'));
+    wantPlaying = true;
+    if (currentAudio !== null && currentAudio > 0) pendingRestoreAudio = currentAudio;
     pendingStart = Math.max(0, pos) * 1000;
     lastResumeMs = pendingStart;
     if (recoveries >= 2 && cacheSid && mediaUrl) {
@@ -1365,10 +1376,13 @@ function PlayerView(opts) {
 
   // ---------- Controles ----------
   let pausedAt = 0;
+  let wantPlaying = false;
+  let pendingRestoreAudio = null;
   let unstickTimer = null;
   function resumePlay() {
     const wasPausedMs = pausedAt ? Date.now() - pausedAt : 0;
     pausedAt = 0;
+    wantPlaying = true;
     const backSec = +store.settings().pauseRewindSec || 0;
     if (backSec > 0 && wasPausedMs >= 4000 && !isLive && videoEl.currentTime > backSec) {
       try {
@@ -1376,27 +1390,27 @@ function PlayerView(opts) {
       } catch (e) {}
     }
     videoEl.play();
-    // Safety net after a long pause (>10s) with USB cache: if Samsung AVPlay's own firmware
-    // dropped its idle socket while paused and froze in PLAYING state, nudge-seek in place
-    // after 3s so AVPlay opens a fresh localhost socket straight into the cached USB buffer!
+    // Safety net after any pause (>=1.5s) with USB cache: check wantPlaying (NOT videoEl.paused!)
+    // so even if Samsung AVPlay stays stuck in PAUSED or frozen in PLAYING on resume, after 3.5s
+    // we cleanly reopen straight from the already-cached USB buffer (resyncing audio + video)!
     clearTimeout(unstickTimer);
-    if (cacheSid && wasPausedMs >= 10000 && !isLive) {
+    if (cacheSid && wasPausedMs >= 1500 && !isLive) {
       const startPos = videoEl.currentTime;
       unstickTimer = setTimeout(() => {
         unstickTimer = null;
-        if (!alive || videoEl.paused || seekTarget !== null) return;
+        if (!alive || !wantPlaying || seekTarget !== null) return;
         if (Math.abs(videoEl.currentTime - startPos) < 0.05) {
-          try {
-            const d = videoEl.duration;
-            videoEl.currentTime = isFinite(d) && startPos + 0.1 < d - 1 ? startPos + 0.1 : startPos;
-          } catch (e) {}
+          reopenAt(startPos);
         }
-      }, 3000);
+      }, 3500);
     }
   }
   function togglePlay() {
     if (videoEl.paused) resumePlay();
-    else videoEl.pause();
+    else {
+      wantPlaying = false;
+      videoEl.pause();
+    }
     if (!cleanLock) showControls();
   }
 

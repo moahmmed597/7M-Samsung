@@ -246,7 +246,8 @@ export function create() {
       if (then) then();
     };
     try {
-      AV.seekTo(Math.max(0, Math.floor(ms)), done, (e) => {
+      const safeMs = Math.floor(ms) === 0 && readState() !== 'READY' ? 100 : Math.max(0, Math.floor(ms));
+      AV.seekTo(safeMs, done, (e) => {
         log.warn('avplay seek', e && e.name);
         emit('seeked');
         if (then) then();
