@@ -6539,7 +6539,22 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Estilo Plex/Kodi: banner fino e 2,5 fileiras visíveis de imediato": "Plex/Kodi style: slim banner & 2.5 rows visible immediately",
     "Editorial Center Stage": "Editorial Center Stage",
     "Hero centralizado e simétrico com barra em cápsula no topo": "Centered symmetrical Hero with horizontal top pill bar",
-    "O layout clássico original do Stremio 7M": "The original classic Stremio 7M layout"
+    "O layout clássico original do Stremio 7M": "The original classic Stremio 7M layout",
+    "1. Layout da interface": "1. Interface layout",
+    "2. Cores e fundo": "2. Colors & background",
+    "3. Toques visuais e modos criativos": "3. Smart visual polish & creative modes",
+    "Tamanho e formas": "Size & shapes",
+    "Escolha entre 9 formatos de tela diferentes (barra lateral, barra no topo, 16:9, Split-View, Zen...)": "Choose from 9 distinct screen layouts (sidebar, top bar, 16:9, Split-View, Zen...)",
+    "Zen Poster Wall (sem Hero)": "Zen Poster Wall (no Hero)",
+    "Mural de pôsteres direto na tela — entrada instantânea nos filmes": "Edge-to-edge poster wall right at the top — instant entry to movies",
+    "Split-View (prévia ao lado)": "Split-View (live preview)",
+    "Fileiras à esquerda e cartão fixo com sinopse e nota à direita": "Browse shelves on the left with a live plot & rating preview card on the right",
+    "Fundo vivo ao focar (estilo PS5)": "Live Backdrop on focus (PS5 style)",
+    "Muda o fundo da tela suavemente para a cena do filme focado (desligado por padrão)": "Smoothly crossfades the screen backdrop to each focused movie (off by default)",
+    "Destaque cinematográfico (Cover Flow)": "Spotlight Focus (Cover Flow)",
+    "Suaviza os pôsteres vizinhos e amplia o filme selecionado (60 fps)": "Softly dims surrounding posters and highlights the focused movie (60 fps)",
+    "Esconder barra do topo ao rolar": "Auto-hide Top Bar while scrolling",
+    "Nos layouts com barra no topo, esconde o menu ao descer pelos filmes": "In top-bar layouts, hides the menu while scrolling down for a 100% clean screen"
   };
 
   // src/js/lib/i18n-ar.js
@@ -8185,7 +8200,22 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Estilo Plex/Kodi: banner fino e 2,5 fileiras visíveis de imediato": "أسلوب Plex/Kodi: هيرو نحيف يعرض صفّين ونصف من الأفلام فوراً",
     "Editorial Center Stage": "هيرو متمركز (Editorial)",
     "Hero centralizado e simétrico com barra em cápsula no topo": "هيرو متمركز بالوسط مع شريط تنقل علوي أنيق",
-    "O layout clássico original do Stremio 7M": "التخطيط الكلاسيكي الأصلي لتطبيق Stremio 7M"
+    "O layout clássico original do Stremio 7M": "التخطيط الكلاسيكي الأصلي لتطبيق Stremio 7M",
+    "1. Layout da interface": "١. شكل وتخطيط الواجهة",
+    "2. Cores e fundo": "٢. الألوان والخلفية",
+    "3. Toques visuais e modos criativos": "٣. اللمسات الذكية والأوضاع الإبداعية",
+    "Tamanho e formas": "الحجم والأشكال",
+    "Escolha entre 9 formatos de tela diferentes (barra lateral, barra no topo, 16:9, Split-View, Zen...)": "اختر من بين 9 أشكال وهياكل مختلفة (شريط جانبي، علوي، 16:9، معاينة مقسومة، جدار بوسترات...)",
+    "Zen Poster Wall (sem Hero)": "جدار البوسترات الصافي (بدون هيرو)",
+    "Mural de pôsteres direto na tela — entrada instantânea nos filmes": "جدار بوسترات مباشر من الطرف للطرف بدون هيرو — أسرع دخول للأفلام",
+    "Split-View (prévia ao lado)": "شاشة مقسومة (معاينة فورية)",
+    "Fileiras à esquerda e cartão fixo com sinopse e nota à direita": "صفوف الأفلام يسار وبطاقة معاينة ثابتة بالقصة والتقييم يمين",
+    "Fundo vivo ao focar (estilo PS5)": "خلفية حية عند التركيز (أسلوب PS5)",
+    "Muda o fundo da tela suavemente para a cena do filme focado (desligado por padrão)": "تتغيّر خلفية الشاشة بنعومة لصورة الفيلم اللي واقف عليه (مطفّى افتراضياً)",
+    "Destaque cinematográfico (Cover Flow)": "إبراز الفيلم المختار (Cover Flow)",
+    "Suaviza os pôsteres vizinhos e amplia o filme selecionado (60 fps)": "يخفّت البوسترات اللي حوله ويبرز الفيلم اللي واقف عليه بنعومة 60 فريم",
+    "Esconder barra do topo ao rolar": "إخفاء الشريط العلوي عند النزول",
+    "Nos layouts com barra no topo, esconde o menu ao descer pelos filmes": "في أشكال الشريط العلوي، يختفي الشريط تلقائياً أثناء التصفح لشاشة صافية 100%"
   };
 
   // src/js/lib/i18n-es.js
@@ -9201,6 +9231,11 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         } else if (_er.top < _nr.top + _pad) _target -= _nr.top + _pad - _er.top;else if (_er.bottom > _nr.bottom - _pad) _target += _er.bottom - (_nr.bottom - _pad);
         _target = Math.max(0, Math.min(_target, node.scrollHeight - node.clientHeight));
         if (_target !== node.scrollTop) animateScroll(node, "scrollTop", _target);
+        if (document.body.classList.contains("ui-autohide-top") && document.body.classList.contains("layout-topnav")) {
+          var view = node.closest ? node.closest(".view") : null;
+          var side = view && view.querySelector(".sidebar");
+          if (side) side.classList.toggle("top-hidden", _target > 120 && !(el.closest && el.closest(".sidebar")));
+        }
       }
       if (node.hasAttribute("data-scroll-stop")) break;
       node = node.parentNode;
@@ -9216,6 +9251,10 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     }
     layer.current = el;
     el.classList.add("focused");
+    if (el.closest && el.closest(".sidebar")) {
+      var s = el.closest(".sidebar");
+      if (s) s.classList.remove("top-hidden");
+    }
     var group = el.closest("[data-group]");
     if (group) group.__last = el;
     if (!(opts && opts.noScroll)) ensureVisible(el);
@@ -10297,6 +10336,16 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     sub: "Hero centralizado e simétrico com barra em cápsula no topo",
     topNav: true
   }, {
+    id: "zen",
+    label: "Zen Poster Wall (sem Hero)",
+    sub: "Mural de pôsteres direto na tela — entrada instantânea nos filmes",
+    topNav: true
+  }, {
+    id: "split",
+    label: "Split-View (prévia ao lado)",
+    sub: "Fileiras à esquerda e cartão fixo com sinopse e nota à direita",
+    topNav: false
+  }, {
     id: "classic",
     label: "Classic 7M",
     sub: "O layout clássico original do Stremio 7M",
@@ -10695,6 +10744,17 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     b.classList.toggle("ui-usb-pill", s.uiUsbPill !== false);
     b.classList.toggle("ui-clean-sources", s.uiCleanSources !== false);
     b.classList.toggle("ui-quiet-titles", s.uiQuietTitles === true);
+    b.classList.toggle("ui-live-backdrop", s.uiLiveBackdrop === true);
+    b.classList.toggle("ui-spotlight-focus", s.uiSpotlightFocus === true);
+    b.classList.toggle("ui-autohide-top", topNav && s.uiAutoHideTop === true);
+    if (s.uiLiveBackdrop !== true) {
+      var lb = document.getElementById("live-backdrop");
+      if (lb && lb.parentNode) lb.parentNode.removeChild(lb);
+    }
+    if (layoutId !== "split") {
+      var sp = document.getElementById("split-preview");
+      if (sp && sp.parentNode) sp.parentNode.removeChild(sp);
+    }
     applyUiStyle(s);
     var z = (+s.uiScale || 100) / 100;
     b.style.zoom = z === 1 ? "" : String(z);
@@ -10731,6 +10791,75 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       if (uiEl && uiEl.parentNode) uiEl.parentNode.insertBefore(style, uiEl);else document.head.appendChild(style);
     };
     x.send();
+  }
+  var previewTimer = null;
+  var previewToken = 0;
+  function bgUrlFor(item2) {
+    if (!item2) return "";
+    var id = String(item2.id || item2.imdb_id || "");
+    var raw = item2.background || (/^tt\d+/.test(id) ? "https://images.metahub.space/background/medium/" + id + "/img" : "") || item2.poster || "";
+    if (!raw || !/^https?:\/\//i.test(raw)) return raw;
+    return "https://wsrv.nl/?url=" + encodeURIComponent(raw) + "&w=960&h=540&fit=cover&output=jpg&q=68";
+  }
+  function ensureLiveBackdrop() {
+    var el = document.getElementById("live-backdrop");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "live-backdrop";
+      var app2 = document.getElementById("app");
+      if (app2 && app2.parentNode) app2.parentNode.insertBefore(el, app2);else document.body.appendChild(el);
+    }
+    return el;
+  }
+  function ensureSplitPanel() {
+    var el = document.getElementById("split-preview");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "split-preview";
+      el.innerHTML = '<div class="sp-art"></div><div class="sp-shade"></div><div class="sp-body"><div class="sp-title"></div><div class="sp-meta"></div><div class="sp-desc"></div></div>';
+      document.body.appendChild(el);
+    }
+    return el;
+  }
+  function previewItem(item2) {
+    var b = document.body;
+    var wantLive = b.classList.contains("ui-live-backdrop");
+    var wantSplit = b.classList.contains("layout-split");
+    if (!wantLive && !wantSplit) return;
+    if (!item2 || !b.classList.contains("on-browse-tab")) return;
+    clearTimeout(previewTimer);
+    var tok = ++previewToken;
+    previewTimer = setTimeout(function () {
+      if (tok !== previewToken) return;
+      var imgUrl = bgUrlFor(item2);
+      if (wantSplit) {
+        var sp = ensureSplitPanel();
+        var art = sp.querySelector(".sp-art");
+        var title = sp.querySelector(".sp-title");
+        var meta = sp.querySelector(".sp-meta");
+        var desc = sp.querySelector(".sp-desc");
+        if (title) title.textContent = item2.name || "";
+        var parts = [];
+        if (item2.imdbRating) parts.push("★ " + item2.imdbRating);
+        if (item2.releaseInfo || item2.year) parts.push(String(item2.releaseInfo || item2.year).slice(0, 4));
+        if (item2.runtime) parts.push(item2.runtime);
+        if (Array.isArray(item2.genres) && item2.genres.length) parts.push(item2.genres.slice(0, 3).join(", "));
+        if (meta) meta.textContent = parts.join(" · ");
+        if (desc) desc.textContent = item2.description || "";
+        if (art && imgUrl) art.style.backgroundImage = 'url("' + imgUrl + '")';
+        sp.classList.add("ready");
+      }
+      if (wantLive && imgUrl) {
+        var lb = ensureLiveBackdrop();
+        var pre = new Image();
+        pre.onload = function () {
+          if (tok !== previewToken) return;
+          lb.style.backgroundImage = 'url("' + imgUrl + '")';
+          lb.classList.add("show");
+        };
+        pre.src = imgUrl;
+      }
+    }, 240);
   }
 
   // src/js/ui.js
@@ -11228,6 +11357,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       if (glow && !glow.__set && document.body.classList.contains("glow-on")) {
         glow.__set = true;
         glow.style.backgroundImage = 'url("' + src + '")';
+      }
+      if (document.body.classList.contains("ui-live-backdrop") || document.body.classList.contains("layout-split")) {
+        previewItem(item2);
       }
       if (o.onFocus) return o.onFocus(e);
     };
@@ -12861,8 +12993,18 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     return document.getElementById("app");
   };
   var tabs = {};
+  var BROWSE_TABS = {
+    home: 1,
+    movies: 1,
+    series: 1,
+    anime: 1,
+    library: 1,
+    discover: 1,
+    collections: 1
+  };
   function show(view) {
     view.el.classList.remove("hidden");
+    document.body.classList.toggle("on-browse-tab", !!(view && view.tabId && BROWSE_TABS[view.tabId]));
     if (view.layer) {
       popLayer(view.layer);
     }
@@ -33430,7 +33572,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       onKey: function onKey(e) {
         var cur = current2();
         if (!cur) return false;
-        if (cur === searchBtn && e.keyCode === KEY.DOWN && el.style.display !== "none") {
+        if (cur === searchBtn && e.keyCode === KEY.DOWN && el.offsetParent !== null) {
           focus(watchBtn, {
             noScroll: true
           });
@@ -33917,7 +34059,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var REPO = "moahmmed597/7M-Samsung";
   var REPO_URL = "https://github.com/" + REPO;
   var VERSION = "1.2.0";
-  var BUILD = "2026-12-17T15:15:13.738Z";
+  var BUILD = "2026-12-17T15:19:19.060Z";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
   var PURGE = "https://purge.jsdelivr.net/gh/" + REPO + "/";
   var FILES = ["package.json", "dist/index.html", "dist/loader.js", "dist/app.js", "dist/app.css", "dist/remote-service.js", "dist/build.json"];
@@ -35921,12 +36063,12 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       }
       if (page3 === "c-appearance") {
         body.appendChild(h("div.set-section", {
-          text: t("Estilo da interface")
+          text: t("1. Layout da interface")
         }));
         var curLayout = UI_LAYOUTS.find(function (x) {
           return x.id === (s.uiLayout || "cinema");
         }) || UI_LAYOUTS[0];
-        body.appendChild(row3(t("Layout da interface"), t("Escolha entre 7 formatos de tela diferentes (barra lateral, barra no topo, 16:9, compacto...)"), t(curLayout.label), function () {
+        body.appendChild(row3(t("Layout da interface"), t("Escolha entre 9 formatos de tela diferentes (barra lateral, barra no topo, 16:9, Split-View, Zen...)"), t(curLayout.label), function () {
           return menu(t("Layout da interface"), UI_LAYOUTS.map(function (x) {
             return {
               label: t(x.label),
@@ -35955,6 +36097,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
               render();
             }
           });
+        }));
+        body.appendChild(h("div.set-section", {
+          text: t("2. Cores e fundo")
         }));
         var curStyle = UI_STYLES.find(function (x) {
           return x.id === (s.uiStyle || "minimal");
@@ -35985,6 +36130,56 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
             }) || curStyle).main || curStyle.swatch : curStyle.swatch
           }
         })));
+        var curTheme = THEMES.find(function (x) {
+          return x.id === (s.themePicked ? s.theme : "graphite");
+        }) || THEMES[0];
+        body.appendChild(row3(t("Cor do app"), t("Cor de destaque de botões, foco e barras"), t(curTheme.label), function () {
+          return menu(t("Cor do app"), THEMES.map(function (x) {
+            return {
+              label: "● " + t(x.label),
+              value: x.id,
+              checked: x.id === curTheme.id
+            };
+          }), {
+            onPick: function onPick(v) {
+              saveSettings({
+                theme: v,
+                themePicked: true
+              });
+              apply2(v);
+              applyLook(settings());
+              render();
+            }
+          });
+        }, h("div.swatch", {
+          style: {
+            backgroundColor: curTheme.main
+          }
+        })));
+        var bg = s.bgStyle || (s.oled ? "oled" : "default");
+        body.appendChild(row3(t("Fundo"), t("Escuro, preto puro ou com brilho da cor"), t((BACKGROUNDS.find(function (x) {
+          return x.id === bg;
+        }) || BACKGROUNDS[0]).label), function () {
+          return menu(t("Fundo"), BACKGROUNDS.map(function (x) {
+            return {
+              label: t(x.label),
+              value: x.id,
+              checked: x.id === bg
+            };
+          }), {
+            onPick: function onPick(v) {
+              saveSettings({
+                bgStyle: v,
+                oled: v === "oled"
+              });
+              applyLook(settings());
+              render();
+            }
+          });
+        }));
+        body.appendChild(h("div.set-section", {
+          text: t("3. Toques visuais e modos criativos")
+        }));
         body.appendChild(row3(t("Barra lateral flutuante"), t("Menu lateral fino que suaviza enquanto você navega e abre ao focar"), "", function () {
           saveSettings({
             uiFloatRail: settings().uiFloatRail === false
@@ -36013,6 +36208,27 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           applyLook(settings());
           render();
         }, toggle2(s.uiCleanSources !== false)));
+        body.appendChild(row3(t("Fundo vivo ao focar (estilo PS5)"), t("Muda o fundo da tela suavemente para a cena do filme focado (desligado por padrão)"), "", function () {
+          saveSettings({
+            uiLiveBackdrop: settings().uiLiveBackdrop !== true
+          });
+          applyLook(settings());
+          render();
+        }, toggle2(s.uiLiveBackdrop === true)));
+        body.appendChild(row3(t("Destaque cinematográfico (Cover Flow)"), t("Suaviza os pôsteres vizinhos e amplia o filme selecionado (60 fps)"), "", function () {
+          saveSettings({
+            uiSpotlightFocus: settings().uiSpotlightFocus !== true
+          });
+          applyLook(settings());
+          render();
+        }, toggle2(s.uiSpotlightFocus === true)));
+        body.appendChild(row3(t("Esconder barra do topo ao rolar"), t("Nos layouts com barra no topo, esconde o menu ao descer pelos filmes"), "", function () {
+          saveSettings({
+            uiAutoHideTop: settings().uiAutoHideTop !== true
+          });
+          applyLook(settings());
+          render();
+        }, toggle2(s.uiAutoHideTop === true)));
         body.appendChild(row3(t("Nomes dos pôsteres só no foco"), t("Estilo Apple TV+: mostra o nome do filme apenas no pôster selecionado"), "", function () {
           saveSettings({
             uiQuietTitles: settings().uiQuietTitles !== true
@@ -36027,7 +36243,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           render();
         }, toggle2(s.resumePrompt !== false)));
         body.appendChild(h("div.set-section", {
-          text: t("Tamanho e brilho")
+          text: t("Tamanho e formas")
         }));
         var SCALES2 = [85, 90, 100, 110, 120].map(function (n) {
           return {
@@ -36062,70 +36278,6 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           applyLook(settings());
           render();
         }, toggle2(s.posterGlow === true)));
-        body.appendChild(h("div.set-section", {
-          text: t("Cores e formas")
-        }));
-        var bgNow = s.bgStyle || (s.oled ? "oled" : "default");
-        var looks = [{
-          id: "navy",
-          label: t("Azul-marinho (principal)"),
-          sub: t("Fundo azul-escuro com destaques azuis")
-        }, {
-          id: "black",
-          label: t("Preto"),
-          sub: t("Fundo preto puro, bom para telas OLED")
-        }];
-        var lookNow = (!s.themePicked || s.theme === "graphite") && bgNow === "oled" ? "black" : (!s.themePicked || s.theme === "graphite") && bgNow === "default" ? "navy" : "";
-        body.appendChild(row3(t("Tema"), t("Azul-marinho ou preto"), lookNow ? (looks.find(function (x) {
-          return x.id === lookNow;
-        }) || {}).label : t("Personalizado"), function () {
-          return menu(t("Tema"), looks.map(function (x) {
-            return {
-              label: x.label,
-              sub: x.sub,
-              value: x.id,
-              checked: x.id === lookNow
-            };
-          }), {
-            onPick: function onPick(v) {
-              saveSettings({
-                theme: "graphite",
-                themePicked: false,
-                bgStyle: v === "black" ? "oled" : "default",
-                oled: v === "black"
-              });
-              apply2("graphite");
-              applyLook(settings());
-              render();
-            }
-          });
-        }));
-        var curTheme = THEMES.find(function (x) {
-          return x.id === (s.themePicked ? s.theme : "graphite");
-        }) || THEMES[0];
-        body.appendChild(row3(t("Cor do app"), t("Cor de destaque de botões, foco e barras"), t(curTheme.label), function () {
-          return menu(t("Cor do app"), THEMES.map(function (x) {
-            return {
-              label: "● " + t(x.label),
-              value: x.id,
-              checked: x.id === curTheme.id
-            };
-          }), {
-            onPick: function onPick(v) {
-              saveSettings({
-                theme: v,
-                themePicked: true
-              });
-              apply2(v);
-              applyLook(settings());
-              render();
-            }
-          });
-        }, h("div.swatch", {
-          style: {
-            backgroundColor: curTheme.main
-          }
-        })));
         var lookChoose = function lookChoose(title, sub, list5, key5, dflt) {
           var cur = list5.find(function (x) {
             return x.id === s[key5];
@@ -36134,26 +36286,6 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           });
           choose(title, sub, list5, key5, cur.id, cur.label);
         };
-        var bg = s.bgStyle || (s.oled ? "oled" : "default");
-        body.appendChild(row3(t("Fundo"), t("Escuro, preto puro ou com brilho da cor"), t((BACKGROUNDS.find(function (x) {
-          return x.id === bg;
-        }) || BACKGROUNDS[0]).label), function () {
-          return menu(t("Fundo"), BACKGROUNDS.map(function (x) {
-            return {
-              label: t(x.label),
-              value: x.id,
-              checked: x.id === bg
-            };
-          }), {
-            onPick: function onPick(v) {
-              saveSettings({
-                bgStyle: v,
-                oled: v === "oled"
-              });
-              render();
-            }
-          });
-        }));
         lookChoose(t("Formato dos cartões"), t("Cantos dos pôsteres e botões"), SHAPES, "cardShape", "rounded");
         lookChoose(t("Tamanho dos pôsteres"), t("Mais pôsteres por linha ou pôsteres maiores"), SIZES, "cardSize", "medium");
         lookChoose(t("Estilo do foco"), t("Como o item selecionado aparece"), FOCUS, "focusStyle", "glow");

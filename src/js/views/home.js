@@ -656,7 +656,7 @@ function buildHero(searchBtn) {
     onKey: (e) => {
       const cur = nav.current();
       if (!cur) return false;
-      if (cur === searchBtn && e.keyCode === KEY.DOWN && el.style.display !== 'none') {
+      if (cur === searchBtn && e.keyCode === KEY.DOWN && el.offsetParent !== null) {
         nav.focus(watchBtn, { noScroll: true });
         return true;
       }

@@ -9,8 +9,11 @@ const stack = [];
 const app = () => document.getElementById('app');
 const tabs = {}; // telas principais reutilizadas (início, busca, biblioteca, ajustes)
 
+const BROWSE_TABS = { home: 1, movies: 1, series: 1, anime: 1, library: 1, discover: 1, collections: 1 };
+
 function show(view) {
   view.el.classList.remove('hidden');
+  document.body.classList.toggle('on-browse-tab', !!(view && view.tabId && BROWSE_TABS[view.tabId]));
   if (view.layer) {
     nav.popLayer(view.layer);
   }

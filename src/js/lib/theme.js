@@ -27,7 +27,7 @@ export const THEMES = [
   { id: 'sunset', label: 'Pôr do sol', main: '#ea580c', light: '#f97316', pale: '#fdba74' },
 ];
 
-// 7 structural TV Interface Layouts (real shape/navigation/card architecture differences — 60fps, 100% nav.js safe).
+// 9 structural TV Interface Layouts (real shape/navigation/card architecture differences — 60fps, 100% nav.js safe).
 export const UI_LAYOUTS = [
   { id: 'cinema', label: 'Cinema Minimal (barra lateral)', sub: 'Barra lateral flutuante, Hero equilibrado e pôsteres limpos (padrão)', topNav: false },
   { id: 'topbar', label: 'Apple TV+ (barra no topo)', sub: 'Menu em cápsula no topo — 100% de largura para o Hero e os filmes', topNav: true },
@@ -35,6 +35,8 @@ export const UI_LAYOUTS = [
   { id: 'landscape', label: 'Widescreen Cinema (16:9)', sub: 'Estilo Infuse: cartões largos 16:9 com cenas reais dos filmes', topNav: true },
   { id: 'compact', label: 'Pro Compact (mais filmes)', sub: 'Estilo Plex/Kodi: banner fino e 2,5 fileiras visíveis de imediato', topNav: false },
   { id: 'editorial', label: 'Editorial Center Stage', sub: 'Hero centralizado e simétrico com barra em cápsula no topo', topNav: true },
+  { id: 'zen', label: 'Zen Poster Wall (sem Hero)', sub: 'Mural de pôsteres direto na tela — entrada instantânea nos filmes', topNav: true },
+  { id: 'split', label: 'Split-View (prévia ao lado)', sub: 'Fileiras à esquerda e cartão fixo com sinopse e nota à direita', topNav: false },
   { id: 'classic', label: 'Classic 7M', sub: 'O layout clássico original do Stremio 7M', topNav: false },
 ];
 
@@ -336,6 +338,18 @@ export function applyLook(s) {
   b.classList.toggle('ui-usb-pill', s.uiUsbPill !== false);
   b.classList.toggle('ui-clean-sources', s.uiCleanSources !== false);
   b.classList.toggle('ui-quiet-titles', s.uiQuietTitles === true);
+  // Creative opt-in modes (ALL off by default -> 0ms overhead unless user enables them)
+  b.classList.toggle('ui-live-backdrop', s.uiLiveBackdrop === true);
+  b.classList.toggle('ui-spotlight-focus', s.uiSpotlightFocus === true);
+  b.classList.toggle('ui-autohide-top', topNav && s.uiAutoHideTop === true);
+  if (s.uiLiveBackdrop !== true) {
+    const lb = document.getElementById('live-backdrop');
+    if (lb && lb.parentNode) lb.parentNode.removeChild(lb);
+  }
+  if (layoutId !== 'split') {
+    const sp = document.getElementById('split-preview');
+    if (sp && sp.parentNode) sp.parentNode.removeChild(sp);
+  }
   applyUiStyle(s);
   // Interface size: zoom the whole page and widen it back so it still fills the 1920x1080 screen.
   const z = (+s.uiScale || 100) / 100;
@@ -383,4 +397,81 @@ export function apply(id) {
     else document.head.appendChild(style);
   };
   x.send();
+}
+
+// ---------- Opt-in Creative Modes: PS5 Live Backdrop & Split-View Quick Preview ----------
+// Zero runtime cost when disabled; 240ms debounced so rapid remote scrolling never lags!
+let previewTimer = null;
+let previewToken = 0;
+
+function bgUrlFor(item) {
+  if (!item) return '';
+  const id = String(item.id || item.imdb_id || '');
+  const raw = item.background || (/^tt\d+/.test(id) ? 'https://images.metahub.space/background/medium/' + id + '/img' : '') || item.poster || '';
+  if (!raw || !/^https?:\/\//i.test(raw)) return raw;
+  return 'https://wsrv.nl/?url=' + encodeURIComponent(raw) + '&w=960&h=540&fit=cover&output=jpg&q=68';
+}
+
+function ensureLiveBackdrop() {
+  let el = document.getElementById('live-backdrop');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'live-backdrop';
+    const app = document.getElementById('app');
+    if (app && app.parentNode) app.parentNode.insertBefore(el, app);
+    else document.body.appendChild(el);
+  }
+  return el;
+}
+
+function ensureSplitPanel() {
+  let el = document.getElementById('split-preview');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'split-preview';
+    el.innerHTML = '<div class="sp-art"></div><div class="sp-shade"></div><div class="sp-body"><div class="sp-title"></div><div class="sp-meta"></div><div class="sp-desc"></div></div>';
+    document.body.appendChild(el);
+  }
+  return el;
+}
+
+export function previewItem(item) {
+  const b = document.body;
+  const wantLive = b.classList.contains('ui-live-backdrop');
+  const wantSplit = b.classList.contains('layout-split');
+  if (!wantLive && !wantSplit) return;
+  if (!item || !b.classList.contains('on-browse-tab')) return;
+  clearTimeout(previewTimer);
+  const tok = ++previewToken;
+  previewTimer = setTimeout(() => {
+    if (tok !== previewToken) return;
+    const imgUrl = bgUrlFor(item);
+    if (wantSplit) {
+      const sp = ensureSplitPanel();
+      const art = sp.querySelector('.sp-art');
+      const title = sp.querySelector('.sp-title');
+      const meta = sp.querySelector('.sp-meta');
+      const desc = sp.querySelector('.sp-desc');
+      if (title) title.textContent = item.name || '';
+      const parts = [];
+      if (item.imdbRating) parts.push('★ ' + item.imdbRating);
+      if (item.releaseInfo || item.year) parts.push(String(item.releaseInfo || item.year).slice(0, 4));
+      if (item.runtime) parts.push(item.runtime);
+      if (Array.isArray(item.genres) && item.genres.length) parts.push(item.genres.slice(0, 3).join(', '));
+      if (meta) meta.textContent = parts.join(' · ');
+      if (desc) desc.textContent = item.description || '';
+      if (art && imgUrl) art.style.backgroundImage = 'url("' + imgUrl + '")';
+      sp.classList.add('ready');
+    }
+    if (wantLive && imgUrl) {
+      const lb = ensureLiveBackdrop();
+      const pre = new Image();
+      pre.onload = () => {
+        if (tok !== previewToken) return;
+        lb.style.backgroundImage = 'url("' + imgUrl + '")';
+        lb.classList.add('show');
+      };
+      pre.src = imgUrl;
+    }
+  }, 240);
 }

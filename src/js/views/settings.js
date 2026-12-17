@@ -1241,12 +1241,13 @@ export function SettingsView() {
     }
 
     if (page === 'c-appearance') {
-      body.appendChild(h('div.set-section', { text: t('Estilo da interface') }));
+      // 1) Layout architecture
+      body.appendChild(h('div.set-section', { text: t('1. Layout da interface') }));
       const curLayout = theme.UI_LAYOUTS.find((x) => x.id === (s.uiLayout || 'cinema')) || theme.UI_LAYOUTS[0];
       body.appendChild(
         row(
           t('Layout da interface'),
-          t('Escolha entre 7 formatos de tela diferentes (barra lateral, barra no topo, 16:9, compacto...)'),
+          t('Escolha entre 9 formatos de tela diferentes (barra lateral, barra no topo, 16:9, Split-View, Zen...)'),
           t(curLayout.label),
           () =>
             menu(
@@ -1275,6 +1276,9 @@ export function SettingsView() {
             )
         )
       );
+
+      // 2) Colors & Background
+      body.appendChild(h('div.set-section', { text: t('2. Cores e fundo') }));
       const curStyle = theme.UI_STYLES.find((x) => x.id === (s.uiStyle || 'minimal')) || theme.UI_STYLES[0];
       body.appendChild(
         row(
@@ -1302,6 +1306,39 @@ export function SettingsView() {
           h('div.swatch', { style: { backgroundColor: s.themePicked ? (theme.THEMES.find((x) => x.id === s.theme) || curStyle).main || curStyle.swatch : curStyle.swatch } })
         )
       );
+      const curTheme = theme.THEMES.find((x) => x.id === (s.themePicked ? s.theme : 'graphite')) || theme.THEMES[0];
+      body.appendChild(
+        row(t('Cor do app'), t('Cor de destaque de botões, foco e barras'), t(curTheme.label), () =>
+          menu(
+            t('Cor do app'),
+            theme.THEMES.map((x) => ({ label: '● ' + t(x.label), value: x.id, checked: x.id === curTheme.id })),
+            {
+              onPick: (v) => {
+                store.saveSettings({ theme: v, themePicked: true });
+                theme.apply(v);
+                theme.applyLook(store.settings());
+                render();
+              },
+            }
+          ),
+          h('div.swatch', { style: { backgroundColor: curTheme.main } })
+        )
+      );
+      const bg = s.bgStyle || (s.oled ? 'oled' : 'default');
+      body.appendChild(
+        row(t('Fundo'), t('Escuro, preto puro ou com brilho da cor'), t((theme.BACKGROUNDS.find((x) => x.id === bg) || theme.BACKGROUNDS[0]).label), () =>
+          menu(t('Fundo'), theme.BACKGROUNDS.map((x) => ({ label: t(x.label), value: x.id, checked: x.id === bg })), {
+            onPick: (v) => {
+              store.saveSettings({ bgStyle: v, oled: v === 'oled' });
+              theme.applyLook(store.settings());
+              render();
+            },
+          })
+        )
+      );
+
+      // 3) Smart Visual Polish & Creative Modes (opt-in, 60fps safe)
+      body.appendChild(h('div.set-section', { text: t('3. Toques visuais e modos criativos') }));
       body.appendChild(
         row(t('Barra lateral flutuante'), t('Menu lateral fino que suaviza enquanto você navega e abre ao focar'), '', () => {
           store.saveSettings({ uiFloatRail: store.settings().uiFloatRail === false });
@@ -1331,6 +1368,27 @@ export function SettingsView() {
         }, toggle(s.uiCleanSources !== false))
       );
       body.appendChild(
+        row(t('Fundo vivo ao focar (estilo PS5)'), t('Muda o fundo da tela suavemente para a cena do filme focado (desligado por padrão)'), '', () => {
+          store.saveSettings({ uiLiveBackdrop: store.settings().uiLiveBackdrop !== true });
+          theme.applyLook(store.settings());
+          render();
+        }, toggle(s.uiLiveBackdrop === true))
+      );
+      body.appendChild(
+        row(t('Destaque cinematográfico (Cover Flow)'), t('Suaviza os pôsteres vizinhos e amplia o filme selecionado (60 fps)'), '', () => {
+          store.saveSettings({ uiSpotlightFocus: store.settings().uiSpotlightFocus !== true });
+          theme.applyLook(store.settings());
+          render();
+        }, toggle(s.uiSpotlightFocus === true))
+      );
+      body.appendChild(
+        row(t('Esconder barra do topo ao rolar'), t('Nos layouts com barra no topo, esconde o menu ao descer pelos filmes'), '', () => {
+          store.saveSettings({ uiAutoHideTop: store.settings().uiAutoHideTop !== true });
+          theme.applyLook(store.settings());
+          render();
+        }, toggle(s.uiAutoHideTop === true))
+      );
+      body.appendChild(
         row(t('Nomes dos pôsteres só no foco'), t('Estilo Apple TV+: mostra o nome do filme apenas no pôster selecionado'), '', () => {
           store.saveSettings({ uiQuietTitles: store.settings().uiQuietTitles !== true });
           theme.applyLook(store.settings());
@@ -1343,7 +1401,9 @@ export function SettingsView() {
           render();
         }, toggle(s.resumePrompt !== false))
       );
-      body.appendChild(h('div.set-section', { text: t('Tamanho e brilho') }));
+
+      // 4) Size, Shapes & Glow
+      body.appendChild(h('div.set-section', { text: t('Tamanho e formas') }));
       const SCALES = [85, 90, 100, 110, 120].map((n) => ({ id: n, label: n + '%' }));
       const scCur = SCALES.find((x) => x.id === (+s.uiScale || 100)) || SCALES[2];
       body.appendChild(
@@ -1364,59 +1424,10 @@ export function SettingsView() {
           render();
         }, toggle(s.posterGlow === true))
       );
-      body.appendChild(h('div.set-section', { text: t('Cores e formas') }));
-      // The two main looks: navy blue (the default) and pure black.
-      const bgNow = s.bgStyle || (s.oled ? 'oled' : 'default');
-      const looks = [
-        { id: 'navy', label: t('Azul-marinho (principal)'), sub: t('Fundo azul-escuro com destaques azuis') },
-        { id: 'black', label: t('Preto'), sub: t('Fundo preto puro, bom para telas OLED') },
-      ];
-      const lookNow = (!s.themePicked || s.theme === 'graphite') && bgNow === 'oled' ? 'black' : (!s.themePicked || s.theme === 'graphite') && bgNow === 'default' ? 'navy' : '';
-      body.appendChild(
-        row(t('Tema'), t('Azul-marinho ou preto'), lookNow ? (looks.find((x) => x.id === lookNow) || {}).label : t('Personalizado'), () =>
-          menu(t('Tema'), looks.map((x) => ({ label: x.label, sub: x.sub, value: x.id, checked: x.id === lookNow })), {
-            onPick: (v) => {
-              store.saveSettings({ theme: 'graphite', themePicked: false, bgStyle: v === 'black' ? 'oled' : 'default', oled: v === 'black' });
-              theme.apply('graphite');
-              theme.applyLook(store.settings());
-              render();
-            },
-          })
-        )
-      );
-      const curTheme = theme.THEMES.find((x) => x.id === (s.themePicked ? s.theme : 'graphite')) || theme.THEMES[0];
-      body.appendChild(
-        row(t('Cor do app'), t('Cor de destaque de botões, foco e barras'), t(curTheme.label), () =>
-          menu(
-            t('Cor do app'),
-            theme.THEMES.map((x) => ({ label: '● ' + t(x.label), value: x.id, checked: x.id === curTheme.id })),
-            {
-              onPick: (v) => {
-                store.saveSettings({ theme: v, themePicked: true });
-                theme.apply(v);
-                theme.applyLook(store.settings());
-                render();
-              },
-            }
-          ),
-          h('div.swatch', { style: { backgroundColor: curTheme.main } })
-        )
-      );
       const lookChoose = (title, sub, list, key, dflt) => {
         const cur = list.find((x) => x.id === s[key]) || list.find((x) => x.id === dflt);
         choose(title, sub, list, key, cur.id, cur.label);
       };
-      const bg = s.bgStyle || (s.oled ? 'oled' : 'default');
-      body.appendChild(
-        row(t('Fundo'), t('Escuro, preto puro ou com brilho da cor'), t((theme.BACKGROUNDS.find((x) => x.id === bg) || theme.BACKGROUNDS[0]).label), () =>
-          menu(t('Fundo'), theme.BACKGROUNDS.map((x) => ({ label: t(x.label), value: x.id, checked: x.id === bg })), {
-            onPick: (v) => {
-              store.saveSettings({ bgStyle: v, oled: v === 'oled' });
-              render();
-            },
-          })
-        )
-      );
       lookChoose(t('Formato dos cartões'), t('Cantos dos pôsteres e botões'), theme.SHAPES, 'cardShape', 'rounded');
       lookChoose(t('Tamanho dos pôsteres'), t('Mais pôsteres por linha ou pôsteres maiores'), theme.SIZES, 'cardSize', 'medium');
       lookChoose(t('Estilo do foco'), t('Como o item selecionado aparece'), theme.FOCUS, 'focusStyle', 'glow');

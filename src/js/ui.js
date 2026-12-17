@@ -369,6 +369,9 @@ export function card(item, opts) {
       glow.__set = true;
       glow.style.backgroundImage = 'url("' + src + '")';
     }
+    if (document.body.classList.contains('ui-live-backdrop') || document.body.classList.contains('layout-split')) {
+      theme.previewItem(item);
+    }
     if (o.onFocus) return o.onFocus(e);
   };
   return h('div.card', { focusable: true, cls: (o.wide ? 'wide' : landMode ? 'land-card' : '') + (o.overlay ? ' cw' : ''), onSelect: o.onSelect, onFocus: onFocus }, [

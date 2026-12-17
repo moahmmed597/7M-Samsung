@@ -154,6 +154,11 @@ export function ensureVisible(el) {
       else if (er.bottom > nr.bottom - pad) target += er.bottom - (nr.bottom - pad);
       target = Math.max(0, Math.min(target, node.scrollHeight - node.clientHeight));
       if (target !== node.scrollTop) animateScroll(node, 'scrollTop', target);
+      if (document.body.classList.contains('ui-autohide-top') && document.body.classList.contains('layout-topnav')) {
+        const view = node.closest ? node.closest('.view') : null;
+        const side = view && view.querySelector('.sidebar');
+        if (side) side.classList.toggle('top-hidden', target > 120 && !(el.closest && el.closest('.sidebar')));
+      }
     }
     // The sidebar scrolls on its own; the page behind it stays where it is.
     if (node.hasAttribute('data-scroll-stop')) break;
@@ -171,6 +176,10 @@ export function focus(el, opts) {
   }
   layer.current = el;
   el.classList.add('focused');
+  if (el.closest && el.closest('.sidebar')) {
+    const s = el.closest('.sidebar');
+    if (s) s.classList.remove('top-hidden');
+  }
   const group = el.closest('[data-group]');
   if (group) group.__last = el;
   if (!(opts && opts.noScroll)) ensureVisible(el);

@@ -1359,3 +1359,80 @@ body.layout-editorial .hero-buttons { -webkit-justify-content: center; justify-c
 body.layout-editorial .hero-dots { -webkit-justify-content: center; justify-content: center; }
 body.layout-editorial .card .poster-wrap,
 body.layout-editorial .coll-tile .ct-art { border-radius: 22px; }
+
+/* F) Zen Poster Wall (No Hero — instant edge-to-edge cinema poster shelves!) */
+body.layout-zen .hero { display: none !important; }
+body.layout-zen .with-side .rows,
+body.layout-zen .with-side .row:first-of-type { margin-top: 12px; }
+
+/* G) Split-View Quick Preview (Browse shelves left + persistent live preview card right) */
+body.layout-split.on-browse-tab .hero { display: none !important; }
+body.layout-split.on-browse-tab .scroll-y.with-side { right: 760px !important; }
+[dir="rtl"] body.layout-split.on-browse-tab .scroll-y.with-side,
+body.layout-split.on-browse-tab[dir="rtl"] .scroll-y.with-side { left: 760px !important; right: 120px !important; }
+#split-preview {
+  display: none;
+  position: fixed;
+  right: 26px; top: 96px; bottom: 32px; width: 710px;
+  border-radius: 24px; overflow: hidden;
+  background: #0b0d14; border: 1px solid rgba(255,255,255,0.14);
+  box-shadow: 0 24px 64px rgba(0,0,0,0.78);
+  z-index: 40; pointer-events: none;
+  -webkit-flex-direction: column; flex-direction: column;
+  -webkit-justify-content: flex-end; justify-content: flex-end;
+}
+[dir="rtl"] #split-preview { right: auto; left: 26px; }
+body.layout-split.on-browse-tab #split-preview.ready { display: -webkit-flex; display: flex; }
+html.av-playing #split-preview { display: none !important; }
+#split-preview .sp-art {
+  position: absolute; left: 0; top: 0; right: 0; bottom: 0;
+  background-size: cover; background-position: center 22%;
+  -webkit-transition: opacity 0.25s ease; transition: opacity 0.25s ease;
+}
+#split-preview .sp-shade {
+  position: absolute; left: 0; top: 0; right: 0; bottom: 0;
+  background: linear-gradient(to top, #07090e 22%, rgba(7,9,14,0.62) 58%, rgba(7,9,14,0.12) 100%);
+}
+#split-preview .sp-body { position: relative; z-index: 2; padding: 30px 34px; }
+#split-preview .sp-title { font-size: 38px; font-weight: 800; line-height: 1.1; margin-bottom: 12px; color: #fff; }
+#split-preview .sp-meta { font-size: 20px; font-weight: 700; color: #f5c518; margin-bottom: 14px; }
+#split-preview .sp-desc { font-size: 20px; line-height: 1.48; color: rgba(255,255,255,0.82); display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; max-height: 150px; }
+
+/* H) PS5 / Infuse Live Backdrop (opt-in — 0ms cost when OFF, debounced 240ms when ON) */
+#live-backdrop {
+  position: fixed; left: 0; top: 0; width: 1920px; height: 1080px;
+  z-index: 0; pointer-events: none;
+  background-size: cover; background-position: center 20%;
+  opacity: 0; -webkit-transition: opacity 0.35s ease; transition: opacity 0.35s ease;
+}
+body.ui-live-backdrop.on-browse-tab #live-backdrop.show { opacity: 0.44; }
+body.ui-live-backdrop.on-browse-tab #app { z-index: 1; }
+body.ui-live-backdrop.on-browse-tab .view:not(.player):not(.reader):not(.listen):not(.bk-view) {
+  background: linear-gradient(to bottom, rgba(5,6,8,0.56) 0%, rgba(5,6,8,0.86) 100%) !important;
+}
+html.av-playing #live-backdrop { display: none !important; }
+
+/* I) Spotlight Focus / Cover Flow (opt-in — pure GPU opacity + scale, 60fps!) */
+body.ui-spotlight-focus .row-track .card,
+body.ui-spotlight-focus .grid .card {
+  opacity: 0.46;
+  -webkit-transform: scale(0.94); transform: scale(0.94);
+  -webkit-transition: -webkit-transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+body.ui-spotlight-focus .row-track .card.focused,
+body.ui-spotlight-focus .grid .card.focused {
+  opacity: 1;
+  -webkit-transform: scale(1.09); transform: scale(1.09);
+  z-index: 4;
+}
+
+/* J) Auto-Hide Top Pill Bar while scrolling (opt-in visionOS / Apple TV+ clean scroll) */
+body.ui-autohide-top.layout-topnav .sidebar {
+  -webkit-transition: -webkit-transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+}
+body.ui-autohide-top.layout-topnav .sidebar.top-hidden {
+  -webkit-transform: translateY(-110px); transform: translateY(-110px);
+  opacity: 0;
+}
