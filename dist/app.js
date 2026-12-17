@@ -6486,7 +6486,44 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Ex.: Blade, 007, Star Wars, Hunger Games": "e.g. Blade, 007, Star Wars, Hunger Games",
     "Coleções integradas": "Built-in collections",
     "Mais resultados no TMDB": "More results from TMDB",
-    "{shown} de {total} títulos": "{shown} of {total} titles"
+    "{shown} de {total} títulos": "{shown} of {total} titles",
+    "Estilo da interface": "Interface style",
+    "Visual geral do app": "Overall app theme",
+    "Escolha entre 12 estilos completos — troca na hora sem travar o controle": "Choose from 12 complete looks — switches instantly with zero lag",
+    "Cinema Minimal (Apple TV+)": "Cinema Minimal (Apple TV+)",
+    "Obsidiana profunda, botões brancos limpos e foco suave (padrão)": "Deep obsidian, crisp white buttons & smooth focus (default)",
+    "Midnight OLED Gold": "Midnight OLED Gold",
+    "Preto puro OLED com dourado champagne suave para salas escuras": "True OLED black with warm champagne gold for dark rooms",
+    "Aurora Modern": "Aurora Modern",
+    "Azul-noite moderno com halo suave e cartões bem arredondados": "Modern midnight blue with soft aura & sleek rounded cards",
+    "Crimson Theater": "Crimson Theater",
+    "Carvão escuro com vermelho cinema marcante e foco preciso": "Deep charcoal with bold cinema red accents & sharp focus",
+    "Emerald Velvet": "Emerald Velvet",
+    "Verde-floresta profundo com brilho esmeralda calmo e elegante": "Deep forest black with calm luxury emerald glow",
+    "Royal Amethyst": "Royal Amethyst",
+    "Veludo cósmico com violeta suave inspirado no Stremio clássico": "Cosmic velvet with refined Stremio-inspired soft violet",
+    "Nordic Frost": "Nordic Frost",
+    "Ardósia fria escandinava com azul-gelo limpo e arejado": "Cool Scandinavian slate with crisp glacier ice accents",
+    "Warm Amber Cinema": "Warm Amber Cinema",
+    "Café escuro acolhedor com luz âmbar quente para assistir à noite": "Cozy espresso dark with warm projector amber for night viewing",
+    "Velvet Rose": "Velvet Rose",
+    "Ameixa escura sofisticada com destaque rosa-rubi moderno": "Dark plum obsidian with stylish rose-coral focus accents",
+    "Cyber Neon": "Cyber Neon",
+    "Noite elétrica com contornos ciano nítidos e barra futurista": "Electric night with crisp cyan outlines & futuristic player bar",
+    "Pure Monochrome OLED": "Pure Monochrome OLED",
+    "Preto puro e prata minimalista — foco 100% na arte do filme": "True black & minimal silver — 100% focus on movie artwork",
+    "Classic 7M": "Classic 7M",
+    "O visual clássico original do Stremio 7M": "The original classic Stremio 7M look",
+    "Barra lateral flutuante": "Floating auto-dim sidebar",
+    "Menu lateral fino que suaviza enquanto você navega e abre ao focar": "Slim floating sidebar that gently dims while browsing & expands on focus",
+    "Botão de busca circular no topo": "Compact top-right Search icon",
+    "Ícone 🔍 compacto ao lado do relógio que expande ao focar": "Clean circular 🔍 icon next to the clock that expands when focused",
+    "Selo do cache USB em cápsula": "Glass pill for USB cache badge",
+    "Mostra o indicador ⚡ USB dentro de uma cápsula translúcida no player": "Displays the ⚡ USB buffer badge inside a soft pill in the player",
+    "Cartões de fontes refinados": "Refined source cards",
+    "Layout mais limpo para as fontes, selos 4K/HDR/Atmos e tamanhos": "Cleaner layout for streams, 4K/HDR/Atmos pills & file sizes",
+    "Nomes dos pôsteres só no foco": "Poster titles on focus only",
+    "Estilo Apple TV+: mostra o nome do filme apenas no pôster selecionado": "Apple TV+ look: shows movie title only on the focused poster"
   };
 
   // src/js/lib/i18n-ar.js
@@ -8079,7 +8116,44 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Ex.: Blade, 007, Star Wars, Hunger Games": "مثال: Blade أو 007 أو Star Wars أو Hunger Games",
     "Coleções integradas": "السلاسل الموجودة",
     "Mais resultados no TMDB": "نتائج إضافية من TMDB",
-    "{shown} de {total} títulos": "{shown} من أصل {total} عمل"
+    "{shown} de {total} títulos": "{shown} من أصل {total} عمل",
+    "Estilo da interface": "ستايل الواجهة",
+    "Visual geral do app": "تصميم وثيم التطبيق العام",
+    "Escolha entre 12 estilos completos — troca na hora sem travar o controle": "اختر من بين 12 ستايل كامل — يتغير فوراً بدون أي ثقل أو تعليق",
+    "Cinema Minimal (Apple TV+)": "سينمائي هادئ (Apple TV+)",
+    "Obsidiana profunda, botões brancos limpos e foco suave (padrão)": "أسود عميق، أزرار بيضاء نظيفة وتركيز ناعم (الأساسي)",
+    "Midnight OLED Gold": "فخامة OLED والذهبي الدافئ",
+    "Preto puro OLED com dourado champagne suave para salas escuras": "أسود OLED نقي مع ذهبي هادئ ومريح للعين في الظلام",
+    "Aurora Modern": "عصري ناعم (Aurora)",
+    "Azul-noite moderno com halo suave e cartões bem arredondados": "أزرق ليلي حديث مع هالة إضاءة خفيفة وزوايا ناعمة",
+    "Crimson Theater": "مسرح قرمزي (Crimson)",
+    "Carvão escuro com vermelho cinema marcante e foco preciso": "فحمي داكن مع أحمر سينمائي جريء وحواف حادة",
+    "Emerald Velvet": "مخمل زمردي (Emerald)",
+    "Verde-floresta profundo com brilho esmeralda calmo e elegante": "أخضر غابات عميق مع بريق زمردي هادئ وفخم",
+    "Royal Amethyst": "جمشت ملكي (Amethyst)",
+    "Veludo cósmico com violeta suave inspirado no Stremio clássico": "بنفسجي مخملي راقي مستوحى من هوية Stremio",
+    "Nordic Frost": "صقيع إسكندنافي (Nordic)",
+    "Ardósia fria escandinava com azul-gelo limpo e arejado": "رمادي أزرق هادئ مع لمسات ثلجية صافية",
+    "Warm Amber Cinema": "كهرمان دافئ (Warm Amber)",
+    "Café escuro acolhedor com luz âmbar quente para assistir à noite": "بني داكن دافئ مع إضاءة كهرمانية مريحة لمشاهدة الليل",
+    "Velvet Rose": "ورد مخملي (Velvet Rose)",
+    "Ameixa escura sofisticada com destaque rosa-rubi moderno": "داكن أنيق مع لمسات وردية مرجانية عصرية",
+    "Cyber Neon": "سايبر نيون (Cyber Neon)",
+    "Noite elétrica com contornos ciano nítidos e barra futurista": "ليلي عصري بحواف سماوية حادة وشريط تشغيل مستقبلي",
+    "Pure Monochrome OLED": "أحادي اللون OLED نقي",
+    "Preto puro e prata minimalista — foco 100% na arte do filme": "أسود نقي وفضي بسيط — تركيز 100% على صور الأعمال",
+    "Classic 7M": "كلاسيك 7M (القديم)",
+    "O visual clássico original do Stremio 7M": "الشكل الكلاسيكي الأصلي لتطبيق Stremio 7M",
+    "Barra lateral flutuante": "شريط جانبي عائم تلقائي",
+    "Menu lateral fino que suaviza enquanto você navega e abre ao focar": "شريط أيقونات عائم يبهت أثناء التصفح ويتوسع بنعومة عند الوقوف عليه",
+    "Botão de busca circular no topo": "زر بحث دائري فوق يمين",
+    "Ícone 🔍 compacto ao lado do relógio que expande ao focar": "أيقونة عدسة 🔍 بسيطة جنب الساعة وتتوسع عند التركيز عليها",
+    "Selo do cache USB em cápsula": "كبسولة زجاجية لشارة الـ USB",
+    "Mostra o indicador ⚡ USB dentro de uma cápsula translúcida no player": "يعرض شارة ⚡ USB داخل كبسولة أنيقة في شريط المشغّل",
+    "Cartões de fontes refinados": "ترتيب بطاقات المصادر",
+    "Layout mais limpo para as fontes, selos 4K/HDR/Atmos e tamanhos": "تنظيم أنظف للمصادر وشارات 4K/HDR/Atmos وأحجام الملفات",
+    "Nomes dos pôsteres só no foco": "أسماء البوسترات عند التركيز فقط",
+    "Estilo Apple TV+: mostra o nome do filme apenas no pôster selecionado": "أسلوب Apple TV+: يظهر اسم الفيلم فقط على البوستر اللي واقف عليه"
   };
 
   // src/js/lib/i18n-es.js
@@ -31997,7 +32071,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       }
     }, [h("span.ico", {
       text: "🔍"
-    }), t("Buscar")]);
+    }), h("span.hs-lbl", {
+      text: t("Buscar")
+    })]);
     var heroUi = buildHero(searchBtn);
     var cw = ContinueRow(null);
     var cwRow = cw.el;
@@ -33179,7 +33255,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var REPO = "moahmmed597/7M-Samsung";
   var REPO_URL = "https://github.com/" + REPO;
   var VERSION = "1.2.0";
-  var BUILD = "2026-12-17T14:07:36.818Z";
+  var BUILD = "2026-12-17T15:03:27.617Z";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
   var PURGE = "https://purge.jsdelivr.net/gh/" + REPO + "/";
   var FILES = ["package.json", "dist/index.html", "dist/loader.js", "dist/app.js", "dist/app.css", "dist/remote-service.js", "dist/build.json"];
@@ -33498,6 +33574,255 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     light: "#f97316",
     pale: "#fdba74"
   }];
+  var UI_STYLES = [{
+    id: "minimal",
+    label: "Cinema Minimal (Apple TV+)",
+    sub: "Obsidiana profunda, botões brancos limpos e foco suave (padrão)",
+    swatch: "#ffffff",
+    bg: "#050608",
+    bgRgb: "5,6,8",
+    panel: "rgba(10,12,17,0.92)",
+    modal: "#0e1118",
+    rail: "rgba(13,15,21,0.92)",
+    surface: "rgba(255,255,255,0.065)",
+    surfaceHi: "rgba(255,255,255,0.14)",
+    border: "rgba(255,255,255,0.13)",
+    accent: "#ffffff",
+    accentFg: "#080a0f",
+    accentSoft: "rgba(255,255,255,0.16)",
+    focusRing: "#ffffff",
+    aura: "rgba(255,255,255,0.07)",
+    buf: "rgba(110,231,183,0.48)",
+    usbBg: "rgba(52,211,153,0.16)",
+    usbFg: "#7ff0bf",
+    radius: 16
+  }, {
+    id: "oledgold",
+    label: "Midnight OLED Gold",
+    sub: "Preto puro OLED com dourado champagne suave para salas escuras",
+    swatch: "#e5b85c",
+    bg: "#000000",
+    bgRgb: "0,0,0",
+    panel: "rgba(8,8,10,0.94)",
+    modal: "#0b0b0e",
+    rail: "rgba(9,9,11,0.94)",
+    surface: "rgba(255,255,255,0.05)",
+    surfaceHi: "rgba(229,184,92,0.18)",
+    border: "rgba(229,184,92,0.22)",
+    accent: "#e5b85c",
+    accentFg: "#141005",
+    accentSoft: "rgba(229,184,92,0.22)",
+    focusRing: "#f4d58d",
+    aura: "rgba(229,184,92,0.12)",
+    buf: "rgba(229,184,92,0.46)",
+    usbBg: "rgba(229,184,92,0.18)",
+    usbFg: "#f4d58d",
+    radius: 14
+  }, {
+    id: "aurora",
+    label: "Aurora Modern",
+    sub: "Azul-noite moderno com halo suave e cartões bem arredondados",
+    swatch: "#3b82f6",
+    bg: "#070b14",
+    bgRgb: "7,11,20",
+    panel: "rgba(10,16,30,0.92)",
+    modal: "#0e1629",
+    rail: "rgba(11,17,32,0.92)",
+    surface: "rgba(148,176,255,0.08)",
+    surfaceHi: "rgba(59,130,246,0.24)",
+    border: "rgba(148,176,255,0.18)",
+    accent: "#3b82f6",
+    accentFg: "#ffffff",
+    accentSoft: "rgba(59,130,246,0.26)",
+    focusRing: "#bfdbfe",
+    aura: "rgba(59,130,246,0.20)",
+    buf: "rgba(52,211,153,0.50)",
+    usbBg: "rgba(52,211,153,0.16)",
+    usbFg: "#6ee7b7",
+    radius: 18
+  }, {
+    id: "crimson",
+    label: "Crimson Theater",
+    sub: "Carvão escuro com vermelho cinema marcante e foco preciso",
+    swatch: "#e50914",
+    bg: "#08080a",
+    bgRgb: "8,8,10",
+    panel: "rgba(14,12,14,0.93)",
+    modal: "#141114",
+    rail: "rgba(14,12,14,0.93)",
+    surface: "rgba(255,255,255,0.06)",
+    surfaceHi: "rgba(229,9,20,0.24)",
+    border: "rgba(255,255,255,0.12)",
+    accent: "#e50914",
+    accentFg: "#ffffff",
+    accentSoft: "rgba(229,9,20,0.28)",
+    focusRing: "#ff525c",
+    aura: "rgba(229,9,20,0.16)",
+    buf: "rgba(255,107,115,0.45)",
+    usbBg: "rgba(229,9,20,0.20)",
+    usbFg: "#ff8a90",
+    radius: 10
+  }, {
+    id: "emerald",
+    label: "Emerald Velvet",
+    sub: "Verde-floresta profundo com brilho esmeralda calmo e elegante",
+    swatch: "#10b981",
+    bg: "#040b08",
+    bgRgb: "4,11,8",
+    panel: "rgba(7,17,13,0.93)",
+    modal: "#0a1813",
+    rail: "rgba(8,18,14,0.92)",
+    surface: "rgba(167,243,208,0.06)",
+    surfaceHi: "rgba(16,185,129,0.22)",
+    border: "rgba(110,231,183,0.18)",
+    accent: "#10b981",
+    accentFg: "#03150e",
+    accentSoft: "rgba(16,185,129,0.24)",
+    focusRing: "#6ee7b7",
+    aura: "rgba(16,185,129,0.16)",
+    buf: "rgba(110,231,183,0.52)",
+    usbBg: "rgba(16,185,129,0.20)",
+    usbFg: "#6ee7b7",
+    radius: 16
+  }, {
+    id: "amethyst",
+    label: "Royal Amethyst",
+    sub: "Veludo cósmico com violeta suave inspirado no Stremio clássico",
+    swatch: "#8b5cf6",
+    bg: "#080612",
+    bgRgb: "8,6,18",
+    panel: "rgba(14,11,28,0.92)",
+    modal: "#141026",
+    rail: "rgba(14,11,28,0.92)",
+    surface: "rgba(196,181,253,0.07)",
+    surfaceHi: "rgba(139,92,246,0.24)",
+    border: "rgba(196,181,253,0.18)",
+    accent: "#8b5cf6",
+    accentFg: "#ffffff",
+    accentSoft: "rgba(139,92,246,0.26)",
+    focusRing: "#ddd6fe",
+    aura: "rgba(139,92,246,0.20)",
+    buf: "rgba(167,139,250,0.48)",
+    usbBg: "rgba(139,92,246,0.22)",
+    usbFg: "#c4b5fd",
+    radius: 16
+  }, {
+    id: "nord",
+    label: "Nordic Frost",
+    sub: "Ardósia fria escandinava com azul-gelo limpo e arejado",
+    swatch: "#38bdf8",
+    bg: "#0b1017",
+    bgRgb: "11,16,23",
+    panel: "rgba(15,22,31,0.92)",
+    modal: "#131c28",
+    rail: "rgba(15,22,31,0.92)",
+    surface: "rgba(186,230,253,0.07)",
+    surfaceHi: "rgba(56,189,248,0.22)",
+    border: "rgba(186,230,253,0.17)",
+    accent: "#38bdf8",
+    accentFg: "#061520",
+    accentSoft: "rgba(56,189,248,0.24)",
+    focusRing: "#bae6fd",
+    aura: "rgba(56,189,248,0.16)",
+    buf: "rgba(125,211,252,0.48)",
+    usbBg: "rgba(56,189,248,0.18)",
+    usbFg: "#7dd3fc",
+    radius: 16
+  }, {
+    id: "amber",
+    label: "Warm Amber Cinema",
+    sub: "Café escuro acolhedor com luz âmbar quente para assistir à noite",
+    swatch: "#f59e0b",
+    bg: "#0b0806",
+    bgRgb: "11,8,6",
+    panel: "rgba(19,14,10,0.93)",
+    modal: "#18120d",
+    rail: "rgba(18,13,10,0.93)",
+    surface: "rgba(253,230,138,0.06)",
+    surfaceHi: "rgba(245,158,11,0.22)",
+    border: "rgba(252,211,77,0.19)",
+    accent: "#f59e0b",
+    accentFg: "#1a1002",
+    accentSoft: "rgba(245,158,11,0.24)",
+    focusRing: "#fde68a",
+    aura: "rgba(245,158,11,0.15)",
+    buf: "rgba(251,191,36,0.46)",
+    usbBg: "rgba(245,158,11,0.20)",
+    usbFg: "#fcd34d",
+    radius: 15
+  }, {
+    id: "rose",
+    label: "Velvet Rose",
+    sub: "Ameixa escura sofisticada com destaque rosa-rubi moderno",
+    swatch: "#f43f5e",
+    bg: "#0b060a",
+    bgRgb: "11,6,10",
+    panel: "rgba(19,11,17,0.93)",
+    modal: "#180e16",
+    rail: "rgba(18,10,16,0.92)",
+    surface: "rgba(253,164,175,0.065)",
+    surfaceHi: "rgba(244,63,94,0.22)",
+    border: "rgba(253,164,175,0.18)",
+    accent: "#f43f5e",
+    accentFg: "#ffffff",
+    accentSoft: "rgba(244,63,94,0.26)",
+    focusRing: "#fecdd3",
+    aura: "rgba(244,63,94,0.17)",
+    buf: "rgba(251,113,133,0.46)",
+    usbBg: "rgba(244,63,94,0.20)",
+    usbFg: "#fda4af",
+    radius: 16
+  }, {
+    id: "cyber",
+    label: "Cyber Neon",
+    sub: "Noite elétrica com contornos ciano nítidos e barra futurista",
+    swatch: "#06b6d4",
+    bg: "#04070e",
+    bgRgb: "4,7,14",
+    panel: "rgba(7,14,26,0.93)",
+    modal: "#091324",
+    rail: "rgba(7,14,26,0.93)",
+    surface: "rgba(103,232,249,0.065)",
+    surfaceHi: "rgba(6,182,212,0.24)",
+    border: "rgba(34,211,238,0.24)",
+    accent: "#06b6d4",
+    accentFg: "#031318",
+    accentSoft: "rgba(6,182,212,0.26)",
+    focusRing: "#67e8f9",
+    aura: "rgba(6,182,212,0.20)",
+    buf: "rgba(34,211,238,0.50)",
+    usbBg: "rgba(6,182,212,0.22)",
+    usbFg: "#67e8f9",
+    radius: 12
+  }, {
+    id: "monochrome",
+    label: "Pure Monochrome OLED",
+    sub: "Preto puro e prata minimalista — foco 100% na arte do filme",
+    swatch: "#d4d4d8",
+    bg: "#000000",
+    bgRgb: "0,0,0",
+    panel: "rgba(10,10,10,0.94)",
+    modal: "#0e0e10",
+    rail: "rgba(10,10,10,0.94)",
+    surface: "rgba(255,255,255,0.055)",
+    surfaceHi: "rgba(255,255,255,0.16)",
+    border: "rgba(255,255,255,0.15)",
+    accent: "#e4e4e7",
+    accentFg: "#09090b",
+    accentSoft: "rgba(255,255,255,0.18)",
+    focusRing: "#ffffff",
+    aura: "rgba(255,255,255,0.05)",
+    buf: "rgba(228,228,231,0.44)",
+    usbBg: "rgba(255,255,255,0.14)",
+    usbFg: "#f4f4f5",
+    radius: 12
+  }, {
+    id: "classic",
+    label: "Classic 7M",
+    sub: "O visual clássico original do Stremio 7M",
+    swatch: "#2f5bd3",
+    classic: true
+  }];
   var SHAPES = [{
     id: "rounded",
     label: "Arredondado"
@@ -33545,6 +33870,38 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     id: "montserrat",
     label: "Montserrat (Kai)"
   }];
+  function buildUiStyleCss(st, bgMode) {
+    var isOled = bgMode === "oled";
+    var bg = isOled ? "#000000" : st.bg;
+    var bgRgb = isOled ? "0,0,0" : st.bgRgb;
+    var r = st.radius;
+    var viewBg = isOled ? "#000000" : "radial-gradient(1250px 720px at 82% -8%, " + st.aura + ", rgba(" + bgRgb + ",0) 62%), " + bg;
+    return ["html, body { background: " + bg + "; }", ".view:not(.player):not(.reader):not(.listen):not(.bk-view) { background: " + viewBg + "; }", ".hero-shade-left { background: linear-gradient(to right, " + bg + " 22%, rgba(" + bgRgb + ",0.84) 48%, rgba(" + bgRgb + ",0) 100%); }", ".hero-shade-bottom { background: linear-gradient(to top, " + bg + " 4%, rgba(" + bgRgb + ",0) 100%); }", ".details-shade { background: linear-gradient(to right, " + bg + " 24%, rgba(" + bgRgb + ",0.74) 55%, rgba(" + bgRgb + ",0.38) 100%); }", ".details-panel { background: " + st.panel + "; border-left: 1px solid " + st.border + "; }", '[dir="rtl"] .details-panel { border-left: 0; border-right: 1px solid ' + st.border + "; }", ".franchise-head .fh-shade { background: linear-gradient(to right, " + bg + " 18%, rgba(" + bgRgb + ",0.64) 55%, rgba(" + bgRgb + ",0.16)), linear-gradient(to top, " + bg + ", rgba(" + bgRgb + ",0) 60%); }", ".sidebar { background: " + st.rail + "; border-right: 1px solid " + st.border + "; }", '[dir="rtl"] .sidebar { border-right: 0; border-left: 1px solid ' + st.border + "; }", ".sidebar .nav-ico { background: " + st.surface + "; border-color: " + st.border + "; }", ".sidebar .tab.active .nav-ico { background: " + st.accentSoft + "; border-color: " + st.focusRing + "; color: " + st.focusRing + "; }", ".sidebar .tab.focused .nav-ico { background: " + st.accent + "; color: " + st.accentFg + "; border-color: " + st.focusRing + "; }", ".sidebar.open .tab.focused { background: " + st.surfaceHi + "; border-radius: 16px; }", ".btn { background: " + st.surface + "; border: 1px solid " + st.border + "; }", ".btn.primary { background: " + st.accent + "; color: " + st.accentFg + "; border-color: transparent; }", ".btn.focused, .btn.primary.focused, .chip.focused, .rail-item.focused, .profile-chip.focused { background: " + st.accent + "; color: " + st.accentFg + "; border-color: " + st.focusRing + "; box-shadow: 0 10px 28px rgba(0,0,0,0.55); }", ".chip { background: " + st.surface + "; border: 1px solid " + st.border + "; }", ".chip.active { background: " + st.accentSoft + "; border-color: " + st.focusRing + "; color: #ffffff; }", ".chip.primary-chip { background: " + st.accent + "; color: " + st.accentFg + "; border-color: transparent; }", ".card .poster-wrap, .coll-tile .ct-art { border-radius: " + r + "px; border-width: 2px; border-color: " + st.border + "; background: " + st.surface + "; }", ".card.focused .poster-wrap, .coll-tile.focused .ct-art { border-color: " + st.focusRing + "; box-shadow: 0 12px 32px rgba(0,0,0,0.65); }", ".card .progress i, .coll-tile .ct-bar, .p-bar .pos, .load-bar i, .hero-dots span.on, .resume-bar i { background: " + st.accent + "; }", ".p-bar.has-usb .buf { background: " + st.buf + "; }", ".ui-usb-pill .p-buf-badge { background: " + st.usbBg + "; color: " + st.usbFg + "; border-color: " + st.border + "; }", ".set-row { background: " + st.surface + "; border: 1px solid " + st.border + "; border-radius: " + r + "px; }", ".set-row.focused, .episode.focused { background: " + st.surfaceHi + "; border-color: " + st.focusRing + "; }", ".stream { background: " + st.surface + "; border: 1px solid " + st.border + "; border-radius: " + r + "px; }", ".stream.focused { background: " + st.surfaceHi + "; border-color: " + st.focusRing + "; }", ".modal-box { background: " + st.modal + "; border: 1px solid " + st.border + "; border-radius: 24px; box-shadow: 0 24px 64px rgba(0,0,0,0.82); }", ".opt.focused { background: " + st.surfaceHi + "; border-left-color: " + st.accent + "; }", '[dir="rtl"] .opt.focused { border-right-color: ' + st.accent + "; }", ".toast { background: " + st.modal + "; border: 1px solid " + st.border + "; border-radius: 999px; box-shadow: 0 16px 40px rgba(0,0,0,0.78); }", ".resume-card { background: " + st.modal + "; border: 1px solid " + st.border + "; border-radius: 20px; }", ".toggle.on { background: " + st.accent + "; }", ".toggle.on i { background: " + st.accentFg + "; }", ".spinner { border-top-color: " + st.accent + "; }", ".home-search { background: " + st.panel + "; border: 1px solid " + st.border + "; }", ".home-search.focused { background: " + st.accent + "; color: " + st.accentFg + "; border-color: " + st.focusRing + "; }", ".p-age { border-left-color: " + st.accent + "; }", '[dir="rtl"] .p-age { border-right-color: ' + st.accent + "; }",
+    // Always preserve Samsung AVPlay hardware video transparency!
+    "html.av-playing, html.av-playing body, html.av-playing .view.player { background: transparent !important; }"].join("\n");
+  }
+  function applyUiStyle(s) {
+    var styleId = s.uiStyle || "minimal";
+    var st = UI_STYLES.find(function (x) {
+      return x.id === styleId;
+    }) || UI_STYLES[0];
+    var old = document.getElementById("ui-style-css");
+    var b = document.body;
+    if (st.classic) {
+      if (old) old.parentNode.removeChild(old);
+      b.classList.remove("ui-modern");
+      return;
+    }
+    b.classList.add("ui-modern");
+    var bgMode = s.bgStyle || (s.oled ? "oled" : "default");
+    var el = old;
+    if (!el) {
+      el = document.createElement("style");
+      el.id = "ui-style-css";
+      document.head.appendChild(el);
+    }
+    el.textContent = buildUiStyleCss(st, bgMode);
+  }
   function applyLook(s) {
     document.body.classList.toggle("font-samsung", (s.appFont || "samsung") === "samsung");
     var b = document.body;
@@ -33560,6 +33917,12 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     b.classList.toggle("oled", bg === "oled");
     b.classList.toggle("bg-glow", bg === "glow");
     b.classList.toggle("glow-on", s.posterGlow === true);
+    b.classList.toggle("ui-circle-search", s.uiCircleSearch !== false);
+    b.classList.toggle("ui-float-rail", s.uiFloatRail !== false);
+    b.classList.toggle("ui-usb-pill", s.uiUsbPill !== false);
+    b.classList.toggle("ui-clean-sources", s.uiCleanSources !== false);
+    b.classList.toggle("ui-quiet-titles", s.uiQuietTitles === true);
+    applyUiStyle(s);
     var z = (+s.uiScale || 100) / 100;
     b.style.zoom = z === 1 ? "" : String(z);
     b.style.width = z === 1 ? "" : Math.round(1920 / z) + "px";
@@ -33591,7 +33954,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       var style = document.createElement("style");
       style.id = "theme-css";
       style.textContent = recolor(x.responseText, th);
-      document.head.appendChild(style);
+      var uiEl = document.getElementById("ui-style-css");
+      if (uiEl && uiEl.parentNode) uiEl.parentNode.insertBefore(style, uiEl);else document.head.appendChild(style);
     };
     x.send();
   }
@@ -35432,6 +35796,69 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         });
       }
       if (page3 === "c-appearance") {
+        body.appendChild(h("div.set-section", {
+          text: t("Estilo da interface")
+        }));
+        var curStyle = UI_STYLES.find(function (x) {
+          return x.id === (s.uiStyle || "minimal");
+        }) || UI_STYLES[0];
+        body.appendChild(row3(t("Visual geral do app"), t("Escolha entre 12 estilos completos — troca na hora sem travar o controle"), t(curStyle.label), function () {
+          return menu(t("Estilo da interface"), UI_STYLES.map(function (x) {
+            return {
+              label: "● " + t(x.label),
+              sub: t(x.sub),
+              value: x.id,
+              checked: x.id === curStyle.id
+            };
+          }), {
+            onPick: function onPick(v) {
+              saveSettings({
+                uiStyle: v
+              });
+              applyLook(settings());
+              render();
+            }
+          });
+        }, h("div.swatch", {
+          style: {
+            backgroundColor: curStyle.swatch
+          }
+        })));
+        body.appendChild(row3(t("Barra lateral flutuante"), t("Menu lateral fino que suaviza enquanto você navega e abre ao focar"), "", function () {
+          saveSettings({
+            uiFloatRail: settings().uiFloatRail === false
+          });
+          applyLook(settings());
+          render();
+        }, toggle2(s.uiFloatRail !== false)));
+        body.appendChild(row3(t("Botão de busca circular no topo"), t("Ícone 🔍 compacto ao lado do relógio que expande ao focar"), "", function () {
+          saveSettings({
+            uiCircleSearch: settings().uiCircleSearch === false
+          });
+          applyLook(settings());
+          render();
+        }, toggle2(s.uiCircleSearch !== false)));
+        body.appendChild(row3(t("Selo do cache USB em cápsula"), t("Mostra o indicador ⚡ USB dentro de uma cápsula translúcida no player"), "", function () {
+          saveSettings({
+            uiUsbPill: settings().uiUsbPill === false
+          });
+          applyLook(settings());
+          render();
+        }, toggle2(s.uiUsbPill !== false)));
+        body.appendChild(row3(t("Cartões de fontes refinados"), t("Layout mais limpo para as fontes, selos 4K/HDR/Atmos e tamanhos"), "", function () {
+          saveSettings({
+            uiCleanSources: settings().uiCleanSources === false
+          });
+          applyLook(settings());
+          render();
+        }, toggle2(s.uiCleanSources !== false)));
+        body.appendChild(row3(t("Nomes dos pôsteres só no foco"), t("Estilo Apple TV+: mostra o nome do filme apenas no pôster selecionado"), "", function () {
+          saveSettings({
+            uiQuietTitles: settings().uiQuietTitles !== true
+          });
+          applyLook(settings());
+          render();
+        }, toggle2(s.uiQuietTitles === true)));
         body.appendChild(row3(t("Perguntar se quer continuar"), t("Ao abrir o app, um cartão no canto pergunta se quer voltar ao último título (some em 15 s)"), "", function () {
           saveSettings({
             resumePrompt: settings().resumePrompt === false

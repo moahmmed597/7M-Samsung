@@ -35,7 +35,7 @@ export function HomeView() {
   const el = h('div.view');
   const scroller = h('div.scroll-y', { 'data-scroll-y': '' });
   const bar = topbar('home', router.goTab);
-  const searchBtn = h('div.btn.small.home-search', { focusable: true, onSelect: () => router.goTab('search') }, [h('span.ico', { text: '🔍' }), t('Buscar')]);
+  const searchBtn = h('div.btn.small.home-search', { focusable: true, onSelect: () => router.goTab('search') }, [h('span.ico', { text: '🔍' }), h('span.hs-lbl', { text: t('Buscar') })]);
   const heroUi = buildHero(searchBtn);
   const cw = ContinueRow(null);
   const cwRow = cw.el;

@@ -1241,6 +1241,68 @@ export function SettingsView() {
     }
 
     if (page === 'c-appearance') {
+      body.appendChild(h('div.set-section', { text: t('Estilo da interface') }));
+      const curStyle = theme.UI_STYLES.find((x) => x.id === (s.uiStyle || 'minimal')) || theme.UI_STYLES[0];
+      body.appendChild(
+        row(
+          t('Visual geral do app'),
+          t('Escolha entre 12 estilos completos — troca na hora sem travar o controle'),
+          t(curStyle.label),
+          () =>
+            menu(
+              t('Estilo da interface'),
+              theme.UI_STYLES.map((x) => ({
+                label: '● ' + t(x.label),
+                sub: t(x.sub),
+                value: x.id,
+                checked: x.id === curStyle.id,
+              })),
+              {
+                onPick: (v) => {
+                  store.saveSettings({ uiStyle: v });
+                  theme.applyLook(store.settings());
+                  render();
+                },
+              }
+            ),
+          h('div.swatch', { style: { backgroundColor: curStyle.swatch } })
+        )
+      );
+      body.appendChild(
+        row(t('Barra lateral flutuante'), t('Menu lateral fino que suaviza enquanto você navega e abre ao focar'), '', () => {
+          store.saveSettings({ uiFloatRail: store.settings().uiFloatRail === false });
+          theme.applyLook(store.settings());
+          render();
+        }, toggle(s.uiFloatRail !== false))
+      );
+      body.appendChild(
+        row(t('Botão de busca circular no topo'), t('Ícone 🔍 compacto ao lado do relógio que expande ao focar'), '', () => {
+          store.saveSettings({ uiCircleSearch: store.settings().uiCircleSearch === false });
+          theme.applyLook(store.settings());
+          render();
+        }, toggle(s.uiCircleSearch !== false))
+      );
+      body.appendChild(
+        row(t('Selo do cache USB em cápsula'), t('Mostra o indicador ⚡ USB dentro de uma cápsula translúcida no player'), '', () => {
+          store.saveSettings({ uiUsbPill: store.settings().uiUsbPill === false });
+          theme.applyLook(store.settings());
+          render();
+        }, toggle(s.uiUsbPill !== false))
+      );
+      body.appendChild(
+        row(t('Cartões de fontes refinados'), t('Layout mais limpo para as fontes, selos 4K/HDR/Atmos e tamanhos'), '', () => {
+          store.saveSettings({ uiCleanSources: store.settings().uiCleanSources === false });
+          theme.applyLook(store.settings());
+          render();
+        }, toggle(s.uiCleanSources !== false))
+      );
+      body.appendChild(
+        row(t('Nomes dos pôsteres só no foco'), t('Estilo Apple TV+: mostra o nome do filme apenas no pôster selecionado'), '', () => {
+          store.saveSettings({ uiQuietTitles: store.settings().uiQuietTitles !== true });
+          theme.applyLook(store.settings());
+          render();
+        }, toggle(s.uiQuietTitles === true))
+      );
       body.appendChild(
         row(t('Perguntar se quer continuar'), t('Ao abrir o app, um cartão no canto pergunta se quer voltar ao último título (some em 15 s)'), '', () => {
           store.saveSettings({ resumePrompt: store.settings().resumePrompt === false });

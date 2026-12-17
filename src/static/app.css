@@ -1125,3 +1125,110 @@ body.glow-on .card .poster-wrap { z-index: 1; }
 
 /* Subtle 4K disk cache indicator on player bar */
 .p-buf-badge { margin: 0 18px; font-size: 19px; font-weight: 700; color: #8fe3aa; opacity: 0.9; }
+
+/* ============================================================================
+   Modern UI Polish Layer (60fps GPU transform/opacity only, 100% Chrome 38 safe)
+   Controlled by Settings -> Appearance (zero change to DOM or remote navigation)
+   ============================================================================ */
+
+/* Smooth cubic-bezier TV motion */
+body.ui-modern .card,
+body.ui-modern .btn,
+body.ui-modern .chip,
+body.ui-modern .stream,
+body.ui-modern .set-row,
+body.ui-modern .coll-tile .ct-art {
+  -webkit-transition: -webkit-transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, background-color 0.18s ease, opacity 0.18s ease;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, background-color 0.18s ease, opacity 0.18s ease;
+}
+body.ui-modern .card.focused { -webkit-transform: scale(1.06); transform: scale(1.06); }
+body.ui-modern .btn.focused, body.ui-modern .chip.focused { -webkit-transform: scale(1.045); transform: scale(1.045); }
+body.ui-modern .hero-title, body.ui-modern .details-title { letter-spacing: -0.5px; }
+body.ui-modern .hero-dots span { height: 8px; border-radius: 4px; width: 8px; }
+body.ui-modern .hero-dots span.on { width: 32px; }
+body.ui-modern .card .progress, body.ui-modern .card .progress i { height: 5px; }
+body.ui-modern .p-bar { height: 8px; border-radius: 4px; background: rgba(255,255,255,0.18); }
+body.ui-modern .p-bar.focused { height: 12px; border-radius: 6px; }
+body.ui-modern .p-bar .buf, body.ui-modern .p-bar .pos { border-radius: 6px; }
+body.ui-modern .p-bar .knob { top: -7px; width: 26px; height: 26px; margin-left: -13px; box-shadow: 0 2px 12px rgba(0,0,0,0.7); }
+body.ui-modern .p-overlay .btn { height: 58px; padding: 0 28px; font-size: 22px; }
+body.ui-modern .opt { margin: 4px 16px; padding: 14px 22px; border-radius: 14px; border-left-width: 4px; }
+[dir="rtl"] body.ui-modern .opt, body.ui-modern[dir="rtl"] .opt { border-left-width: 0; border-right-width: 4px; }
+body.ui-modern .toast { padding: 14px 32px; font-size: 21px; }
+
+/* 1) Compact circular top-right Search button (expands smoothly to show label on focus) */
+body.ui-circle-search .home-search {
+  width: auto; min-width: 52px; height: 52px; padding: 0 14px; border-radius: 26px;
+  -webkit-justify-content: center; justify-content: center;
+}
+body.ui-circle-search .home-search .ico { margin-right: 0; font-size: 22px; }
+body.ui-circle-search .home-search .hs-lbl {
+  display: inline-block; max-width: 0; overflow: hidden; opacity: 0; white-space: nowrap;
+  -webkit-transition: max-width 0.22s ease, opacity 0.18s ease, margin 0.18s ease;
+  transition: max-width 0.22s ease, opacity 0.18s ease, margin 0.18s ease;
+}
+body.ui-circle-search .home-search.focused { padding: 0 24px; }
+body.ui-circle-search .home-search.focused .hs-lbl { max-width: 140px; opacity: 1; margin-left: 10px; }
+[dir="rtl"] body.ui-circle-search .home-search .ico,
+body.ui-circle-search[dir="rtl"] .home-search .ico { margin-left: 0; }
+[dir="rtl"] body.ui-circle-search .home-search.focused .hs-lbl,
+body.ui-circle-search[dir="rtl"] .home-search.focused .hs-lbl { margin-left: 0; margin-right: 10px; }
+
+/* 2) Floating auto-dimming slim sidebar (exact same hit-areas & nav order, zero focus risk) */
+body.ui-float-rail .sidebar {
+  top: 18px; bottom: 18px; left: 14px; height: auto; border-radius: 22px;
+  width: 98px; padding: 18px 10px 16px;
+  opacity: 0.74;
+  -webkit-transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, box-shadow 0.22s ease;
+  transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, box-shadow 0.22s ease;
+}
+body.ui-float-rail .sidebar.open {
+  width: 288px; opacity: 1;
+  box-shadow: 18px 0 56px rgba(0,0,0,0.78);
+}
+body.ui-float-rail .scroll-y.with-side { left: 120px; }
+[dir="rtl"] body.ui-float-rail .sidebar,
+body.ui-float-rail[dir="rtl"] .sidebar { left: auto; right: 14px; }
+[dir="rtl"] body.ui-float-rail .sidebar.open,
+body.ui-float-rail[dir="rtl"] .sidebar.open { box-shadow: -18px 0 56px rgba(0,0,0,0.78); }
+[dir="rtl"] body.ui-float-rail .scroll-y.with-side,
+body.ui-float-rail[dir="rtl"] .scroll-y.with-side { left: 0; right: 120px; }
+
+/* 3) Glass pill for the 4K USB cache badge in the Player HUD */
+body.ui-usb-pill .p-buf-badge:not(:empty) {
+  padding: 4px 16px; border-radius: 999px;
+  background: rgba(52,211,153,0.16); border: 1px solid rgba(110,231,183,0.28);
+  font-size: 18px; line-height: 1.3; opacity: 1;
+}
+
+/* 4) Cleaner Sources cards (clear visual hierarchy & crisp tag pills) */
+body.ui-clean-sources .stream {
+  padding: 18px 24px; margin: 0 36px 14px;
+}
+body.ui-clean-sources .stream .s-addon {
+  width: 158px; font-size: 19px; letter-spacing: 0.2px; opacity: 0.92;
+}
+body.ui-clean-sources .stream .s-title {
+  font-size: 19px; font-weight: 600; color: rgba(255,255,255,0.92);
+}
+body.ui-clean-sources .stream .s-tags { margin-top: 10px; }
+body.ui-clean-sources .stream .s-tag {
+  padding: 3px 11px; border-radius: 8px; font-size: 15px; font-weight: 700;
+  background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.10);
+}
+body.ui-clean-sources .stream .s-tag.ok {
+  background: rgba(52,211,153,0.18); border-color: rgba(110,231,183,0.32); color: #7ff0bf;
+}
+body.ui-clean-sources .stream .s-tag.warn {
+  background: rgba(245,158,11,0.20); border-color: rgba(252,211,77,0.32); color: #fcd34d;
+}
+
+/* 5) Optional quiet poster titles (Apple TV+ style: show movie titles cleanly on focus) */
+body.ui-quiet-titles .row-track .card:not(.wide):not(.coll-tile):not(.ne-toggle) .name {
+  opacity: 0;
+  -webkit-transition: opacity 0.18s ease;
+  transition: opacity 0.18s ease;
+}
+body.ui-quiet-titles .row-track .card:not(.wide):not(.coll-tile):not(.ne-toggle).focused .name {
+  opacity: 1;
+}
