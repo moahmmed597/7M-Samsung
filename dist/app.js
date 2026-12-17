@@ -6435,7 +6435,58 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Live-action (sem animações)": "Live-action (no cartoons)",
     "Só séries live-action": "Live-action series only",
     "Só animações": "Animated / cartoons only",
-    "Filtro": "Filter"
+    "Filtro": "Filter",
+    "Marvel & DC": "Marvel & DC",
+    "Ficção científica e Fantasia": "Sci-Fi & Fantasy",
+    "Ação, Espionagem e Crime": "Action, Spy & Crime",
+    "Terror e Suspense": "Horror & Thriller",
+    "Tudo da Marvel": "All Marvel",
+    "MCU (Marvel Studios)": "MCU (Marvel Studios)",
+    "Só filmes do MCU": "MCU Movies only",
+    "X-Men & Deadpool": "X-Men & Deadpool",
+    "Spider-Man & Venom": "Spider-Man & Venom",
+    "Blade": "Blade",
+    "Fantastic Four": "Fantastic Four",
+    "Ghost Rider": "Ghost Rider",
+    "Defenders & Heróis urbanos": "Defenders & Street-Level",
+    "Tudo da DC": "All DC",
+    "DCEU (2013–2023)": "DCEU (2013–2023)",
+    "Batman (todos)": "Batman (All)",
+    "Trilogia Cavaleiro das Trevas": "The Dark Knight Trilogy",
+    "Superman (todos)": "Superman (All)",
+    "Joker, The Batman & DCU": "Joker, The Batman & DCU",
+    "Tobey Maguire (2002–2007)": "Tobey Maguire (2002–2007)",
+    "Andrew Garfield (2012–2014)": "Andrew Garfield (2012–2014)",
+    "Tom Holland (MCU)": "Tom Holland (MCU)",
+    "Spider-Verse (animação)": "Spider-Verse (Animated)",
+    "Saga Skywalker (Episódios I–IX)": "Skywalker Saga (Episodes I–IX)",
+    "Trilogia O Senhor dos Anéis": "The Lord of the Rings Trilogy",
+    "Trilogia O Hobbit": "The Hobbit Trilogy",
+    "Série & Animação": "Series & Animated",
+    "Harry Potter (1–8)": "Harry Potter (1–8)",
+    "Animais Fantásticos (1–3)": "Fantastic Beasts (1–3)",
+    "Duna moderno (2021–2024)": "Modern Dune (2021–2024)",
+    "Jurassic Park (1–3)": "Jurassic Park (1–3)",
+    "Jurassic World": "Jurassic World",
+    "Predador (sem AVP)": "Predator (no AVP)",
+    "Alien vs. Predator": "Alien vs. Predator",
+    "Todos (25 filmes)": "All 007 (25 films)",
+    "Daniel Craig (2006–2021)": "Daniel Craig (2006–2021)",
+    "Pierce Brosnan (1995–2002)": "Pierce Brosnan (1995–2002)",
+    "Timothy Dalton (1987–1989)": "Timothy Dalton (1987–1989)",
+    "Roger Moore (1973–1985)": "Roger Moore (1973–1985)",
+    "Sean Connery & Lazenby (1962–1971)": "Sean Connery & Lazenby (1962–1971)",
+    "Rocky (1–6)": "Rocky (1–6)",
+    "Creed (1–3)": "Creed (1–3)",
+    "Invocação do Mal": "The Conjuring",
+    "Annabelle": "Annabelle",
+    "A Freira": "The Nun",
+    "Shrek (1–4)": "Shrek (1–4)",
+    "Gato de Botas": "Puss in Boots",
+    "Ex.: Blade, 007, Star Wars, Hunger Games": "e.g. Blade, 007, Star Wars, Hunger Games",
+    "Coleções integradas": "Built-in collections",
+    "Mais resultados no TMDB": "More results from TMDB",
+    "{shown} de {total} títulos": "{shown} of {total} titles"
   };
 
   // src/js/lib/i18n-ar.js
@@ -7977,7 +8028,58 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Live-action (sem animações)": "أفلام ومسلسلات (بدون كرتون)",
     "Só séries live-action": "مسلسلات حقيقية فقط",
     "Só animações": "الكرتون والأنيميشن فقط",
-    "Filtro": "فلتر"
+    "Filtro": "فلتر",
+    "Marvel & DC": "مارفل ودي سي (Marvel & DC)",
+    "Ficção científica e Fantasia": "الخيال العلمي والفانتازيا",
+    "Ação, Espionagem e Crime": "الأكشن والجاسوسية والجريمة",
+    "Terror e Suspense": "الرعب والإثارة",
+    "Tudo da Marvel": "كل أعمال مارفل",
+    "MCU (Marvel Studios)": "عالم مارفل (MCU فقط)",
+    "Só filmes do MCU": "أفلام الـ MCU فقط (بدون مسلسلات)",
+    "X-Men & Deadpool": "إكس-مين وديدبول (X-Men)",
+    "Spider-Man & Venom": "سبايدر مان وفينوم",
+    "Blade": "بليد (Blade)",
+    "Fantastic Four": "فانتاستيك فور (Fantastic Four)",
+    "Ghost Rider": "غوست رايدر (Ghost Rider)",
+    "Defenders & Heróis urbanos": "المدافعون وأبطال الشارع (Defenders)",
+    "Tudo da DC": "كل أعمال دي سي",
+    "DCEU (2013–2023)": "عالم DCEU (2013–2023)",
+    "Batman (todos)": "كل أفلام باتمان",
+    "Trilogia Cavaleiro das Trevas": "ثلاثية فارس الظلام (نولان)",
+    "Superman (todos)": "كل أفلام سوبرمان",
+    "Joker, The Batman & DCU": "الجوكر وذا باتمان وعالم DCU",
+    "Tobey Maguire (2002–2007)": "توبي ماغواير (2002–2007)",
+    "Andrew Garfield (2012–2014)": "أندرو غارفيلد (2012–2014)",
+    "Tom Holland (MCU)": "توم هولاند (MCU)",
+    "Spider-Verse (animação)": "عالم العنكبوت (أنيميشن)",
+    "Saga Skywalker (Episódios I–IX)": "ملحمة سكاي ووكر (الحلقات I–IX)",
+    "Trilogia O Senhor dos Anéis": "ثلاثية سيد الخواتم",
+    "Trilogia O Hobbit": "ثلاثية الهوبيت",
+    "Série & Animação": "المسلسل والأنيميشن",
+    "Harry Potter (1–8)": "هاري بوتر (1–8)",
+    "Animais Fantásticos (1–3)": "الوحوش المذهلة (1–3)",
+    "Duna moderno (2021–2024)": "كثيب الحديث (2021–2024)",
+    "Jurassic Park (1–3)": "الحديقة الجوراسية (1–3)",
+    "Jurassic World": "العالم الجوراسي",
+    "Predador (sem AVP)": "المفترس (بدون AVP)",
+    "Alien vs. Predator": "الفضائي ضد المفترس (AVP)",
+    "Todos (25 filmes)": "كل أفلام 007 (25 فيلم)",
+    "Daniel Craig (2006–2021)": "دانيال كريغ (2006–2021)",
+    "Pierce Brosnan (1995–2002)": "بيرس بروسنان (1995–2002)",
+    "Timothy Dalton (1987–1989)": "تيموثي دالتون (1987–1989)",
+    "Roger Moore (1973–1985)": "روجر مور (1973–1985)",
+    "Sean Connery & Lazenby (1962–1971)": "شون كونري ولازنبي (1962–1971)",
+    "Rocky (1–6)": "روكي (1–6)",
+    "Creed (1–3)": "كريد (1–3)",
+    "Invocação do Mal": "الشعوذة (The Conjuring)",
+    "Annabelle": "أنابيل (Annabelle)",
+    "A Freira": "الراهبة (The Nun)",
+    "Shrek (1–4)": "شريك (1–4)",
+    "Gato de Botas": "القط ذو الحذاء",
+    "Ex.: Blade, 007, Star Wars, Hunger Games": "مثال: Blade أو 007 أو Star Wars أو Hunger Games",
+    "Coleções integradas": "السلاسل الموجودة",
+    "Mais resultados no TMDB": "نتائج إضافية من TMDB",
+    "{shown} de {total} títulos": "{shown} من أصل {total} عمل"
   };
 
   // src/js/lib/i18n-es.js
@@ -27663,286 +27765,737 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   }
 
   // src/js/data/franchises.js
-  var FRANCHISES = [{
+  var MCU_XMEN_IDS = ["tt0120903", "tt0290334", "tt0376994", "tt0458525", "tt1270798", "tt1430132", "tt1877832", "tt1431045", "tt3385516", "tt3315342", "tt5463162", "tt6565702", "tt4682266", "tt6263850"];
+  var MCU_SPIDEY_LEGACY_IDS = ["tt0145487", "tt0316654", "tt0413300", "tt0948470", "tt1872181"];
+  var MCU_SPIDEY_ALL_IDS = ["tt0145487", "tt0316654", "tt0413300", "tt0948470", "tt1872181", "tt2250912", "tt4633694", "tt6320628", "tt10872600", "tt9362722", "tt1270797", "tt7097896", "tt16366836"];
+  var MCU_BLADE_IDS = ["tt0120611", "tt0187738", "tt0359013"];
+  var MCU_F4_LEGACY_IDS = ["tt0120667", "tt0486576", "tt1502712"];
+  var MCU_F4_ALL_IDS = ["tt0120667", "tt0486576", "tt1502712", "tt10676052"];
+  var MCU_GHOSTRIDER_IDS = ["tt0259324", "tt1071875"];
+  var MCU_VENOM_IDS = ["tt1270797", "tt7097896", "tt16366836"];
+  var MCU_SPIDERVERSE_IDS = ["tt4633694", "tt9362722"];
+  var MCU_DEFENDERS_LEGACY_IDS = ["tt0287978", "tt0330793", "tt0450314", "tt3322312", "tt2357547", "tt3322314", "tt3322310", "tt4230076", "tt5675620"];
+  var MCU_DEFENDERS_ALL_IDS = MCU_DEFENDERS_LEGACY_IDS.concat(["tt18923754"]);
+  var MCU_NON_CORE_IDS = [].concat(MCU_XMEN_IDS.filter(function (id) {
+    return id !== "tt6263850";
+  })).concat(MCU_SPIDEY_LEGACY_IDS).concat(MCU_SPIDERVERSE_IDS).concat(MCU_VENOM_IDS).concat(MCU_BLADE_IDS).concat(MCU_F4_LEGACY_IDS).concat(MCU_GHOSTRIDER_IDS).concat(MCU_DEFENDERS_LEGACY_IDS);
+  var SW_SKYWALKER_IDS = ["tt0076759", "tt0080684", "tt0086190", "tt0120915", "tt0121765", "tt0121766", "tt2488496", "tt2527336", "tt2527338"];
+  var SW_ANIM_IDS = ["tt1185834", "tt0458290", "tt2930604", "tt8336340", "tt12708542", "tt13622982", "tt20723374", "tt32019314"];
+  var DC_DCEU_IDS = ["tt0770828", "tt2975590", "tt1386697", "tt0451279", "tt0974015", "tt1477834", "tt0448115", "tt7713068", "tt7126948", "tt12361974", "tt6334354", "tt13146488", "tt6443346", "tt10151854", "tt0439572", "tt9362930", "tt9663764"];
+  var DC_BATMAN_IDS = ["tt0096895", "tt0103776", "tt0112462", "tt0118688", "tt0372784", "tt0468569", "tt1345836", "tt2975590", "tt1877830", "tt15435876"];
+  var DC_DARKKNIGHT_IDS = ["tt0372784", "tt0468569", "tt1345836"];
+  var DC_SUPERMAN_IDS = ["tt0078346", "tt0081573", "tt0086393", "tt0094074", "tt0348150", "tt0770828", "tt5950044"];
+  var DC_STANDALONE_IDS = ["tt1877830", "tt15435876", "tt7286456", "tt11315808", "tt5950044"];
+  var FRANCHISES = [
+  // ================ Marvel & DC ================
+  {
     id: "mcu",
-    name: "Marvel Cinematic Universe",
-    ar: "عالم مارفل السينمائي (MCU)",
-    related: ["xmen", "spiderman", "f4", "blade"],
-    items: [["tt0120903", "X-Men", 2e3], ["tt0145487", "Spider-Man", 2002], ["tt0290334", "X2", 2003], ["tt0316654", "Spider-Man 2", 2004], ["tt0376994", "X-Men: The Last Stand", 2006], ["tt0413300", "Spider-Man 3", 2007], ["tt0371746", "Iron Man", 2008], ["tt0800080", "The Incredible Hulk", 2008], ["tt0458525", "X-Men Origins: Wolverine", 2009], ["tt1228705", "Iron Man 2", 2010], ["tt0800369", "Thor", 2011], ["tt0458339", "Captain America: The First Avenger", 2011], ["tt1270798", "X-Men: First Class", 2011], ["tt0848228", "The Avengers", 2012], ["tt0948470", "The Amazing Spider-Man", 2012], ["tt1300854", "Iron Man 3", 2013], ["tt1981115", "Thor: The Dark World", 2013], ["tt1430132", "The Wolverine", 2013], ["tt1843866", "Captain America: The Winter Soldier", 2014], ["tt2015381", "Guardians of the Galaxy", 2014], ["tt1877832", "X-Men: Days of Future Past", 2014], ["tt1872181", "The Amazing Spider-Man 2", 2014], ["tt2395427", "Avengers: Age of Ultron", 2015], ["tt0478970", "Ant-Man", 2015], ["tt3498820", "Captain America: Civil War", 2016], ["tt1211837", "Doctor Strange", 2016], ["tt1431045", "Deadpool", 2016], ["tt3385516", "X-Men: Apocalypse", 2016], ["tt3896198", "Guardians of the Galaxy Vol. 2", 2017], ["tt2250912", "Spider-Man: Homecoming", 2017], ["tt3501632", "Thor: Ragnarok", 2017], ["tt3315342", "Logan", 2017], ["tt1825683", "Black Panther", 2018], ["tt4154756", "Avengers: Infinity War", 2018], ["tt5095030", "Ant-Man and the Wasp", 2018], ["tt5463162", "Deadpool 2", 2018], ["tt4154664", "Captain Marvel", 2019], ["tt4154796", "Avengers: Endgame", 2019], ["tt6320628", "Spider-Man: Far From Home", 2019], ["tt6565702", "Dark Phoenix", 2019], ["tt4682266", "The New Mutants", 2020], ["tt9140560", "WandaVision", 2021, "s"], ["tt9208876", "The Falcon and the Winter Soldier", 2021, "s"], ["tt9140554", "Loki", 2021, "s"], ["tt3480822", "Black Widow", 2021], ["tt10168312", "What If...?", 2021, "s"], ["tt9376612", "Shang-Chi and the Legend of the Ten Rings", 2021], ["tt9032400", "Eternals", 2021], ["tt10160804", "Hawkeye", 2021, "s"], ["tt10872600", "Spider-Man: No Way Home", 2021], ["tt10234724", "Moon Knight", 2022, "s"], ["tt9419884", "Doctor Strange in the Multiverse of Madness", 2022], ["tt10857164", "Ms. Marvel", 2022, "s"], ["tt10648342", "Thor: Love and Thunder", 2022], ["tt10857160", "She-Hulk: Attorney at Law", 2022, "s"], ["tt15318872", "Werewolf by Night", 2022], ["tt9114286", "Black Panther: Wakanda Forever", 2022], ["tt13623136", "The Guardians of the Galaxy Holiday Special", 2022], ["tt10954600", "Ant-Man and the Wasp: Quantumania", 2023], ["tt6791350", "Guardians of the Galaxy Vol. 3", 2023], ["tt13157618", "Secret Invasion", 2023, "s"], ["tt10676048", "The Marvels", 2023], ["tt13966962", "Echo", 2024, "s"], ["tt6263850", "Deadpool & Wolverine", 2024], ["tt15571732", "Agatha All Along", 2024, "s"], ["tt14513804", "Captain America: Brave New World", 2025], ["tt18923754", "Daredevil: Born Again", 2025, "s"], ["tt20969586", "Thunderbolts*", 2025], ["tt13623126", "Ironheart", 2025, "s"], ["tt10676052", "The Fantastic Four: First Steps", 2025]],
-    // Disney+'s timeline order.
-    chrono: ["tt0458339", "tt1270798", "tt0458525", "tt1877832", "tt3385516", "tt6565702", "tt4154664", "tt0120903", "tt0145487", "tt0290334", "tt0316654", "tt0376994", "tt0413300", "tt0371746", "tt1228705", "tt0800080", "tt0800369", "tt1430132", "tt0848228", "tt0948470", "tt1300854", "tt1872181", "tt1981115", "tt1843866", "tt2015381", "tt3896198", "tt2395427", "tt0478970", "tt1431045", "tt3498820", "tt3480822", "tt1825683", "tt2250912", "tt1211837", "tt3501632", "tt5095030", "tt5463162", "tt4154756", "tt4154796", "tt9140554", "tt10168312", "tt9140560", "tt9208876", "tt9376612", "tt9032400", "tt6320628", "tt10872600", "tt10160804", "tt10234724", "tt9419884", "tt10857164", "tt10648342", "tt15318872", "tt4682266", "tt10857160", "tt9114286", "tt13623136", "tt10954600", "tt6791350", "tt13157618", "tt10676048", "tt13966962", "tt3315342", "tt6263850", "tt15571732", "tt14513804", "tt18923754", "tt20969586", "tt13623126", "tt10676052"]
+    cat: "superheroes",
+    name: "Marvel Universe",
+    ar: "عالم مارفل الكامل (Marvel)",
+    related: ["xmen", "spiderman", "f4", "blade", "ghostrider", "venom", "marvel-netflix", "xmen-cartoon"],
+    filters: [{
+      id: "all",
+      label: "Tudo da Marvel"
+    }, {
+      id: "mcu_core",
+      label: "MCU (Marvel Studios)",
+      excludeIds: MCU_NON_CORE_IDS
+    }, {
+      id: "mcu_movies",
+      label: "Só filmes do MCU",
+      excludeIds: MCU_NON_CORE_IDS,
+      kind: "movie"
+    }, {
+      id: "xmen",
+      label: "X-Men & Deadpool",
+      ids: MCU_XMEN_IDS
+    }, {
+      id: "spiderman",
+      label: "Spider-Man & Venom",
+      ids: MCU_SPIDEY_ALL_IDS
+    }, {
+      id: "blade",
+      label: "Blade",
+      ids: MCU_BLADE_IDS
+    }, {
+      id: "f4",
+      label: "Fantastic Four",
+      ids: MCU_F4_ALL_IDS
+    }, {
+      id: "ghostrider",
+      label: "Ghost Rider",
+      ids: MCU_GHOSTRIDER_IDS
+    }, {
+      id: "defenders",
+      label: "Defenders & Heróis urbanos",
+      ids: MCU_DEFENDERS_ALL_IDS
+    }],
+    items: [["tt0120611", "Blade", 1998], ["tt0120903", "X-Men", 2e3], ["tt0187738", "Blade II", 2002], ["tt0145487", "Spider-Man", 2002], ["tt0287978", "Daredevil", 2003], ["tt0290334", "X2", 2003], ["tt0330793", "The Punisher", 2004], ["tt0316654", "Spider-Man 2", 2004], ["tt0359013", "Blade: Trinity", 2004], ["tt0120667", "Fantastic Four", 2005], ["tt0376994", "X-Men: The Last Stand", 2006], ["tt0259324", "Ghost Rider", 2007], ["tt0413300", "Spider-Man 3", 2007], ["tt0486576", "Fantastic Four: Rise of the Silver Surfer", 2007], ["tt0371746", "Iron Man", 2008], ["tt0800080", "The Incredible Hulk", 2008], ["tt0450314", "Punisher: War Zone", 2008], ["tt0458525", "X-Men Origins: Wolverine", 2009], ["tt1228705", "Iron Man 2", 2010], ["tt0800369", "Thor", 2011], ["tt1270798", "X-Men: First Class", 2011], ["tt0458339", "Captain America: The First Avenger", 2011], ["tt1071875", "Ghost Rider: Spirit of Vengeance", 2011], ["tt0848228", "The Avengers", 2012], ["tt0948470", "The Amazing Spider-Man", 2012], ["tt1300854", "Iron Man 3", 2013], ["tt1430132", "The Wolverine", 2013], ["tt1981115", "Thor: The Dark World", 2013], ["tt1843866", "Captain America: The Winter Soldier", 2014], ["tt1872181", "The Amazing Spider-Man 2", 2014], ["tt1877832", "X-Men: Days of Future Past", 2014], ["tt2015381", "Guardians of the Galaxy", 2014], ["tt3322312", "Daredevil", 2015, "s"], ["tt2395427", "Avengers: Age of Ultron", 2015], ["tt0478970", "Ant-Man", 2015], ["tt1502712", "Fantastic Four", 2015], ["tt2357547", "Jessica Jones", 2015, "s"], ["tt1431045", "Deadpool", 2016], ["tt3498820", "Captain America: Civil War", 2016], ["tt3385516", "X-Men: Apocalypse", 2016], ["tt3322314", "Luke Cage", 2016, "s"], ["tt1211837", "Doctor Strange", 2016], ["tt3315342", "Logan", 2017], ["tt3322310", "Iron Fist", 2017, "s"], ["tt3896198", "Guardians of the Galaxy Vol. 2", 2017], ["tt2250912", "Spider-Man: Homecoming", 2017], ["tt4230076", "The Defenders", 2017, "s"], ["tt3501632", "Thor: Ragnarok", 2017], ["tt5675620", "The Punisher", 2017, "s"], ["tt1825683", "Black Panther", 2018], ["tt4154756", "Avengers: Infinity War", 2018], ["tt5463162", "Deadpool 2", 2018], ["tt5095030", "Ant-Man and the Wasp", 2018], ["tt1270797", "Venom", 2018], ["tt4633694", "Spider-Man: Into the Spider-Verse", 2018], ["tt4154664", "Captain Marvel", 2019], ["tt4154796", "Avengers: Endgame", 2019], ["tt6565702", "Dark Phoenix", 2019], ["tt6320628", "Spider-Man: Far From Home", 2019], ["tt4682266", "The New Mutants", 2020], ["tt9140560", "WandaVision", 2021, "s"], ["tt9208876", "The Falcon and the Winter Soldier", 2021, "s"], ["tt9140554", "Loki", 2021, "s"], ["tt3480822", "Black Widow", 2021], ["tt10168312", "What If...?", 2021, "s"], ["tt9376612", "Shang-Chi and the Legend of the Ten Rings", 2021], ["tt7097896", "Venom: Let There Be Carnage", 2021], ["tt9032400", "Eternals", 2021], ["tt10160804", "Hawkeye", 2021, "s"], ["tt10872600", "Spider-Man: No Way Home", 2021], ["tt10234724", "Moon Knight", 2022, "s"], ["tt9419884", "Doctor Strange in the Multiverse of Madness", 2022], ["tt10857164", "Ms. Marvel", 2022, "s"], ["tt10648342", "Thor: Love and Thunder", 2022], ["tt10857160", "She-Hulk: Attorney at Law", 2022, "s"], ["tt15318872", "Werewolf by Night", 2022], ["tt9114286", "Black Panther: Wakanda Forever", 2022], ["tt13623136", "The Guardians of the Galaxy Holiday Special", 2022], ["tt10954600", "Ant-Man and the Wasp: Quantumania", 2023], ["tt6791350", "Guardians of the Galaxy Vol. 3", 2023], ["tt9362722", "Spider-Man: Across the Spider-Verse", 2023], ["tt13157618", "Secret Invasion", 2023, "s"], ["tt10676048", "The Marvels", 2023], ["tt13966962", "Echo", 2024, "s"], ["tt6263850", "Deadpool & Wolverine", 2024], ["tt15571732", "Agatha All Along", 2024, "s"], ["tt16366836", "Venom: The Last Dance", 2024], ["tt14513804", "Captain America: Brave New World", 2025], ["tt18923754", "Daredevil: Born Again", 2025, "s"], ["tt20969586", "Thunderbolts*", 2025], ["tt13623126", "Ironheart", 2025, "s"], ["tt10676052", "The Fantastic Four: First Steps", 2025]],
+    // Story / multiverse chronological order.
+    chrono: ["tt0458339", "tt1270798", "tt0458525", "tt1877832", "tt3385516", "tt6565702", "tt4154664", "tt0120611", "tt0120903", "tt0187738", "tt0145487", "tt0287978", "tt0290334", "tt0330793", "tt0316654", "tt0359013", "tt0120667", "tt0376994", "tt0259324", "tt0413300", "tt0486576", "tt0371746", "tt0450314", "tt1228705", "tt0800080", "tt0800369", "tt1071875", "tt1430132", "tt0848228", "tt0948470", "tt1300854", "tt1872181", "tt1981115", "tt1843866", "tt2015381", "tt3896198", "tt3322312", "tt2395427", "tt0478970", "tt1502712", "tt2357547", "tt1431045", "tt3498820", "tt3322314", "tt3480822", "tt1825683", "tt2250912", "tt1211837", "tt3322310", "tt4230076", "tt5675620", "tt3501632", "tt5095030", "tt5463162", "tt1270797", "tt4633694", "tt4154756", "tt4154796", "tt9140554", "tt10168312", "tt9140560", "tt9208876", "tt9376612", "tt7097896", "tt9032400", "tt6320628", "tt10872600", "tt10160804", "tt10234724", "tt9419884", "tt10857164", "tt10648342", "tt15318872", "tt4682266", "tt10857160", "tt9114286", "tt13623136", "tt10954600", "tt6791350", "tt9362722", "tt13157618", "tt10676048", "tt13966962", "tt3315342", "tt6263850", "tt15571732", "tt16366836", "tt14513804", "tt18923754", "tt20969586", "tt13623126", "tt10676052"]
   }, {
-    id: "starwars",
-    name: "Star Wars",
-    ar: "حرب النجوم (Star Wars)",
-    related: ["starwars-animated"],
-    items: [["tt0076759", "Star Wars: Episode IV - A New Hope", 1977], ["tt0080684", "Star Wars: Episode V - The Empire Strikes Back", 1980], ["tt0086190", "Star Wars: Episode VI - Return of the Jedi", 1983], ["tt0120915", "Star Wars: Episode I - The Phantom Menace", 1999], ["tt0121765", "Star Wars: Episode II - Attack of the Clones", 2002], ["tt0121766", "Star Wars: Episode III - Revenge of the Sith", 2005], ["tt1185834", "Star Wars: The Clone Wars", 2008], ["tt0458290", "Star Wars: The Clone Wars", 2008, "s"], ["tt2930604", "Star Wars Rebels", 2014, "s"], ["tt2488496", "Star Wars: Episode VII - The Force Awakens", 2015], ["tt3748528", "Rogue One: A Star Wars Story", 2016], ["tt2527336", "Star Wars: Episode VIII - The Last Jedi", 2017], ["tt3778644", "Solo: A Star Wars Story", 2018], ["tt8336340", "Star Wars: Resistance", 2018, "s"], ["tt2527338", "Star Wars: Episode IX - The Rise of Skywalker", 2019], ["tt8111088", "The Mandalorian", 2019, "s"], ["tt12708542", "Star Wars: The Bad Batch", 2021, "s"], ["tt13622982", "Star Wars: Visions", 2021, "s"], ["tt13668894", "The Book of Boba Fett", 2021, "s"], ["tt8466564", "Obi-Wan Kenobi", 2022, "s"], ["tt9253284", "Andor", 2022, "s"], ["tt20723374", "Star Wars: Tales of the Jedi", 2022, "s"], ["tt13622776", "Ahsoka", 2023, "s"], ["tt32019314", "Star Wars: Tales of the Empire", 2024, "s"], ["tt12262202", "The Acolyte", 2024, "s"], ["tt20600980", "Skeleton Crew", 2024, "s"]],
-    // Canon chronological story timeline order.
-    chrono: ["tt12262202", "tt20723374", "tt0120915", "tt0121765", "tt1185834", "tt0458290", "tt32019314", "tt0121766", "tt12708542", "tt3778644", "tt8466564", "tt2930604", "tt9253284", "tt3748528", "tt0076759", "tt0080684", "tt0086190", "tt8111088", "tt13668894", "tt13622776", "tt20600980", "tt8336340", "tt2488496", "tt2527336", "tt2527338", "tt13622982"]
+    id: "dceu",
+    cat: "superheroes",
+    name: "DC Universe",
+    ar: "عالم دي سي الكامل (DC)",
+    related: ["batman", "darkknight", "superman", "dcau", "arrowverse"],
+    filters: [{
+      id: "all",
+      label: "Tudo da DC"
+    }, {
+      id: "dceu_core",
+      label: "DCEU (2013–2023)",
+      ids: DC_DCEU_IDS
+    }, {
+      id: "batman",
+      label: "Batman (todos)",
+      ids: DC_BATMAN_IDS
+    }, {
+      id: "darkknight",
+      label: "Trilogia Cavaleiro das Trevas",
+      ids: DC_DARKKNIGHT_IDS
+    }, {
+      id: "superman",
+      label: "Superman (todos)",
+      ids: DC_SUPERMAN_IDS
+    }, {
+      id: "standalone",
+      label: "Joker, The Batman & DCU",
+      ids: DC_STANDALONE_IDS
+    }],
+    items: [["tt0078346", "Superman", 1978], ["tt0081573", "Superman II", 1980], ["tt0086393", "Superman III", 1983], ["tt0094074", "Superman IV: The Quest for Peace", 1987], ["tt0096895", "Batman", 1989], ["tt0103776", "Batman Returns", 1992], ["tt0112462", "Batman Forever", 1995], ["tt0118688", "Batman & Robin", 1997], ["tt0372784", "Batman Begins", 2005], ["tt0348150", "Superman Returns", 2006], ["tt0468569", "The Dark Knight", 2008], ["tt1345836", "The Dark Knight Rises", 2012], ["tt0770828", "Man of Steel", 2013], ["tt2975590", "Batman v Superman: Dawn of Justice", 2016], ["tt1386697", "Suicide Squad", 2016], ["tt0451279", "Wonder Woman", 2017], ["tt0974015", "Justice League", 2017], ["tt1477834", "Aquaman", 2018], ["tt0448115", "Shazam!", 2019], ["tt7286456", "Joker", 2019], ["tt7713068", "Birds of Prey", 2020], ["tt7126948", "Wonder Woman 1984", 2020], ["tt12361974", "Zack Snyder's Justice League", 2021], ["tt6334354", "The Suicide Squad", 2021], ["tt13146488", "Peacemaker", 2022, "s"], ["tt1877830", "The Batman", 2022], ["tt6443346", "Black Adam", 2022], ["tt10151854", "Shazam! Fury of the Gods", 2023], ["tt0439572", "The Flash", 2023], ["tt9362930", "Blue Beetle", 2023], ["tt9663764", "Aquaman and the Lost Kingdom", 2023], ["tt15435876", "The Penguin", 2024, "s"], ["tt11315808", "Joker: Folie à Deux", 2024], ["tt5950044", "Superman", 2025]],
+    chrono: ["tt0451279", "tt0078346", "tt0081573", "tt0086393", "tt7126948", "tt0094074", "tt0096895", "tt0103776", "tt0112462", "tt0118688", "tt0372784", "tt0348150", "tt0468569", "tt1345836", "tt0770828", "tt2975590", "tt1386697", "tt0974015", "tt12361974", "tt1477834", "tt0448115", "tt7713068", "tt6334354", "tt13146488", "tt6443346", "tt10151854", "tt0439572", "tt9362930", "tt9663764", "tt7286456", "tt11315808", "tt1877830", "tt15435876", "tt5950044"]
   }, {
     id: "xmen",
-    name: "X-Men",
-    ar: "إكس-مين (X-Men)",
+    cat: "superheroes",
+    name: "X-Men & Deadpool",
+    ar: "إكس-مين وديدبول (X-Men)",
     related: ["mcu", "xmen-cartoon"],
     items: [["tt0120903", "X-Men", 2e3], ["tt0290334", "X2", 2003], ["tt0376994", "X-Men: The Last Stand", 2006], ["tt0458525", "X-Men Origins: Wolverine", 2009], ["tt1270798", "X-Men: First Class", 2011], ["tt1430132", "The Wolverine", 2013], ["tt1877832", "X-Men: Days of Future Past", 2014], ["tt1431045", "Deadpool", 2016], ["tt3385516", "X-Men: Apocalypse", 2016], ["tt3315342", "Logan", 2017], ["tt5463162", "Deadpool 2", 2018], ["tt6565702", "Dark Phoenix", 2019], ["tt4682266", "The New Mutants", 2020], ["tt6263850", "Deadpool & Wolverine", 2024]],
     chrono: ["tt1270798", "tt0458525", "tt0120903", "tt0290334", "tt0376994", "tt1430132", "tt1877832", "tt3385516", "tt6565702", "tt4682266", "tt1431045", "tt5463162", "tt3315342", "tt6263850"]
   }, {
     id: "spiderman",
+    cat: "superheroes",
     name: "Spider-Man",
-    ar: "سبايدر مان",
-    related: ["mcu"],
+    ar: "سبايدر مان (Spider-Man)",
+    related: ["mcu", "venom"],
+    filters: [{
+      id: "all",
+      label: "Todos"
+    }, {
+      id: "raimi",
+      label: "Tobey Maguire (2002–2007)",
+      ids: ["tt0145487", "tt0316654", "tt0413300"]
+    }, {
+      id: "garfield",
+      label: "Andrew Garfield (2012–2014)",
+      ids: ["tt0948470", "tt1872181"]
+    }, {
+      id: "holland",
+      label: "Tom Holland (MCU)",
+      ids: ["tt2250912", "tt6320628", "tt10872600"]
+    }, {
+      id: "spiderverse",
+      label: "Spider-Verse (animação)",
+      ids: ["tt4633694", "tt9362722"]
+    }],
     items: [["tt0145487", "Spider-Man", 2002], ["tt0316654", "Spider-Man 2", 2004], ["tt0413300", "Spider-Man 3", 2007], ["tt0948470", "The Amazing Spider-Man", 2012], ["tt1872181", "The Amazing Spider-Man 2", 2014], ["tt2250912", "Spider-Man: Homecoming", 2017], ["tt4633694", "Spider-Man: Into the Spider-Verse", 2018], ["tt6320628", "Spider-Man: Far From Home", 2019], ["tt10872600", "Spider-Man: No Way Home", 2021], ["tt9362722", "Spider-Man: Across the Spider-Verse", 2023]]
   }, {
-    id: "f4",
-    name: "Fantastic Four",
-    ar: "فانتاستيك فور (Fantastic Four)",
-    related: ["mcu"],
-    items: [["tt0120667", "Fantastic Four", 2005], ["tt0486576", "Fantastic Four: Rise of the Silver Surfer", 2007], ["tt1502712", "Fantastic Four", 2015], ["tt10676052", "The Fantastic Four: First Steps", 2025]]
-  }, {
     id: "blade",
+    cat: "superheroes",
     name: "Blade",
     ar: "بليد (Blade)",
-    related: ["mcu"],
+    related: ["mcu", "ghostrider", "underworld"],
     items: [["tt0120611", "Blade", 1998], ["tt0187738", "Blade II", 2002], ["tt0359013", "Blade: Trinity", 2004]]
   }, {
-    id: "dceu",
-    name: "DC Extended Universe",
-    ar: "عالم دي سي (DCEU)",
-    related: ["batman", "darkknight", "dcau"],
-    items: [["tt0770828", "Man of Steel", 2013], ["tt2975590", "Batman v Superman: Dawn of Justice", 2016], ["tt1386697", "Suicide Squad", 2016], ["tt0451279", "Wonder Woman", 2017], ["tt0974015", "Justice League", 2017], ["tt1477834", "Aquaman", 2018], ["tt0448115", "Shazam!", 2019], ["tt7713068", "Birds of Prey", 2020], ["tt7126948", "Wonder Woman 1984", 2020], ["tt12361974", "Zack Snyder's Justice League", 2021], ["tt6334354", "The Suicide Squad", 2021], ["tt6443346", "Black Adam", 2022], ["tt10151854", "Shazam! Fury of the Gods", 2023], ["tt0439572", "The Flash", 2023], ["tt9362930", "Blue Beetle", 2023], ["tt9663764", "Aquaman and the Lost Kingdom", 2023]],
-    chrono: ["tt0451279", "tt7126948", "tt0770828", "tt2975590", "tt1386697", "tt0974015", "tt12361974", "tt1477834", "tt0448115", "tt7713068", "tt6334354", "tt6443346", "tt10151854", "tt0439572", "tt9362930", "tt9663764"]
+    id: "ghostrider",
+    cat: "superheroes",
+    name: "Ghost Rider",
+    ar: "غوست رايدر (Ghost Rider)",
+    related: ["mcu", "blade", "f4"],
+    items: [["tt0259324", "Ghost Rider", 2007], ["tt1071875", "Ghost Rider: Spirit of Vengeance", 2011]]
+  }, {
+    id: "f4",
+    cat: "superheroes",
+    name: "Fantastic Four",
+    ar: "فانتاستيك فور (Fantastic Four)",
+    related: ["mcu", "xmen", "spiderman"],
+    items: [["tt0120667", "Fantastic Four", 2005], ["tt0486576", "Fantastic Four: Rise of the Silver Surfer", 2007], ["tt1502712", "Fantastic Four", 2015], ["tt10676052", "The Fantastic Four: First Steps", 2025]]
+  }, {
+    id: "venom",
+    cat: "superheroes",
+    name: "Venom",
+    ar: "فينوم (Venom)",
+    related: ["spiderman", "mcu"],
+    items: [["tt1270797", "Venom", 2018], ["tt7097896", "Venom: Let There Be Carnage", 2021], ["tt16366836", "Venom: The Last Dance", 2024]]
   }, {
     id: "batman",
+    cat: "superheroes",
     name: "Batman",
     ar: "باتمان (Batman)",
     related: ["dceu", "darkknight", "dcau"],
-    items: [["tt0096895", "Batman", 1989], ["tt0103776", "Batman Returns", 1992], ["tt0112462", "Batman Forever", 1995], ["tt0118688", "Batman & Robin", 1997], ["tt0372784", "Batman Begins", 2005], ["tt0468569", "The Dark Knight", 2008], ["tt1345836", "The Dark Knight Rises", 2012], ["tt2975590", "Batman v Superman: Dawn of Justice", 2016], ["tt1877830", "The Batman", 2022]]
+    items: [["tt0096895", "Batman", 1989], ["tt0103776", "Batman Returns", 1992], ["tt0112462", "Batman Forever", 1995], ["tt0118688", "Batman & Robin", 1997], ["tt0372784", "Batman Begins", 2005], ["tt0468569", "The Dark Knight", 2008], ["tt1345836", "The Dark Knight Rises", 2012], ["tt2975590", "Batman v Superman: Dawn of Justice", 2016], ["tt1877830", "The Batman", 2022], ["tt15435876", "The Penguin", 2024, "s"]]
   }, {
     id: "darkknight",
+    cat: "superheroes",
     name: "The Dark Knight Trilogy",
-    ar: "ثلاثية فارس الظلام (باتمان - نولان)",
+    ar: "ثلاثية فارس الظلام (نولان)",
     related: ["dceu", "batman", "dcau"],
     items: [["tt0372784", "Batman Begins", 2005], ["tt0468569", "The Dark Knight", 2008], ["tt1345836", "The Dark Knight Rises", 2012]]
   }, {
+    id: "superman",
+    cat: "superheroes",
+    name: "Superman",
+    ar: "سوبرمان (Superman)",
+    related: ["dceu", "batman", "dcau"],
+    items: [["tt0078346", "Superman", 1978], ["tt0081573", "Superman II", 1980], ["tt0086393", "Superman III", 1983], ["tt0094074", "Superman IV: The Quest for Peace", 1987], ["tt0348150", "Superman Returns", 2006], ["tt0770828", "Man of Steel", 2013], ["tt5950044", "Superman", 2025]]
+  }, {
+    id: "marvel-netflix",
+    cat: "superheroes",
+    name: "Marvel Defenders Saga",
+    ar: "مسلسلات مارفل المدافعون (Defenders)",
+    related: ["mcu"],
+    items: [["tt3322312", "Daredevil", 2015, "s"], ["tt2357547", "Jessica Jones", 2015, "s"], ["tt3322314", "Luke Cage", 2016, "s"], ["tt3322310", "Iron Fist", 2017, "s"], ["tt4230076", "The Defenders", 2017, "s"], ["tt5675620", "The Punisher", 2017, "s"], ["tt18923754", "Daredevil: Born Again", 2025, "s"]]
+  }, {
+    id: "arrowverse",
+    cat: "superheroes",
+    name: "Arrowverse",
+    ar: "عالم آرو (Arrowverse)",
+    related: ["dceu"],
+    items: [["tt2193021", "Arrow", 2012, "s"], ["tt3107288", "The Flash", 2014, "s"], ["tt4016454", "Supergirl", 2015, "s"], ["tt4532368", "DC's Legends of Tomorrow", 2016, "s"], ["tt6045840", "Black Lightning", 2018, "s"], ["tt8712204", "Batwoman", 2019, "s"]]
+  }, {
+    id: "xmen-cartoon",
+    cat: "superheroes",
+    name: "X-Men (animated)",
+    ar: "إكس-مين الكرتون (X-Men Animated)",
+    related: ["xmen", "mcu"],
+    items: [["tt0103584", "X-Men: The Animated Series", 1992, "s"], ["tt0247827", "X-Men: Evolution", 2e3, "s"], ["tt0772145", "Wolverine and the X-Men", 2008, "s"], ["tt2070571", "X-Men", 2011, "s"], ["tt16026746", "X-Men '97", 2024, "s"]],
+    chrono: ["tt0103584", "tt16026746", "tt0247827", "tt0772145", "tt2070571"]
+  }, {
+    id: "dcau",
+    cat: "superheroes",
+    name: "DC Animated Universe",
+    ar: "عالم DC الكرتوني (DCAU)",
+    related: ["dceu", "batman", "darkknight", "superman"],
+    items: [["tt0103359", "Batman: The Animated Series", 1992, "s"], ["tt0106364", "Batman: Mask of the Phantasm", 1993], ["tt0115378", "Superman: The Animated Series", 1996, "s"], ["tt0147746", "Batman Beyond", 1999, "s"], ["tt0275137", "Justice League", 2001, "s"], ["tt6025022", "Justice League Unlimited", 2004, "s"]]
+  },
+  // ================ Sci-Fi & Fantasy Sagas ================
+  {
+    id: "starwars",
+    cat: "scifi",
+    name: "Star Wars",
+    ar: "حرب النجوم (Star Wars)",
+    related: ["starwars-animated", "dune", "startrek-tv"],
+    filters: [{
+      id: "all",
+      label: "Todos (filmes, séries e animações)"
+    }, {
+      id: "sw_skywalker",
+      label: "Saga Skywalker (Episódios I–IX)",
+      ids: SW_SKYWALKER_IDS
+    }, {
+      id: "sw_live",
+      label: "Live-action (sem animações)",
+      excludeIds: SW_ANIM_IDS
+    }, {
+      id: "sw_movies",
+      label: "Só filmes",
+      excludeIds: SW_ANIM_IDS,
+      kind: "movie"
+    }, {
+      id: "sw_series",
+      label: "Só séries live-action",
+      excludeIds: SW_ANIM_IDS,
+      kind: "series"
+    }, {
+      id: "sw_anim",
+      label: "Só animações",
+      ids: SW_ANIM_IDS
+    }],
+    items: [["tt0076759", "Star Wars: Episode IV - A New Hope", 1977], ["tt0080684", "Star Wars: Episode V - The Empire Strikes Back", 1980], ["tt0086190", "Star Wars: Episode VI - Return of the Jedi", 1983], ["tt0120915", "Star Wars: Episode I - The Phantom Menace", 1999], ["tt0121765", "Star Wars: Episode II - Attack of the Clones", 2002], ["tt0121766", "Star Wars: Episode III - Revenge of the Sith", 2005], ["tt1185834", "Star Wars: The Clone Wars", 2008], ["tt0458290", "Star Wars: The Clone Wars", 2008, "s"], ["tt2930604", "Star Wars Rebels", 2014, "s"], ["tt2488496", "Star Wars: Episode VII - The Force Awakens", 2015], ["tt3748528", "Rogue One: A Star Wars Story", 2016], ["tt2527336", "Star Wars: Episode VIII - The Last Jedi", 2017], ["tt3778644", "Solo: A Star Wars Story", 2018], ["tt8336340", "Star Wars: Resistance", 2018, "s"], ["tt2527338", "Star Wars: Episode IX - The Rise of Skywalker", 2019], ["tt8111088", "The Mandalorian", 2019, "s"], ["tt12708542", "Star Wars: The Bad Batch", 2021, "s"], ["tt13622982", "Star Wars: Visions", 2021, "s"], ["tt13668894", "The Book of Boba Fett", 2021, "s"], ["tt8466564", "Obi-Wan Kenobi", 2022, "s"], ["tt9253284", "Andor", 2022, "s"], ["tt20723374", "Star Wars: Tales of the Jedi", 2022, "s"], ["tt13622776", "Ahsoka", 2023, "s"], ["tt32019314", "Star Wars: Tales of the Empire", 2024, "s"], ["tt12262202", "The Acolyte", 2024, "s"], ["tt20600980", "Skeleton Crew", 2024, "s"]],
+    chrono: ["tt12262202", "tt20723374", "tt0120915", "tt0121765", "tt1185834", "tt0458290", "tt32019314", "tt0121766", "tt12708542", "tt3778644", "tt8466564", "tt2930604", "tt9253284", "tt3748528", "tt0076759", "tt0080684", "tt0086190", "tt8111088", "tt13668894", "tt13622776", "tt20600980", "tt8336340", "tt2488496", "tt2527336", "tt2527338", "tt13622982"]
+  }, {
     id: "middleearth",
+    cat: "scifi",
     name: "The Lord of the Rings & The Hobbit",
     ar: "سيد الخواتم والهوبيت",
+    filters: [{
+      id: "all",
+      label: "Todos"
+    }, {
+      id: "lotr",
+      label: "Trilogia O Senhor dos Anéis",
+      ids: ["tt0120737", "tt0167261", "tt0167260"]
+    }, {
+      id: "hobbit",
+      label: "Trilogia O Hobbit",
+      ids: ["tt0903624", "tt1170358", "tt2310332"]
+    }, {
+      id: "extra",
+      label: "Série & Animação",
+      ids: ["tt7631058", "tt14824600"]
+    }],
     items: [["tt0120737", "The Lord of the Rings: The Fellowship of the Ring", 2001], ["tt0167261", "The Lord of the Rings: The Two Towers", 2002], ["tt0167260", "The Lord of the Rings: The Return of the King", 2003], ["tt0903624", "The Hobbit: An Unexpected Journey", 2012], ["tt1170358", "The Hobbit: The Desolation of Smaug", 2013], ["tt2310332", "The Hobbit: The Battle of the Five Armies", 2014], ["tt7631058", "The Lord of the Rings: The Rings of Power", 2022, "s"], ["tt14824600", "The Lord of the Rings: The War of the Rohirrim", 2024]],
     chrono: ["tt7631058", "tt14824600", "tt0903624", "tt1170358", "tt2310332", "tt0120737", "tt0167261", "tt0167260"]
   }, {
     id: "wizarding",
+    cat: "scifi",
     name: "Harry Potter & Fantastic Beasts",
     ar: "هاري بوتر والوحوش المذهلة",
+    filters: [{
+      id: "all",
+      label: "Todos"
+    }, {
+      id: "hp",
+      label: "Harry Potter (1–8)",
+      ids: ["tt0241527", "tt0295297", "tt0304141", "tt0330373", "tt0373889", "tt0417741", "tt0926084", "tt1201607"]
+    }, {
+      id: "fb",
+      label: "Animais Fantásticos (1–3)",
+      ids: ["tt3183660", "tt4123430", "tt4123432"]
+    }],
     items: [["tt0241527", "Harry Potter and the Sorcerer's Stone", 2001], ["tt0295297", "Harry Potter and the Chamber of Secrets", 2002], ["tt0304141", "Harry Potter and the Prisoner of Azkaban", 2004], ["tt0330373", "Harry Potter and the Goblet of Fire", 2005], ["tt0373889", "Harry Potter and the Order of the Phoenix", 2007], ["tt0417741", "Harry Potter and the Half-Blood Prince", 2009], ["tt0926084", "Harry Potter and the Deathly Hallows: Part 1", 2010], ["tt1201607", "Harry Potter and the Deathly Hallows: Part 2", 2011], ["tt3183660", "Fantastic Beasts and Where to Find Them", 2016], ["tt4123430", "Fantastic Beasts: The Crimes of Grindelwald", 2018], ["tt4123432", "Fantastic Beasts: The Secrets of Dumbledore", 2022]],
     chrono: ["tt3183660", "tt4123430", "tt4123432", "tt0241527", "tt0295297", "tt0304141", "tt0330373", "tt0373889", "tt0417741", "tt0926084", "tt1201607"]
   }, {
-    id: "dollars",
-    name: "The Dollars Trilogy",
-    ar: "ثلاثية الدولار (حفنة من الدولارات)",
-    items: [["tt0058461", "A Fistful of Dollars", 1964], ["tt0059578", "For a Few Dollars More", 1965], ["tt0060196", "The Good, the Bad and the Ugly", 1966]],
-    chrono: ["tt0060196", "tt0058461", "tt0059578"]
+    id: "hungergames",
+    cat: "scifi",
+    name: "The Hunger Games",
+    ar: "مباريات الجوع (The Hunger Games)",
+    related: ["mazerunner"],
+    items: [["tt1392170", "The Hunger Games", 2012], ["tt1951264", "The Hunger Games: Catching Fire", 2013], ["tt1951265", "The Hunger Games: Mockingjay - Part 1", 2014], ["tt1951266", "The Hunger Games: Mockingjay - Part 2", 2015], ["tt10545296", "The Hunger Games: The Ballad of Songbirds & Snakes", 2023]],
+    chrono: ["tt10545296", "tt1392170", "tt1951264", "tt1951265", "tt1951266"]
   }, {
-    id: "godfather",
-    name: "The Godfather",
-    ar: "العراب",
-    items: [["tt0068646", "The Godfather", 1972], ["tt0071562", "The Godfather Part II", 1974], ["tt0099674", "The Godfather Part III", 1990]]
+    id: "mazerunner",
+    cat: "scifi",
+    name: "The Maze Runner",
+    ar: "عداء المتاهة (The Maze Runner)",
+    related: ["hungergames"],
+    items: [["tt1790864", "The Maze Runner", 2014], ["tt4046784", "Maze Runner: The Scorch Trials", 2015], ["tt4500922", "Maze Runner: The Death Cure", 2018]]
   }, {
-    id: "johnwick",
-    name: "John Wick",
-    ar: "جون ويك",
-    items: [["tt2911666", "John Wick", 2014], ["tt4425200", "John Wick: Chapter 2", 2017], ["tt6146586", "John Wick: Chapter 3 - Parabellum", 2019], ["tt10366206", "John Wick: Chapter 4", 2023], ["tt6486762", "The Continental", 2023, "s"], ["tt7181546", "Ballerina", 2025]],
-    chrono: ["tt6486762", "tt2911666", "tt4425200", "tt6146586", "tt7181546", "tt10366206"]
+    id: "bladerunner",
+    cat: "scifi",
+    name: "Blade Runner",
+    ar: "بليد رانر (Blade Runner)",
+    related: ["dune", "matrix", "alien"],
+    items: [["tt0083658", "Blade Runner", 1982], ["tt1856101", "Blade Runner 2049", 2017]]
   }, {
-    id: "fast",
-    name: "Fast & Furious",
-    ar: "السرعة والغضب (Fast & Furious)",
-    items: [["tt0232500", "The Fast and the Furious", 2001], ["tt0322259", "2 Fast 2 Furious", 2003], ["tt0463985", "The Fast and the Furious: Tokyo Drift", 2006], ["tt1013752", "Fast & Furious", 2009], ["tt1596343", "Fast Five", 2011], ["tt1905041", "Fast & Furious 6", 2013], ["tt2820852", "Furious 7", 2015], ["tt4630562", "The Fate of the Furious", 2017], ["tt6806448", "Fast & Furious Presents: Hobbs & Shaw", 2019], ["tt5433138", "F9", 2021], ["tt5433140", "Fast X", 2023]],
-    chrono: ["tt0232500", "tt0322259", "tt1013752", "tt1596343", "tt1905041", "tt0463985", "tt2820852", "tt4630562", "tt6806448", "tt5433138", "tt5433140"]
+    id: "dune",
+    cat: "scifi",
+    name: "Dune",
+    ar: "كثيب (Dune)",
+    related: ["starwars", "bladerunner"],
+    filters: [{
+      id: "all",
+      label: "Todos"
+    }, {
+      id: "modern",
+      label: "Duna moderno (2021–2024)",
+      ids: ["tt1160419", "tt15239678", "tt10466872"]
+    }],
+    items: [["tt0087182", "Dune", 1984], ["tt1160419", "Dune", 2021], ["tt15239678", "Dune: Part Two", 2024], ["tt10466872", "Dune: Prophecy", 2024, "s"]],
+    chrono: ["tt10466872", "tt0087182", "tt1160419", "tt15239678"]
   }, {
-    id: "mi",
-    name: "Mission: Impossible",
-    ar: "المهمة المستحيلة",
-    items: [["tt0117060", "Mission: Impossible", 1996], ["tt0120755", "Mission: Impossible II", 2e3], ["tt0317919", "Mission: Impossible III", 2006], ["tt1229238", "Mission: Impossible - Ghost Protocol", 2011], ["tt2381249", "Mission: Impossible - Rogue Nation", 2015], ["tt4912910", "Mission: Impossible - Fallout", 2018], ["tt9603212", "Mission: Impossible - Dead Reckoning Part One", 2023], ["tt9603208", "Mission: Impossible - The Final Reckoning", 2025]]
-  }, {
-    id: "bond",
-    name: "James Bond 007",
-    ar: "جيمس بوند 007",
-    items: [["tt0055928", "Dr. No", 1962], ["tt0057076", "From Russia with Love", 1963], ["tt0058150", "Goldfinger", 1964], ["tt0059800", "Thunderball", 1965], ["tt0062512", "You Only Live Twice", 1967], ["tt0064757", "On Her Majesty's Secret Service", 1969], ["tt0066995", "Diamonds Are Forever", 1971], ["tt0070328", "Live and Let Die", 1973], ["tt0071807", "The Man with the Golden Gun", 1974], ["tt0076752", "The Spy Who Loved Me", 1977], ["tt0079574", "Moonraker", 1979], ["tt0082398", "For Your Eyes Only", 1981], ["tt0086034", "Octopussy", 1983], ["tt0090264", "A View to a Kill", 1985], ["tt0093428", "The Living Daylights", 1987], ["tt0097742", "Licence to Kill", 1989], ["tt0113189", "GoldenEye", 1995], ["tt0120347", "Tomorrow Never Dies", 1997], ["tt0143145", "The World Is Not Enough", 1999], ["tt0246460", "Die Another Day", 2002], ["tt0381061", "Casino Royale", 2006], ["tt0830515", "Quantum of Solace", 2008], ["tt1074638", "Skyfall", 2012], ["tt2379713", "Spectre", 2015], ["tt2382320", "No Time to Die", 2021]]
-  }, {
-    id: "bourne",
-    name: "Bourne",
-    ar: "بورن",
-    items: [["tt0258463", "The Bourne Identity", 2002], ["tt0372183", "The Bourne Supremacy", 2004], ["tt0440963", "The Bourne Ultimatum", 2007], ["tt1194173", "The Bourne Legacy", 2012], ["tt4196776", "Jason Bourne", 2016]]
+    id: "avatar-film",
+    cat: "scifi",
+    name: "Avatar (James Cameron)",
+    ar: "أفاتار (Avatar)",
+    items: [["tt0499549", "Avatar", 2009], ["tt1630029", "Avatar: The Way of Water", 2022], ["tt1757678", "Avatar: Fire and Ash", 2025]]
   }, {
     id: "matrix",
+    cat: "scifi",
     name: "The Matrix",
     ar: "المصفوفة (The Matrix)",
+    related: ["bladerunner", "johnwick"],
     items: [["tt0133093", "The Matrix", 1999], ["tt0234215", "The Matrix Reloaded", 2003], ["tt0242653", "The Matrix Revolutions", 2003], ["tt10838180", "The Matrix Resurrections", 2021]]
   }, {
-    id: "indy",
-    name: "Indiana Jones",
-    ar: "إنديانا جونز",
-    items: [["tt0082971", "Raiders of the Lost Ark", 1981], ["tt0087469", "Indiana Jones and the Temple of Doom", 1984], ["tt0097576", "Indiana Jones and the Last Crusade", 1989], ["tt0367882", "Indiana Jones and the Kingdom of the Crystal Skull", 2008], ["tt1462764", "Indiana Jones and the Dial of Destiny", 2023]],
-    chrono: ["tt0087469", "tt0082971", "tt0097576", "tt0367882", "tt1462764"]
-  }, {
     id: "jurassic",
+    cat: "scifi",
     name: "Jurassic Park & Jurassic World",
     ar: "الحديقة الجوراسية والعالم الجوراسي",
+    filters: [{
+      id: "all",
+      label: "Todos"
+    }, {
+      id: "jp",
+      label: "Jurassic Park (1–3)",
+      ids: ["tt0107290", "tt0119567", "tt0163025"]
+    }, {
+      id: "jw",
+      label: "Jurassic World",
+      ids: ["tt0369610", "tt4881806", "tt8041270", "tt31036941"]
+    }],
     items: [["tt0107290", "Jurassic Park", 1993], ["tt0119567", "The Lost World: Jurassic Park", 1997], ["tt0163025", "Jurassic Park III", 2001], ["tt0369610", "Jurassic World", 2015], ["tt4881806", "Jurassic World: Fallen Kingdom", 2018], ["tt8041270", "Jurassic World Dominion", 2022], ["tt31036941", "Jurassic World Rebirth", 2025]]
   }, {
     id: "alien",
+    cat: "scifi",
     name: "Alien",
     ar: "الفضائي (Alien)",
+    related: ["predator", "bladerunner"],
     items: [["tt0078748", "Alien", 1979], ["tt0090605", "Aliens", 1986], ["tt0103644", "Alien 3", 1992], ["tt0118583", "Alien Resurrection", 1997], ["tt1446714", "Prometheus", 2012], ["tt2316204", "Alien: Covenant", 2017], ["tt18412256", "Alien: Romulus", 2024]],
     chrono: ["tt1446714", "tt2316204", "tt0078748", "tt18412256", "tt0090605", "tt0103644", "tt0118583"]
   }, {
+    id: "predator",
+    cat: "scifi",
+    name: "Predator",
+    ar: "المفترس (Predator)",
+    related: ["alien"],
+    filters: [{
+      id: "all",
+      label: "Todos"
+    }, {
+      id: "main",
+      label: "Predador (sem AVP)",
+      excludeIds: ["tt0370263", "tt0758730"]
+    }, {
+      id: "avp",
+      label: "Alien vs. Predator",
+      ids: ["tt0370263", "tt0758730"]
+    }],
+    items: [["tt0093773", "Predator", 1987], ["tt0100403", "Predator 2", 1990], ["tt0370263", "Alien vs. Predator", 2004], ["tt0758730", "Aliens vs. Predator: Requiem", 2007], ["tt1424381", "Predators", 2010], ["tt3829266", "The Predator", 2018], ["tt11866324", "Prey", 2022]],
+    chrono: ["tt11866324", "tt0093773", "tt0100403", "tt0370263", "tt0758730", "tt1424381", "tt3829266"]
+  }, {
     id: "terminator",
+    cat: "scifi",
     name: "The Terminator",
     ar: "المدمّر (Terminator)",
     items: [["tt0088247", "The Terminator", 1984], ["tt0103064", "Terminator 2: Judgment Day", 1991], ["tt0181852", "Terminator 3: Rise of the Machines", 2003], ["tt0438488", "Terminator Salvation", 2009], ["tt1340138", "Terminator Genisys", 2015], ["tt6450804", "Terminator: Dark Fate", 2019]]
   }, {
-    id: "pirates",
-    name: "Pirates of the Caribbean",
-    ar: "قراصنة الكاريبي",
-    items: [["tt0325980", "Pirates of the Caribbean: The Curse of the Black Pearl", 2003], ["tt0383574", "Pirates of the Caribbean: Dead Man's Chest", 2006], ["tt0449088", "Pirates of the Caribbean: At World's End", 2007], ["tt1298650", "Pirates of the Caribbean: On Stranger Tides", 2011], ["tt1790809", "Pirates of the Caribbean: Dead Men Tell No Tales", 2017]]
-  }, {
     id: "apes",
+    cat: "scifi",
     name: "Planet of the Apes",
     ar: "كوكب القردة",
     items: [["tt1318514", "Rise of the Planet of the Apes", 2011], ["tt2103281", "Dawn of the Planet of the Apes", 2014], ["tt3450958", "War for the Planet of the Apes", 2017], ["tt11389872", "Kingdom of the Planet of the Apes", 2024]]
   }, {
-    id: "bttf",
-    name: "Back to the Future",
-    ar: "العودة إلى المستقبل",
-    items: [["tt0088763", "Back to the Future", 1985], ["tt0096874", "Back to the Future Part II", 1989], ["tt0099088", "Back to the Future Part III", 1990]]
-  }, {
-    id: "madmax",
-    name: "Mad Max",
-    ar: "ماد ماكس",
-    items: [["tt0079501", "Mad Max", 1979], ["tt0082694", "Mad Max 2: The Road Warrior", 1981], ["tt0089530", "Mad Max Beyond Thunderdome", 1985], ["tt1392190", "Mad Max: Fury Road", 2015], ["tt12037194", "Furiosa: A Mad Max Saga", 2024]],
-    chrono: ["tt0079501", "tt0082694", "tt0089530", "tt12037194", "tt1392190"]
-  }, {
-    id: "rocky",
-    name: "Rocky & Creed",
-    ar: "روكي وكريد",
-    items: [["tt0075148", "Rocky", 1976], ["tt0079817", "Rocky II", 1979], ["tt0084602", "Rocky III", 1982], ["tt0089927", "Rocky IV", 1985], ["tt0100507", "Rocky V", 1990], ["tt0479143", "Rocky Balboa", 2006], ["tt3076658", "Creed", 2015], ["tt6343314", "Creed II", 2018], ["tt11145118", "Creed III", 2023]]
-  }, {
-    id: "diehard",
-    name: "Die Hard",
-    ar: "داي هارد",
-    items: [["tt0095016", "Die Hard", 1988], ["tt0099423", "Die Hard 2", 1990], ["tt0112864", "Die Hard with a Vengeance", 1995], ["tt0337978", "Live Free or Die Hard", 2007], ["tt1606378", "A Good Day to Die Hard", 2013]]
-  }, {
-    id: "conjuring",
-    name: "The Conjuring Universe",
-    ar: "عالم الشعوذة (The Conjuring)",
-    items: [["tt1457767", "The Conjuring", 2013], ["tt3322940", "Annabelle", 2014], ["tt3065204", "The Conjuring 2", 2016], ["tt5140878", "Annabelle: Creation", 2017], ["tt5814060", "The Nun", 2018], ["tt4913966", "The Curse of La Llorona", 2019], ["tt8350360", "Annabelle Comes Home", 2019], ["tt7069210", "The Conjuring: The Devil Made Me Do It", 2021], ["tt10160976", "The Nun II", 2023], ["tt22898462", "The Conjuring: Last Rites", 2025]],
-    chrono: ["tt5814060", "tt10160976", "tt5140878", "tt3322940", "tt1457767", "tt4913966", "tt3065204", "tt8350360", "tt7069210", "tt22898462"]
-  }, {
-    id: "monsterverse",
-    name: "MonsterVerse (Godzilla & Kong)",
-    ar: "عالم الوحوش (غودزيلا وكونغ)",
-    items: [["tt0831387", "Godzilla", 2014], ["tt3731562", "Kong: Skull Island", 2017], ["tt3741700", "Godzilla: King of the Monsters", 2019], ["tt5034838", "Godzilla vs. Kong", 2021], ["tt17220216", "Monarch: Legacy of Monsters", 2023, "s"], ["tt14539740", "Godzilla x Kong: The New Empire", 2024]],
-    chrono: ["tt3731562", "tt0831387", "tt17220216", "tt3741700", "tt5034838", "tt14539740"]
-  }, {
     id: "transformers",
+    cat: "scifi",
     name: "Transformers",
     ar: "المتحولون (Transformers)",
     items: [["tt0418279", "Transformers", 2007], ["tt1055369", "Transformers: Revenge of the Fallen", 2009], ["tt1399103", "Transformers: Dark of the Moon", 2011], ["tt2109248", "Transformers: Age of Extinction", 2014], ["tt3371366", "Transformers: The Last Knight", 2017], ["tt4701182", "Bumblebee", 2018], ["tt5090568", "Transformers: Rise of the Beasts", 2023], ["tt8864596", "Transformers One", 2024]],
     chrono: ["tt8864596", "tt4701182", "tt5090568", "tt0418279", "tt1055369", "tt1399103", "tt2109248", "tt3371366"]
   }, {
-    id: "hungergames",
-    name: "The Hunger Games",
-    ar: "مباريات الجوع",
-    items: [["tt1392170", "The Hunger Games", 2012], ["tt1951264", "The Hunger Games: Catching Fire", 2013], ["tt1951265", "The Hunger Games: Mockingjay - Part 1", 2014], ["tt1951266", "The Hunger Games: Mockingjay - Part 2", 2015], ["tt10545296", "The Hunger Games: The Ballad of Songbirds & Snakes", 2023]],
-    chrono: ["tt10545296", "tt1392170", "tt1951264", "tt1951265", "tt1951266"]
+    id: "monsterverse",
+    cat: "scifi",
+    name: "MonsterVerse (Godzilla & Kong)",
+    ar: "عالم الوحوش (غودزيلا وكونغ)",
+    items: [["tt0831387", "Godzilla", 2014], ["tt3731562", "Kong: Skull Island", 2017], ["tt3741700", "Godzilla: King of the Monsters", 2019], ["tt5034838", "Godzilla vs. Kong", 2021], ["tt17220216", "Monarch: Legacy of Monsters", 2023, "s"], ["tt14539740", "Godzilla x Kong: The New Empire", 2024]],
+    chrono: ["tt3731562", "tt0831387", "tt17220216", "tt3741700", "tt5034838", "tt14539740"]
   }, {
-    id: "toystory",
-    cat: "cartoon",
-    name: "Toy Story",
-    ar: "حكاية لعبة",
-    items: [["tt0114709", "Toy Story", 1995], ["tt0120363", "Toy Story 2", 1999], ["tt0435761", "Toy Story 3", 2010], ["tt1979376", "Toy Story 4", 2019]]
+    id: "bttf",
+    cat: "scifi",
+    name: "Back to the Future",
+    ar: "العودة إلى المستقبل",
+    items: [["tt0088763", "Back to the Future", 1985], ["tt0096874", "Back to the Future Part II", 1989], ["tt0099088", "Back to the Future Part III", 1990]]
+  }, {
+    id: "pirates",
+    cat: "scifi",
+    name: "Pirates of the Caribbean",
+    ar: "قراصنة الكاريبي",
+    items: [["tt0325980", "Pirates of the Caribbean: The Curse of the Black Pearl", 2003], ["tt0383574", "Pirates of the Caribbean: Dead Man's Chest", 2006], ["tt0449088", "Pirates of the Caribbean: At World's End", 2007], ["tt1298650", "Pirates of the Caribbean: On Stranger Tides", 2011], ["tt1790809", "Pirates of the Caribbean: Dead Men Tell No Tales", 2017]]
+  }, {
+    id: "underworld",
+    cat: "scifi",
+    name: "Underworld",
+    ar: "العالم السفلي (Underworld)",
+    related: ["blade"],
+    items: [["tt0320691", "Underworld", 2003], ["tt0401855", "Underworld: Evolution", 2006], ["tt0834001", "Underworld: Rise of the Lycans", 2009], ["tt1496025", "Underworld: Awakening", 2012], ["tt3717252", "Underworld: Blood Wars", 2016]],
+    chrono: ["tt0834001", "tt0320691", "tt0401855", "tt1496025", "tt3717252"]
+  }, {
+    id: "mib",
+    cat: "scifi",
+    name: "Men in Black",
+    ar: "رجال ذوو بدلات سوداء (Men in Black)",
+    items: [["tt0119654", "Men in Black", 1997], ["tt0120912", "Men in Black II", 2002], ["tt1409024", "Men in Black 3", 2012], ["tt2283336", "Men in Black: International", 2019]]
+  }, {
+    id: "mummy",
+    cat: "scifi",
+    name: "The Mummy",
+    ar: "المومياء (The Mummy)",
+    related: ["indy"],
+    items: [["tt0120616", "The Mummy", 1999], ["tt0209163", "The Mummy Returns", 2001], ["tt0859163", "The Mummy: Tomb of the Dragon Emperor", 2008]]
   },
-  // ---------------- Anime ----------------
+  // ================ Action, Spy & Crime ================
   {
-    id: "fate",
-    name: "Fate (stay night, Zero, Heaven's Feel...)",
-    ar: "فيت (Fate): ستاي نايت وزيرو وهيفنز فيل",
-    items: [["tt0774809", "Fate/stay night", 2006, "s"], ["tt2051178", "Fate/Zero", 2011, "s"], ["tt3621796", "Fate/stay night [Unlimited Blade Works]", 2014, "s"], ["tt6424454", "Fate/Apocrypha", 2017, "s"], ["tt4054952", "Fate/stay night [Heaven's Feel] I. presage flower", 2017], ["tt8091892", "Fate/stay night [Heaven's Feel] II. lost butterfly", 2019], ["tt8092118", "Fate/stay night [Heaven's Feel] III. spring song", 2020]],
-    // Zero is the prequel (4th war); stay night / UBW / Heaven's Feel are the 5th war; Apocrypha is separate.
-    chrono: ["tt2051178", "tt0774809", "tt3621796", "tt4054952", "tt8091892", "tt8092118", "tt6424454"]
+    id: "bond",
+    cat: "action",
+    name: "James Bond 007",
+    ar: "جيمس بوند 007",
+    related: ["mi", "bourne", "kingsman"],
+    filters: [{
+      id: "all",
+      label: "Todos (25 filmes)"
+    }, {
+      id: "craig",
+      label: "Daniel Craig (2006–2021)",
+      ids: ["tt0381061", "tt0830515", "tt1074638", "tt2379713", "tt2382320"]
+    }, {
+      id: "brosnan",
+      label: "Pierce Brosnan (1995–2002)",
+      ids: ["tt0113189", "tt0120347", "tt0143145", "tt0246460"]
+    }, {
+      id: "dalton",
+      label: "Timothy Dalton (1987–1989)",
+      ids: ["tt0093428", "tt0097742"]
+    }, {
+      id: "moore",
+      label: "Roger Moore (1973–1985)",
+      ids: ["tt0070328", "tt0071807", "tt0076752", "tt0079574", "tt0082398", "tt0086034", "tt0090264"]
+    }, {
+      id: "connery",
+      label: "Sean Connery & Lazenby (1962–1971)",
+      ids: ["tt0055928", "tt0057076", "tt0058150", "tt0059800", "tt0062512", "tt0064757", "tt0066995"]
+    }],
+    items: [["tt0055928", "Dr. No", 1962], ["tt0057076", "From Russia with Love", 1963], ["tt0058150", "Goldfinger", 1964], ["tt0059800", "Thunderball", 1965], ["tt0062512", "You Only Live Twice", 1967], ["tt0064757", "On Her Majesty's Secret Service", 1969], ["tt0066995", "Diamonds Are Forever", 1971], ["tt0070328", "Live and Let Die", 1973], ["tt0071807", "The Man with the Golden Gun", 1974], ["tt0076752", "The Spy Who Loved Me", 1977], ["tt0079574", "Moonraker", 1979], ["tt0082398", "For Your Eyes Only", 1981], ["tt0086034", "Octopussy", 1983], ["tt0090264", "A View to a Kill", 1985], ["tt0093428", "The Living Daylights", 1987], ["tt0097742", "Licence to Kill", 1989], ["tt0113189", "GoldenEye", 1995], ["tt0120347", "Tomorrow Never Dies", 1997], ["tt0143145", "The World Is Not Enough", 1999], ["tt0246460", "Die Another Day", 2002], ["tt0381061", "Casino Royale", 2006], ["tt0830515", "Quantum of Solace", 2008], ["tt1074638", "Skyfall", 2012], ["tt2379713", "Spectre", 2015], ["tt2382320", "No Time to Die", 2021]]
   }, {
-    id: "evangelion",
-    name: "Evangelion",
-    ar: "إيفانجيليون (Evangelion)",
-    items: [["tt0112159", "Neon Genesis Evangelion", 1995, "s"], ["tt0169880", "Neon Genesis Evangelion: Death & Rebirth", 1997], ["tt0169858", "Neon Genesis Evangelion: The End of Evangelion", 1997], ["tt0923811", "Evangelion: 1.0 You Are (Not) Alone", 2007], ["tt0860906", "Evangelion: 2.0 You Can (Not) Advance", 2009], ["tt0860907", "Evangelion: 3.0 You Can (Not) Redo", 2012], ["tt2458948", "Evangelion: 3.0+1.0 Thrice Upon a Time", 2021]]
+    id: "johnwick",
+    cat: "action",
+    name: "John Wick",
+    ar: "جون ويك (John Wick)",
+    related: ["equalizer", "taken", "matrix"],
+    items: [["tt2911666", "John Wick", 2014], ["tt4425200", "John Wick: Chapter 2", 2017], ["tt6146586", "John Wick: Chapter 3 - Parabellum", 2019], ["tt10366206", "John Wick: Chapter 4", 2023], ["tt6486762", "The Continental", 2023, "s"], ["tt7181546", "Ballerina", 2025]],
+    chrono: ["tt6486762", "tt2911666", "tt4425200", "tt6146586", "tt7181546", "tt10366206"]
   }, {
-    id: "gundam-uc",
-    name: "Gundam - Universal Century",
-    ar: "جاندام: التقويم العالمي (Universal Century)",
-    items: [["tt0159172", "Mobile Suit Gundam", 1979, "s"], ["tt0159186", "Mobile Suit Zeta Gundam", 1985, "s"], ["tt0159184", "Mobile Suit Gundam ZZ", 1986, "s"], ["tt0095262", "Mobile Suit Gundam: Char's Counterattack", 1988], ["tt0097661", "Mobile Suit Gundam 0080: War in the Pocket", 1989, "s"], ["tt0159567", "Mobile Suit Gundam 0083: Stardust Memory", 1991, "s"], ["tt0159568", "Mobile Suit Gundam F91", 1991], ["tt0159185", "Mobile Suit Victory Gundam", 1993, "s"], ["tt1587790", "Mobile Suit Gundam Unicorn", 2010, "s"], ["tt12899130", "Mobile Suit Gundam: The Origin - Advent of the Red Comet", 2019, "s"], ["tt13288678", "Mobile Suit Gundam: Hathaway", 2021]],
-    // By the year inside the story (UC 0068 → 0153).
-    chrono: ["tt12899130", "tt0159172", "tt0097661", "tt0159567", "tt0159186", "tt0159184", "tt0095262", "tt1587790", "tt13288678", "tt0159568", "tt0159185"]
+    id: "mi",
+    cat: "action",
+    name: "Mission: Impossible",
+    ar: "المهمة المستحيلة (Mission: Impossible)",
+    related: ["bond", "bourne", "topgun"],
+    items: [["tt0117060", "Mission: Impossible", 1996], ["tt0120755", "Mission: Impossible II", 2e3], ["tt0317919", "Mission: Impossible III", 2006], ["tt1229238", "Mission: Impossible - Ghost Protocol", 2011], ["tt2381249", "Mission: Impossible - Rogue Nation", 2015], ["tt4912910", "Mission: Impossible - Fallout", 2018], ["tt9603212", "Mission: Impossible - Dead Reckoning Part One", 2023], ["tt9603208", "Mission: Impossible - The Final Reckoning", 2025]]
   }, {
-    id: "gundam-alt",
-    name: "Gundam - Other universes",
-    ar: "جاندام: الأكوان الأخرى (Wing وSEED وغيرها)",
-    items: [["tt0159182", "Mobile Fighter G Gundam", 1994, "s"], ["tt0159193", "Mobile Suit Gundam Wing", 1995, "s"], ["tt0159183", "After War Gundam X", 1996, "s"], ["tt0260191", "Gundam Wing: The Movie - Endless Waltz", 1998], ["tt0189318", "Turn A Gundam", 1999, "s"], ["tt0374407", "Mobile Suit Gundam SEED", 2002, "s"], ["tt1134000", "Mobile Suit Gundam 00", 2007, "s"], ["tt5344382", "Mobile Suit Gundam: Iron-Blooded Orphans", 2015, "s"], ["tt15433166", "Mobile Suit Gundam: The Witch from Mercury", 2022, "s"]]
+    id: "fast",
+    cat: "action",
+    name: "Fast & Furious",
+    ar: "السرعة والغضب (Fast & Furious)",
+    items: [["tt0232500", "The Fast and the Furious", 2001], ["tt0322259", "2 Fast 2 Furious", 2003], ["tt0463985", "The Fast and the Furious: Tokyo Drift", 2006], ["tt1013752", "Fast & Furious", 2009], ["tt1596343", "Fast Five", 2011], ["tt1905041", "Fast & Furious 6", 2013], ["tt2820852", "Furious 7", 2015], ["tt4630562", "The Fate of the Furious", 2017], ["tt6806448", "Fast & Furious Presents: Hobbs & Shaw", 2019], ["tt5433138", "F9", 2021], ["tt5433140", "Fast X", 2023]],
+    chrono: ["tt0232500", "tt0322259", "tt1013752", "tt1596343", "tt1905041", "tt0463985", "tt2820852", "tt4630562", "tt6806448", "tt5433138", "tt5433140"]
   }, {
-    id: "macross",
-    name: "Macross",
-    ar: "ماكروس (Macross)",
-    items: [["tt0142183", "Super Dimension Fortress Macross", 1982, "s"], ["tt0087660", "Macross: Do You Remember Love?", 1984], ["tt0110426", "Macross Plus", 1994, "s"], ["tt0156220", "Macross 7", 1994, "s"], ["tt0353685", "Macross Zero", 2002, "s"], ["tt1216150", "Macross Frontier", 2008, "s"], ["tt5827092", "Macross Delta", 2015, "s"]],
-    chrono: ["tt0353685", "tt0142183", "tt0087660", "tt0110426", "tt0156220", "tt1216150", "tt5827092"]
+    id: "bourne",
+    cat: "action",
+    name: "Bourne",
+    ar: "بورن (Bourne)",
+    related: ["bond", "mi"],
+    items: [["tt0258463", "The Bourne Identity", 2002], ["tt0372183", "The Bourne Supremacy", 2004], ["tt0440963", "The Bourne Ultimatum", 2007], ["tt1194173", "The Bourne Legacy", 2012], ["tt4196776", "Jason Bourne", 2016]]
   }, {
-    id: "monogatari",
-    name: "Monogatari Series",
-    ar: "سلسلة مونوغاتاري (Monogatari)",
-    items: [["tt1480925", "Bakemonogatari", 2009, "s"], ["tt2178501", "Nisemonogatari", 2012, "s"], ["tt2575678", "Nekomonogatari (Kuro)", 2012, "s"], ["tt2922300", "Monogatari Series: Second Season", 2013, "s"], ["tt3621678", "Hanamonogatari", 2014, "s"], ["tt4213580", "Tsukimonogatari", 2014, "s"], ["tt5274556", "Owarimonogatari", 2015, "s"], ["tt3138698", "Kizumonogatari Part 1: Tekketsu", 2016], ["tt5084196", "Kizumonogatari Part 2: Nekketsu", 2016], ["tt5483932", "Koyomimonogatari", 2016, "s"], ["tt5084198", "Kizumonogatari Part 3: Reiketsu", 2017], ["tt9266104", "Zoku Owarimonogatari", 2018], ["tt30971467", "Monogatari Series: Off & Monster Season", 2024, "s"]],
-    // The order most fans recommend for the story's own timeline.
-    chrono: ["tt3138698", "tt5084196", "tt5084198", "tt2575678", "tt1480925", "tt2178501", "tt2922300", "tt4213580", "tt3621678", "tt5274556", "tt5483932", "tt9266104", "tt30971467"]
+    id: "indy",
+    cat: "action",
+    name: "Indiana Jones",
+    ar: "إنديانا جونز",
+    related: ["mummy", "pirates"],
+    items: [["tt0082971", "Raiders of the Lost Ark", 1981], ["tt0087469", "Indiana Jones and the Temple of Doom", 1984], ["tt0097576", "Indiana Jones and the Last Crusade", 1989], ["tt0367882", "Indiana Jones and the Kingdom of the Crystal Skull", 2008], ["tt1462764", "Indiana Jones and the Dial of Destiny", 2023]],
+    chrono: ["tt0087469", "tt0082971", "tt0097576", "tt0367882", "tt1462764"]
   }, {
-    id: "madoka",
-    name: "Puella Magi Madoka Magica",
-    ar: "مادوكا ماجيكا",
-    items: [["tt1773185", "Puella Magi Madoka Magica", 2011, "s"], ["tt2205948", "Puella Magi Madoka Magica the Movie Part 1: Beginnings", 2012], ["tt2194724", "Puella Magi Madoka Magica the Movie Part 2: Eternal", 2012], ["tt2457282", "Puella Magi Madoka Magica the Movie Part III: The Rebellion Story", 2013]]
+    id: "madmax",
+    cat: "action",
+    name: "Mad Max",
+    ar: "ماد ماكس (Mad Max)",
+    items: [["tt0079501", "Mad Max", 1979], ["tt0082694", "Mad Max 2: The Road Warrior", 1981], ["tt0089530", "Mad Max Beyond Thunderdome", 1985], ["tt1392190", "Mad Max: Fury Road", 2015], ["tt12037194", "Furiosa: A Mad Max Saga", 2024]],
+    chrono: ["tt0079501", "tt0082694", "tt0089530", "tt12037194", "tt1392190"]
   }, {
-    id: "gits",
-    name: "Ghost in the Shell",
-    ar: "شبح في القوقعة (Ghost in the Shell)",
-    items: [["tt0113568", "Ghost in the Shell", 1995], ["tt0346314", "Ghost in the Shell: Stand Alone Complex", 2002, "s"], ["tt0347246", "Ghost in the Shell 2: Innocence", 2004], ["tt4337072", "Ghost in the Shell: The New Movie", 2015], ["tt9466298", "Ghost in the Shell: SAC_2045", 2020, "s"]]
+    id: "rocky",
+    cat: "action",
+    name: "Rocky & Creed",
+    ar: "روكي وكريد",
+    filters: [{
+      id: "all",
+      label: "Todos"
+    }, {
+      id: "rocky",
+      label: "Rocky (1–6)",
+      ids: ["tt0075148", "tt0079817", "tt0084602", "tt0089927", "tt0100507", "tt0479143"]
+    }, {
+      id: "creed",
+      label: "Creed (1–3)",
+      ids: ["tt3076658", "tt6343314", "tt11145118"]
+    }],
+    items: [["tt0075148", "Rocky", 1976], ["tt0079817", "Rocky II", 1979], ["tt0084602", "Rocky III", 1982], ["tt0089927", "Rocky IV", 1985], ["tt0100507", "Rocky V", 1990], ["tt0479143", "Rocky Balboa", 2006], ["tt3076658", "Creed", 2015], ["tt6343314", "Creed II", 2018], ["tt11145118", "Creed III", 2023]]
+  }, {
+    id: "diehard",
+    cat: "action",
+    name: "Die Hard",
+    ar: "داي هارد (Die Hard)",
+    items: [["tt0095016", "Die Hard", 1988], ["tt0099423", "Die Hard 2", 1990], ["tt0112864", "Die Hard with a Vengeance", 1995], ["tt0337978", "Live Free or Die Hard", 2007], ["tt1606378", "A Good Day to Die Hard", 2013]]
+  }, {
+    id: "rambo",
+    cat: "action",
+    name: "Rambo",
+    ar: "رامبو (Rambo)",
+    related: ["rocky", "diehard"],
+    items: [["tt0083944", "First Blood", 1982], ["tt0089880", "Rambo: First Blood Part II", 1985], ["tt0095956", "Rambo III", 1988], ["tt0462499", "Rambo", 2008], ["tt1206885", "Rambo: Last Blood", 2019]]
+  }, {
+    id: "kingsman",
+    cat: "action",
+    name: "Kingsman",
+    ar: "كينغزمان (Kingsman)",
+    related: ["bond", "mi"],
+    items: [["tt2802144", "Kingsman: The Secret Service", 2014], ["tt4649466", "Kingsman: The Golden Circle", 2017], ["tt6856242", "The King's Man", 2021]],
+    chrono: ["tt6856242", "tt2802144", "tt4649466"]
+  }, {
+    id: "badboys",
+    cat: "action",
+    name: "Bad Boys",
+    ar: "فتيان أشقياء (Bad Boys)",
+    related: ["rushhour"],
+    items: [["tt0112442", "Bad Boys", 1995], ["tt0172156", "Bad Boys II", 2003], ["tt1502397", "Bad Boys for Life", 2020], ["tt4919268", "Bad Boys: Ride or Die", 2024]]
+  }, {
+    id: "rushhour",
+    cat: "action",
+    name: "Rush Hour",
+    ar: "ساعة الذروة (Rush Hour)",
+    related: ["badboys"],
+    items: [["tt0120812", "Rush Hour", 1998], ["tt0266915", "Rush Hour 2", 2001], ["tt0293564", "Rush Hour 3", 2007]]
+  }, {
+    id: "equalizer",
+    cat: "action",
+    name: "The Equalizer",
+    ar: "المعادل (The Equalizer)",
+    related: ["johnwick", "taken"],
+    items: [["tt0455944", "The Equalizer", 2014], ["tt3766354", "The Equalizer 2", 2018], ["tt17024450", "The Equalizer 3", 2023]]
+  }, {
+    id: "taken",
+    cat: "action",
+    name: "Taken",
+    ar: "المختطف (Taken)",
+    related: ["equalizer", "johnwick"],
+    items: [["tt0936501", "Taken", 2008], ["tt1397280", "Taken 2", 2012], ["tt2446042", "Taken 3", 2014]]
+  }, {
+    id: "topgun",
+    cat: "action",
+    name: "Top Gun",
+    ar: "توب غان (Top Gun)",
+    related: ["mi"],
+    items: [["tt0092099", "Top Gun", 1986], ["tt1745960", "Top Gun: Maverick", 2022]]
+  }, {
+    id: "gladiator",
+    cat: "action",
+    name: "Gladiator",
+    ar: "المجالد (Gladiator)",
+    items: [["tt0172495", "Gladiator", 2e3], ["tt9218128", "Gladiator II", 2024]]
+  }, {
+    id: "oceans",
+    cat: "action",
+    name: "Ocean's",
+    ar: "أوشن (Ocean's)",
+    items: [["tt0240772", "Ocean's Eleven", 2001], ["tt0349903", "Ocean's Twelve", 2004], ["tt0496806", "Ocean's Thirteen", 2007], ["tt5164214", "Ocean's Eight", 2018]]
+  }, {
+    id: "godfather",
+    cat: "action",
+    name: "The Godfather",
+    ar: "العراب (The Godfather)",
+    items: [["tt0068646", "The Godfather", 1972], ["tt0071562", "The Godfather Part II", 1974], ["tt0099674", "The Godfather Part III", 1990]]
+  }, {
+    id: "dollars",
+    cat: "action",
+    name: "The Dollars Trilogy",
+    ar: "ثلاثية الدولار (حفنة من الدولارات)",
+    items: [["tt0058461", "A Fistful of Dollars", 1964], ["tt0059578", "For a Few Dollars More", 1965], ["tt0060196", "The Good, the Bad and the Ugly", 1966]],
+    chrono: ["tt0060196", "tt0058461", "tt0059578"]
   },
-  // ---------- Series universes ----------
+  // ================ Horror & Thriller ================
+  {
+    id: "conjuring",
+    cat: "horror",
+    name: "The Conjuring Universe",
+    ar: "عالم الشعوذة (The Conjuring)",
+    related: ["insidious"],
+    filters: [{
+      id: "all",
+      label: "Todos"
+    }, {
+      id: "main",
+      label: "Invocação do Mal",
+      ids: ["tt1457767", "tt3065204", "tt7069210", "tt22898462"]
+    }, {
+      id: "annabelle",
+      label: "Annabelle",
+      ids: ["tt3322940", "tt5140878", "tt8350360"]
+    }, {
+      id: "nun",
+      label: "A Freira",
+      ids: ["tt5814060", "tt10160976"]
+    }],
+    items: [["tt1457767", "The Conjuring", 2013], ["tt3322940", "Annabelle", 2014], ["tt3065204", "The Conjuring 2", 2016], ["tt5140878", "Annabelle: Creation", 2017], ["tt5814060", "The Nun", 2018], ["tt4913966", "The Curse of La Llorona", 2019], ["tt8350360", "Annabelle Comes Home", 2019], ["tt7069210", "The Conjuring: The Devil Made Me Do It", 2021], ["tt10160976", "The Nun II", 2023], ["tt22898462", "The Conjuring: Last Rites", 2025]],
+    chrono: ["tt5814060", "tt10160976", "tt5140878", "tt3322940", "tt1457767", "tt4913966", "tt3065204", "tt8350360", "tt7069210", "tt22898462"]
+  }, {
+    id: "saw",
+    cat: "horror",
+    name: "Saw",
+    ar: "سو (Saw)",
+    items: [["tt0387564", "Saw", 2004], ["tt0432348", "Saw II", 2005], ["tt0489270", "Saw III", 2006], ["tt0890870", "Saw IV", 2007], ["tt1132626", "Saw V", 2008], ["tt1233227", "Saw VI", 2009], ["tt1477076", "Saw 3D", 2010], ["tt3348730", "Jigsaw", 2017], ["tt10342730", "Spiral", 2021], ["tt21807222", "Saw X", 2023]],
+    chrono: ["tt0387564", "tt21807222", "tt0432348", "tt0489270", "tt0890870", "tt1132626", "tt1233227", "tt1477076", "tt3348730", "tt10342730"]
+  }, {
+    id: "scream",
+    cat: "horror",
+    name: "Scream",
+    ar: "الصرخة (Scream)",
+    items: [["tt0117571", "Scream", 1996], ["tt0120082", "Scream 2", 1997], ["tt0134084", "Scream 3", 2e3], ["tt1262416", "Scream 4", 2011], ["tt11245972", "Scream", 2022], ["tt17663992", "Scream VI", 2023]]
+  }, {
+    id: "quietplace",
+    cat: "horror",
+    name: "A Quiet Place",
+    ar: "مكان هادئ (A Quiet Place)",
+    items: [["tt6644200", "A Quiet Place", 2018], ["tt8332922", "A Quiet Place Part II", 2020], ["tt13433802", "A Quiet Place: Day One", 2024]],
+    chrono: ["tt13433802", "tt6644200", "tt8332922"]
+  }, {
+    id: "insidious",
+    cat: "horror",
+    name: "Insidious",
+    ar: "غادر (Insidious)",
+    related: ["conjuring"],
+    items: [["tt1591095", "Insidious", 2010], ["tt2226417", "Insidious: Chapter 2", 2013], ["tt3195644", "Insidious: Chapter 3", 2015], ["tt5726086", "Insidious: The Last Key", 2018], ["tt13405778", "Insidious: The Red Door", 2023]],
+    chrono: ["tt3195644", "tt5726086", "tt1591095", "tt2226417", "tt13405778"]
+  }, {
+    id: "residentevil",
+    cat: "horror",
+    name: "Resident Evil",
+    ar: "ريزدنت إيفل (Resident Evil)",
+    items: [["tt0120804", "Resident Evil", 2002], ["tt0318627", "Resident Evil: Apocalypse", 2004], ["tt0432021", "Resident Evil: Extinction", 2007], ["tt1220634", "Resident Evil: Afterlife", 2010], ["tt1855325", "Resident Evil: Retribution", 2012], ["tt2592614", "Resident Evil: The Final Chapter", 2016], ["tt6920084", "Resident Evil: Welcome to Raccoon City", 2021]]
+  }, {
+    id: "finaldest",
+    cat: "horror",
+    name: "Final Destination",
+    ar: "الوجهة النهائية (Final Destination)",
+    items: [["tt0195714", "Final Destination", 2e3], ["tt0309593", "Final Destination 2", 2003], ["tt0414982", "Final Destination 3", 2006], ["tt1144884", "The Final Destination", 2009], ["tt1622979", "Final Destination 5", 2011], ["tt9619824", "Final Destination: Bloodlines", 2025]],
+    chrono: ["tt1622979", "tt0195714", "tt0309593", "tt0414982", "tt1144884", "tt9619824"]
+  }, {
+    id: "purge",
+    cat: "horror",
+    name: "The Purge",
+    ar: "التطهير (The Purge)",
+    items: [["tt2184339", "The Purge", 2013], ["tt2975578", "The Purge: Anarchy", 2014], ["tt4094724", "The Purge: Election Year", 2016], ["tt6133466", "The First Purge", 2018], ["tt10327252", "The Forever Purge", 2021]],
+    chrono: ["tt6133466", "tt2184339", "tt2975578", "tt4094724", "tt10327252"]
+  },
+  // ================ Series Universes ================
   {
     id: "breakingbad",
     cat: "series",
-    name: "Breaking Bad universe",
+    name: "Breaking Bad Universe",
     ar: "عالم بريكنج باد (Breaking Bad)",
     items: [["tt0903747", "Breaking Bad", 2008, "s"], ["tt3032476", "Better Call Saul", 2015, "s"], ["tt9243946", "El Camino: A Breaking Bad Movie", 2019]],
     chrono: ["tt3032476", "tt0903747", "tt9243946"]
   }, {
     id: "got",
     cat: "series",
-    name: "Game of Thrones universe",
+    name: "Game of Thrones Universe",
     ar: "عالم صراع العروش (Game of Thrones)",
     items: [["tt0944947", "Game of Thrones", 2011, "s"], ["tt11198330", "House of the Dragon", 2022, "s"], ["tt27497448", "A Knight of the Seven Kingdoms", 2026, "s"]],
     chrono: ["tt11198330", "tt27497448", "tt0944947"]
   }, {
     id: "walkingdead",
     cat: "series",
-    name: "The Walking Dead universe",
+    name: "The Walking Dead Universe",
     ar: "عالم الموتى السائرون (The Walking Dead)",
     items: [["tt1520211", "The Walking Dead", 2010, "s"], ["tt3743822", "Fear the Walking Dead", 2015, "s"], ["tt10148174", "The Walking Dead: World Beyond", 2020, "s"], ["tt15669534", "Tales of the Walking Dead", 2022, "s"], ["tt18546730", "The Walking Dead: Dead City", 2023, "s"], ["tt13062500", "The Walking Dead: Daryl Dixon", 2023, "s"], ["tt9859436", "The Walking Dead: The Ones Who Live", 2024, "s"]]
   }, {
     id: "yellowstone",
     cat: "series",
-    name: "Yellowstone universe",
+    name: "Yellowstone Universe",
     ar: "عالم يلوستون (Yellowstone)",
     items: [["tt4236770", "Yellowstone", 2018, "s"], ["tt13991232", "1883", 2021, "s"], ["tt18335752", "1923", 2022, "s"]],
     chrono: ["tt13991232", "tt18335752", "tt4236770"]
   }, {
     id: "theboys",
     cat: "series",
-    name: "The Boys universe",
+    name: "The Boys Universe",
     ar: "عالم ذا بويز (The Boys)",
     items: [["tt1190634", "The Boys", 2019, "s"], ["tt16350094", "The Boys Presents: Diabolical", 2022, "s"], ["tt13159924", "Gen V", 2023, "s"]]
   }, {
@@ -27953,39 +28506,77 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     items: [["tt0773262", "Dexter", 2006, "s"], ["tt14164730", "Dexter: New Blood", 2021, "s"], ["tt32252772", "Dexter: Original Sin", 2024, "s"], ["tt33043892", "Dexter: Resurrection", 2025, "s"]],
     chrono: ["tt32252772", "tt0773262", "tt14164730", "tt33043892"]
   }, {
-    id: "marvel-netflix",
-    cat: "series",
-    name: "Marvel Defenders saga",
-    ar: "مسلسلات مارفل المدافعون (Defenders)",
-    items: [["tt3322312", "Daredevil", 2015, "s"], ["tt2357547", "Jessica Jones", 2015, "s"], ["tt3322314", "Luke Cage", 2016, "s"], ["tt3322310", "Iron Fist", 2017, "s"], ["tt4230076", "The Defenders", 2017, "s"], ["tt5675620", "The Punisher", 2017, "s"], ["tt18923754", "Daredevil: Born Again", 2025, "s"]]
-  }, {
-    id: "arrowverse",
-    cat: "series",
-    name: "Arrowverse",
-    ar: "عالم آرو (Arrowverse)",
-    items: [["tt2193021", "Arrow", 2012, "s"], ["tt3107288", "The Flash", 2014, "s"], ["tt4016454", "Supergirl", 2015, "s"], ["tt4532368", "DC's Legends of Tomorrow", 2016, "s"], ["tt6045840", "Black Lightning", 2018, "s"], ["tt8712204", "Batwoman", 2019, "s"]]
-  }, {
     id: "startrek-tv",
     cat: "series",
     name: "Star Trek (series)",
     ar: "ستار تريك المسلسلات (Star Trek)",
+    related: ["starwars"],
     items: [["tt0060028", "Star Trek: The Original Series", 1966, "s"], ["tt0092455", "Star Trek: The Next Generation", 1987, "s"], ["tt0106145", "Star Trek: Deep Space Nine", 1993, "s"], ["tt0112178", "Star Trek: Voyager", 1995, "s"], ["tt0244365", "Star Trek: Enterprise", 2001, "s"], ["tt5171438", "Star Trek: Discovery", 2017, "s"], ["tt8806524", "Star Trek: Picard", 2020, "s"], ["tt12327578", "Star Trek: Strange New Worlds", 2022, "s"]],
     chrono: ["tt0244365", "tt5171438", "tt12327578", "tt0060028", "tt0092455", "tt0106145", "tt0112178", "tt8806524"]
-  }, {
-    id: "xmen-cartoon",
+  },
+  // ================ Animation & Family ================
+  {
+    id: "toystory",
     cat: "cartoon",
-    name: "X-Men (animated)",
-    ar: "إكس-مين الكرتون (X-Men Animated)",
-    related: ["xmen", "mcu"],
-    items: [["tt0103584", "X-Men: The Animated Series", 1992, "s"], ["tt0247827", "X-Men: Evolution", 2e3, "s"], ["tt0772145", "Wolverine and the X-Men", 2008, "s"], ["tt2070571", "X-Men", 2011, "s"], ["tt16026746", "X-Men '97", 2024, "s"]],
-    chrono: ["tt0103584", "tt16026746", "tt0247827", "tt0772145", "tt2070571"]
+    name: "Toy Story",
+    ar: "حكاية لعبة (Toy Story)",
+    items: [["tt0114709", "Toy Story", 1995], ["tt0120363", "Toy Story 2", 1999], ["tt0435761", "Toy Story 3", 2010], ["tt1979376", "Toy Story 4", 2019]]
   }, {
-    id: "dcau",
+    id: "shrek",
     cat: "cartoon",
-    name: "DC Animated Universe",
-    ar: "عالم DC الكرتوني (DCAU)",
-    related: ["dceu", "batman", "darkknight"],
-    items: [["tt0103359", "Batman: The Animated Series", 1992, "s"], ["tt0106364", "Batman: Mask of the Phantasm", 1993], ["tt0115378", "Superman: The Animated Series", 1996, "s"], ["tt0147746", "Batman Beyond", 1999, "s"], ["tt0275137", "Justice League", 2001, "s"], ["tt6025022", "Justice League Unlimited", 2004, "s"]]
+    name: "Shrek & Puss in Boots",
+    ar: "شريك والقط ذو الحذاء",
+    filters: [{
+      id: "all",
+      label: "Todos"
+    }, {
+      id: "shrek",
+      label: "Shrek (1–4)",
+      ids: ["tt0126029", "tt0298148", "tt0413267", "tt0892791"]
+    }, {
+      id: "puss",
+      label: "Gato de Botas",
+      ids: ["tt0448694", "tt3915174"]
+    }],
+    items: [["tt0126029", "Shrek", 2001], ["tt0298148", "Shrek 2", 2004], ["tt0413267", "Shrek the Third", 2007], ["tt0892791", "Shrek Forever After", 2010], ["tt0448694", "Puss in Boots", 2011], ["tt3915174", "Puss in Boots: The Last Wish", 2022]],
+    chrono: ["tt0448694", "tt0126029", "tt0298148", "tt0413267", "tt0892791", "tt3915174"]
+  }, {
+    id: "kungfupanda",
+    cat: "cartoon",
+    name: "Kung Fu Panda",
+    ar: "كونغ فو باندا",
+    items: [["tt0441773", "Kung Fu Panda", 2008], ["tt1302011", "Kung Fu Panda 2", 2011], ["tt2267968", "Kung Fu Panda 3", 2016], ["tt21692408", "Kung Fu Panda 4", 2024]]
+  }, {
+    id: "httyd",
+    cat: "cartoon",
+    name: "How to Train Your Dragon",
+    ar: "كيف تروض تنينك",
+    items: [["tt0892769", "How to Train Your Dragon", 2010], ["tt1646971", "How to Train Your Dragon 2", 2014], ["tt2386490", "How to Train Your Dragon: The Hidden World", 2019]]
+  }, {
+    id: "despicableme",
+    cat: "cartoon",
+    name: "Despicable Me & Minions",
+    ar: "أنا الحقير والمينيونز",
+    items: [["tt1323594", "Despicable Me", 2010], ["tt1690953", "Despicable Me 2", 2013], ["tt2293640", "Minions", 2015], ["tt3469046", "Despicable Me 3", 2017], ["tt5113044", "Minions: The Rise of Gru", 2022], ["tt7510222", "Despicable Me 4", 2024]],
+    chrono: ["tt2293640", "tt5113044", "tt1323594", "tt1690953", "tt3469046", "tt7510222"]
+  }, {
+    id: "iceage",
+    cat: "cartoon",
+    name: "Ice Age",
+    ar: "العصر الجليدي (Ice Age)",
+    items: [["tt0268380", "Ice Age", 2002], ["tt0438097", "Ice Age: The Meltdown", 2006], ["tt1080016", "Ice Age: Dawn of the Dinosaurs", 2009], ["tt1667889", "Ice Age: Continental Drift", 2012], ["tt3416828", "Ice Age: Collision Course", 2016]]
+  }, {
+    id: "cars",
+    cat: "cartoon",
+    name: "Cars",
+    ar: "سيارات (Cars)",
+    items: [["tt0317219", "Cars", 2006], ["tt1216475", "Cars 2", 2011], ["tt3606752", "Cars 3", 2017]]
+  }, {
+    id: "incredibles",
+    cat: "cartoon",
+    name: "The Incredibles",
+    ar: "أبطال خارقون (The Incredibles)",
+    items: [["tt0317705", "The Incredibles", 2004], ["tt3606756", "Incredibles 2", 2018]]
   }, {
     id: "avatar",
     cat: "cartoon",
@@ -27999,7 +28590,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     ar: "ستار وورز الكرتونية",
     related: ["starwars"],
     items: [["tt1185834", "Star Wars: The Clone Wars", 2008], ["tt0458290", "Star Wars: The Clone Wars", 2008, "s"], ["tt2930604", "Star Wars Rebels", 2014, "s"], ["tt8336340", "Star Wars: Resistance", 2018, "s"], ["tt12708542", "Star Wars: The Bad Batch", 2021, "s"], ["tt13622982", "Star Wars: Visions", 2021, "s"], ["tt20723374", "Star Wars: Tales of the Jedi", 2022, "s"], ["tt32019314", "Star Wars: Tales of the Empire", 2024, "s"]]
-  }, {
+  },
+  // ================ Anime ================
+  {
     id: "dragonball",
     cat: "anime",
     name: "Dragon Ball",
@@ -28011,6 +28604,71 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     name: "Naruto",
     ar: "ناروتو (Naruto)",
     items: [["tt0409591", "Naruto", 2002, "s"], ["tt0988824", "Naruto Shippuden", 2007, "s"], ["tt6342474", "Boruto: Naruto Next Generations", 2017, "s"]]
+  }, {
+    id: "jjk",
+    cat: "anime",
+    name: "Jujutsu Kaisen",
+    ar: "جوجوتسو كايسن (Jujutsu Kaisen)",
+    items: [["tt12343534", "Jujutsu Kaisen", 2020, "s"], ["tt14331144", "Jujutsu Kaisen 0", 2021]],
+    chrono: ["tt14331144", "tt12343534"]
+  }, {
+    id: "demonslayer",
+    cat: "anime",
+    name: "Demon Slayer",
+    ar: "قاتل الشياطين (Demon Slayer)",
+    items: [["tt9335498", "Demon Slayer: Kimetsu no Yaiba", 2019, "s"], ["tt11032374", "Demon Slayer: Kimetsu no Yaiba - The Movie: Mugen Train", 2020]]
+  }, {
+    id: "fate",
+    cat: "anime",
+    name: "Fate (stay night, Zero, Heaven's Feel...)",
+    ar: "فيت (Fate): ستاي نايت وزيرو وهيفنز فيل",
+    items: [["tt0774809", "Fate/stay night", 2006, "s"], ["tt2051178", "Fate/Zero", 2011, "s"], ["tt3621796", "Fate/stay night [Unlimited Blade Works]", 2014, "s"], ["tt6424454", "Fate/Apocrypha", 2017, "s"], ["tt4054952", "Fate/stay night [Heaven's Feel] I. presage flower", 2017], ["tt8091892", "Fate/stay night [Heaven's Feel] II. lost butterfly", 2019], ["tt8092118", "Fate/stay night [Heaven's Feel] III. spring song", 2020]],
+    chrono: ["tt2051178", "tt0774809", "tt3621796", "tt4054952", "tt8091892", "tt8092118", "tt6424454"]
+  }, {
+    id: "evangelion",
+    cat: "anime",
+    name: "Evangelion",
+    ar: "إيفانجيليون (Evangelion)",
+    items: [["tt0112159", "Neon Genesis Evangelion", 1995, "s"], ["tt0169880", "Neon Genesis Evangelion: Death & Rebirth", 1997], ["tt0169858", "Neon Genesis Evangelion: The End of Evangelion", 1997], ["tt0923811", "Evangelion: 1.0 You Are (Not) Alone", 2007], ["tt0860906", "Evangelion: 2.0 You Can (Not) Advance", 2009], ["tt0860907", "Evangelion: 3.0 You Can (Not) Redo", 2012], ["tt2458948", "Evangelion: 3.0+1.0 Thrice Upon a Time", 2021]]
+  }, {
+    id: "monogatari",
+    cat: "anime",
+    name: "Monogatari Series",
+    ar: "سلسلة مونوغاتاري (Monogatari)",
+    items: [["tt1480925", "Bakemonogatari", 2009, "s"], ["tt2178501", "Nisemonogatari", 2012, "s"], ["tt2575678", "Nekomonogatari (Kuro)", 2012, "s"], ["tt2922300", "Monogatari Series: Second Season", 2013, "s"], ["tt3621678", "Hanamonogatari", 2014, "s"], ["tt4213580", "Tsukimonogatari", 2014, "s"], ["tt5274556", "Owarimonogatari", 2015, "s"], ["tt3138698", "Kizumonogatari Part 1: Tekketsu", 2016], ["tt5084196", "Kizumonogatari Part 2: Nekketsu", 2016], ["tt5483932", "Koyomimonogatari", 2016, "s"], ["tt5084198", "Kizumonogatari Part 3: Reiketsu", 2017], ["tt9266104", "Zoku Owarimonogatari", 2018], ["tt30971467", "Monogatari Series: Off & Monster Season", 2024, "s"]],
+    chrono: ["tt3138698", "tt5084196", "tt5084198", "tt2575678", "tt1480925", "tt2178501", "tt2922300", "tt4213580", "tt3621678", "tt5274556", "tt5483932", "tt9266104", "tt30971467"]
+  }, {
+    id: "gundam-uc",
+    cat: "anime",
+    name: "Gundam - Universal Century",
+    ar: "جاندام: التقويم العالمي (Universal Century)",
+    items: [["tt0159172", "Mobile Suit Gundam", 1979, "s"], ["tt0159186", "Mobile Suit Zeta Gundam", 1985, "s"], ["tt0159184", "Mobile Suit Gundam ZZ", 1986, "s"], ["tt0095262", "Mobile Suit Gundam: Char's Counterattack", 1988], ["tt0097661", "Mobile Suit Gundam 0080: War in the Pocket", 1989, "s"], ["tt0159567", "Mobile Suit Gundam 0083: Stardust Memory", 1991, "s"], ["tt0159568", "Mobile Suit Gundam F91", 1991], ["tt0159185", "Mobile Suit Victory Gundam", 1993, "s"], ["tt1587790", "Mobile Suit Gundam Unicorn", 2010, "s"], ["tt12899130", "Mobile Suit Gundam: The Origin - Advent of the Red Comet", 2019, "s"], ["tt13288678", "Mobile Suit Gundam: Hathaway", 2021]],
+    chrono: ["tt12899130", "tt0159172", "tt0097661", "tt0159567", "tt0159186", "tt0159184", "tt0095262", "tt1587790", "tt13288678", "tt0159568", "tt0159185"]
+  }, {
+    id: "gundam-alt",
+    cat: "anime",
+    name: "Gundam - Other Universes",
+    ar: "جاندام: الأكوان الأخرى (Wing وSEED وغيرها)",
+    items: [["tt0159182", "Mobile Fighter G Gundam", 1994, "s"], ["tt0159193", "Mobile Suit Gundam Wing", 1995, "s"], ["tt0159183", "After War Gundam X", 1996, "s"], ["tt0260191", "Gundam Wing: The Movie - Endless Waltz", 1998], ["tt0189318", "Turn A Gundam", 1999, "s"], ["tt0374407", "Mobile Suit Gundam SEED", 2002, "s"], ["tt1134000", "Mobile Suit Gundam 00", 2007, "s"], ["tt5344382", "Mobile Suit Gundam: Iron-Blooded Orphans", 2015, "s"], ["tt15433166", "Mobile Suit Gundam: The Witch from Mercury", 2022, "s"]]
+  }, {
+    id: "macross",
+    cat: "anime",
+    name: "Macross",
+    ar: "ماكروس (Macross)",
+    items: [["tt0142183", "Super Dimension Fortress Macross", 1982, "s"], ["tt0087660", "Macross: Do You Remember Love?", 1984], ["tt0110426", "Macross Plus", 1994, "s"], ["tt0156220", "Macross 7", 1994, "s"], ["tt0353685", "Macross Zero", 2002, "s"], ["tt1216150", "Macross Frontier", 2008, "s"], ["tt5827092", "Macross Delta", 2015, "s"]],
+    chrono: ["tt0353685", "tt0142183", "tt0087660", "tt0110426", "tt0156220", "tt1216150", "tt5827092"]
+  }, {
+    id: "madoka",
+    cat: "anime",
+    name: "Puella Magi Madoka Magica",
+    ar: "مادوكا ماجيكا",
+    items: [["tt1773185", "Puella Magi Madoka Magica", 2011, "s"], ["tt2205948", "Puella Magi Madoka Magica the Movie Part 1: Beginnings", 2012], ["tt2194724", "Puella Magi Madoka Magica the Movie Part 2: Eternal", 2012], ["tt2457282", "Puella Magi Madoka Magica the Movie Part III: The Rebellion Story", 2013]]
+  }, {
+    id: "gits",
+    cat: "anime",
+    name: "Ghost in the Shell",
+    ar: "شبح في القوقعة (Ghost in the Shell)",
+    items: [["tt0113568", "Ghost in the Shell", 1995], ["tt0346314", "Ghost in the Shell: Stand Alone Complex", 2002, "s"], ["tt0347246", "Ghost in the Shell 2: Innocence", 2004], ["tt4337072", "Ghost in the Shell: The New Movie", 2015], ["tt9466298", "Ghost in the Shell: SAC_2045", 2020, "s"]]
   }];
   function findFranchise(id) {
     return FRANCHISES.find(function (f) {
@@ -28025,11 +28683,17 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     });
   }
   var CATS2 = [{
-    id: "heroes",
-    label: "Super-heróis e Grandes Sagas"
+    id: "superheroes",
+    label: "Marvel & DC"
   }, {
-    id: "movies",
-    label: "Filmes"
+    id: "scifi",
+    label: "Ficção científica e Fantasia"
+  }, {
+    id: "action",
+    label: "Ação, Espionagem e Crime"
+  }, {
+    id: "horror",
+    label: "Terror e Suspense"
   }, {
     id: "series",
     label: "Séries"
@@ -28040,13 +28704,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     id: "anime",
     label: "Animes"
   }];
-  var HERO_IDS = ["mcu", "xmen", "spiderman", "f4", "blade", "batman", "darkknight", "dceu", "arrowverse", "superman", "starwars", "lotr", "potter", "transformers", "matrix", "monsterverse", "jurassic", "planet-apes", "hungergames", "twilight"];
-  var ANIME_IDS = ["fate", "evangelion", "gundam-uc", "gundam-alt", "macross", "monogatari", "madoka", "gits"];
   function catOf(f) {
-    if (f.cat) return f.cat;
-    if (HERO_IDS.indexOf(f.id) >= 0) return "heroes";
-    if (ANIME_IDS.indexOf(f.id) >= 0) return "anime";
-    return "movies";
+    if (f && f.cat) return f.cat;
+    return "action";
   }
 
   // src/js/data/franchiseLive.js
@@ -28543,13 +29203,18 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     });
     var bar = topbar("collections", goTab);
     var head = h("div.coll-head");
+    var catBar = h("div.filters.coll-cats", {
+      "data-group": ""
+    });
     var results = h("div");
     var rows2 = h("div.rows");
     scroller.appendChild(bar);
     scroller.appendChild(head);
+    scroller.appendChild(catBar);
     scroller.appendChild(results);
     scroller.appendChild(rows2);
     el.appendChild(scroller);
+    var activeCat = "all";
     function addRow(title, count, tiles) {
       if (!tiles.length) return;
       var track = h("div.row-track.coll-track", {
@@ -28587,9 +29252,41 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         text: "＋"
       }), t("Nova coleção")])]));
     }
+    function drawCatBar(keepKey) {
+      clear(catBar);
+      var makeChip = function makeChip(id, label) {
+        var c = h("div.chip", {
+          focusable: true,
+          cls: activeCat === id ? "active" : "",
+          text: label,
+          onSelect: function onSelect() {
+            if (activeCat === id) return;
+            activeCat = id;
+            clear(results);
+            render(id);
+          }
+        });
+        c.__key = id;
+        catBar.appendChild(c);
+      };
+      makeChip("all", t("Todos") + " (" + FRANCHISES.length + ")");
+      CATS2.forEach(function (c) {
+        var n = FRANCHISES.filter(function (f) {
+          return catOf(f) === c.id;
+        }).length;
+        if (n) makeChip(c.id, t(c.label) + " (" + n + ")");
+      });
+      if (keepKey) {
+        var target = Array.prototype.find.call(catBar.children, function (x) {
+          return x.__key === keepKey;
+        });
+        if (target) focus(target, {
+          noScroll: true
+        });
+      }
+    }
     function searchPrompt() {
-      if (!hasTmdb()) return toast(t("Com uma chave TMDB em Ajustes, dá para buscar qualquer outra coleção de filmes."), 6e3);
-      promptText(t("Buscar coleção"), "", t("Ex.: Shrek, Rambo, Saw"), function (q2) {
+      promptText(t("Buscar coleção"), "", t("Ex.: Blade, 007, Star Wars, Hunger Games"), function (q2) {
         return search4(q2);
       });
     }
@@ -28599,20 +29296,64 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       clear(results);
       if (query.length < 2) return;
       var my = ++token;
-      results.appendChild(spinnerLine(t('Buscando "{q}"...', {
-        q: query
-      })));
-      searchCollections(query).then(function (list5) {
-        if (my !== token) return;
-        clear(results);
-        if (!list5.length) return results.appendChild(h("div.hint", {
+      var ql2 = query.toLowerCase();
+      var qn = normalize2(query);
+      var local = FRANCHISES.map(withLive).filter(function (f) {
+        if (String(f.name || "").toLowerCase().indexOf(ql2) >= 0) return true;
+        if (String(f.ar || "").toLowerCase().indexOf(ql2) >= 0) return true;
+        if (qn && normalize2(f.name).indexOf(qn) >= 0) return true;
+        if (qn && String(f.id || "").toLowerCase().indexOf(qn) >= 0) return true;
+        return f.items.some(function (it) {
+          return String(it[1] || "").toLowerCase().indexOf(ql2) >= 0;
+        });
+      });
+      if (local.length) {
+        var track = h("div.row-track.coll-track", {
+          "data-scroll-x": "",
+          "data-group": ""
+        }, local.map(function (f) {
+          return franchiseTile(f);
+        }));
+        results.appendChild(h("div.row", {
+          "data-anchor": "30"
+        }, [h("div.row-title", null, [t("Coleções integradas"), h("small", {
+          text: t('Resultados para "{q}"', {
+            q: query
+          })
+        })]), track]));
+        loadVisibleImages(el, 400);
+        var first = track.querySelector(".card");
+        if (first) focus(first);
+      }
+      if (!hasTmdb()) {
+        if (!local.length) results.appendChild(h("div.hint", {
           text: t("Nenhuma coleção encontrada.")
         }));
+        return;
+      }
+      var spin = spinnerLine(t('Buscando "{q}"...', {
+        q: query
+      }));
+      results.appendChild(spin);
+      searchCollections(query).then(function (list5) {
+        if (my !== token) return;
+        if (spin.parentNode) spin.parentNode.removeChild(spin);
+        var filtered = (list5 || []).filter(function (c) {
+          return !local.some(function (f) {
+            return normalize2(f.name) === normalize2(c.name);
+          });
+        });
+        if (!filtered.length) {
+          if (!local.length) results.appendChild(h("div.hint", {
+            text: t("Nenhuma coleção encontrada.")
+          }));
+          return;
+        }
         var track = h("div.row-track", {
           "data-scroll-x": "",
           "data-group": ""
         });
-        list5.forEach(function (c) {
+        filtered.forEach(function (c) {
           return track.appendChild(card({
             name: c.name,
             poster: c.poster
@@ -28625,31 +29366,59 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         results.appendChild(h("div.row", {
           "data-anchor": "30"
         }, [h("div.row-title", {
-          text: t('Resultados para "{q}"', {
+          text: local.length ? t("Mais resultados no TMDB") : t('Resultados para "{q}"', {
             q: query
           })
         }), track]));
         loadVisibleImages(el, 400);
-        var first = track.querySelector(".card");
-        if (first) focus(first);
+        if (!local.length) {
+          var _first = track.querySelector(".card");
+          if (_first) focus(_first);
+        }
       }).catch(function () {
         if (my !== token) return;
-        clear(results);
-        results.appendChild(h("div.hint", {
+        if (spin.parentNode) spin.parentNode.removeChild(spin);
+        if (!local.length) results.appendChild(h("div.hint", {
           text: t("Não foi possível buscar agora.")
         }));
       });
     }
     var sig = function sig() {
-      return JSON.stringify([FRANCHISES.map(watchedCount), favs2(), myCollections().map(function (c) {
+      return JSON.stringify([activeCat, FRANCHISES.map(watchedCount), favs2(), myCollections().map(function (c) {
         return [c.id, c.name, c.items.length];
       })]);
     };
     var lastSig = "";
-    function render() {
+    function render(keepCatFocus) {
       lastSig = sig();
+      drawCatBar(keepCatFocus);
       clear(rows2);
       var ALL = FRANCHISES.map(withLive);
+      if (activeCat !== "all") {
+        var cat = CATS2.find(function (c) {
+          return c.id === activeCat;
+        });
+        var list5 = ALL.filter(function (f) {
+          return catOf(f) === activeCat;
+        });
+        if (cat) {
+          rows2.appendChild(h("div.row-title", {
+            style: {
+              padding: "8px 96px 0"
+            }
+          }, [t(cat.label), h("small", {
+            text: t("{n} coleções", {
+              n: list5.length
+            })
+          })]));
+        }
+        var grid = h("div.coll-grid", null, list5.map(function (f) {
+          return franchiseTile(f);
+        }));
+        rows2.appendChild(grid);
+        loadVisibleImages(el, 400);
+        return;
+      }
       var going = ALL.map(function (f) {
         return {
           f: f,
@@ -28737,44 +29506,51 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     var hideWatched = false;
     var mediaFilter = "all";
     var sagaFilter = "all";
-    var XMEN_IDS = /* @__PURE__ */new Set(["tt0120903", "tt0290334", "tt0376994", "tt0458525", "tt1270798", "tt1430132", "tt1877832", "tt1431045", "tt3385516", "tt3315342", "tt5463162", "tt6565702", "tt4682266", "tt6263850"]);
-    var SPIDEY_LEGACY_IDS = /* @__PURE__ */new Set(["tt0145487", "tt0316654", "tt0413300", "tt0948470", "tt1872181"]);
-    var SPIDEY_ALL_IDS = /* @__PURE__ */new Set(["tt0145487", "tt0316654", "tt0413300", "tt0948470", "tt1872181", "tt2250912", "tt6320628", "tt10872600"]);
-    var SW_ANIM_IDS = /* @__PURE__ */new Set(["tt1185834", "tt0458290", "tt2930604", "tt8336340", "tt12708542", "tt13622982", "tt20723374", "tt32019314"]);
-    function matchSaga(it) {
+    function subFilters() {
+      return Array.isArray(f.filters) && f.filters.length > 1 ? f.filters : null;
+    }
+    function activeSubFilter() {
+      var list5 = subFilters();
+      if (!list5) return null;
+      return list5.find(function (x) {
+        return x.id === sagaFilter;
+      }) || list5[0];
+    }
+    function matchSub(it, flt) {
+      if (!flt) return true;
       var id = it[0];
-      if (sagaFilter === "all") return true;
-      if (f.id === "mcu") {
-        if (sagaFilter === "xmen") return XMEN_IDS.has(id);
-        if (sagaFilter === "spiderman") return SPIDEY_ALL_IDS.has(id);
-        if (sagaFilter === "mcu_core") return (!XMEN_IDS.has(id) || id === "tt6263850") && !SPIDEY_LEGACY_IDS.has(id);
-      }
-      if (f.id === "starwars") {
-        if (sagaFilter === "sw_live") return !SW_ANIM_IDS.has(id);
-        if (sagaFilter === "sw_movies") return !SW_ANIM_IDS.has(id) && !isSeriesItem(it);
-        if (sagaFilter === "sw_series") return !SW_ANIM_IDS.has(id) && isSeriesItem(it);
-        if (sagaFilter === "sw_anim") return SW_ANIM_IDS.has(id);
-      }
+      if (flt.ids && flt.ids.indexOf(id) < 0) return false;
+      if (flt.excludeIds && flt.excludeIds.indexOf(id) >= 0) return false;
+      if (flt.kind === "movie" && isSeriesItem(it)) return false;
+      if (flt.kind === "series" && !isSeriesItem(it)) return false;
       return true;
     }
-    function nextUp(list5) {
-      return list5.find(function (it) {
-        if (!matchSaga(it)) return false;
+    function matchAll(it, flt) {
+      if (!matchSub(it, flt)) return false;
+      if (!flt || !flt.kind) {
         if (mediaFilter === "movies" && isSeriesItem(it)) return false;
         if (mediaFilter === "series" && !isSeriesItem(it)) return false;
-        return !itemWatched(it);
-      }) || null;
+      }
+      return true;
     }
     function open2(it) {
       openDetails(isSeriesItem(it) ? "series" : "movie", it[0]);
     }
     function render(keepFocus) {
       var list5 = ordered(f, order2);
-      var done = list5.filter(itemWatched).length;
+      var flts = subFilters();
+      var curFlt = activeSubFilter();
+      var subMatched = list5.filter(function (it) {
+        return matchSub(it, curFlt);
+      });
+      var filtered = list5.filter(function (it) {
+        return matchAll(it, curFlt);
+      });
+      var done = filtered.filter(itemWatched).length;
       clear(head);
-      var art = (f.items.find(function (it) {
+      var art = ((filtered[0] && /^tt\d+/.test(filtered[0][0]) ? filtered[0] : list5.find(function (it) {
         return /^tt\d+/.test(it[0]);
-      }) || [])[0];
+      })) || [])[0];
       if (art) {
         var im = h("img.fh-art", {
           alt: ""
@@ -28789,16 +29565,22 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       head.appendChild(h("h1", {
         text: displayName(f)
       }));
+      var countLabel = filtered.length !== list5.length ? t("{shown} de {total} títulos", {
+        shown: filtered.length,
+        total: list5.length
+      }) : t("{n} títulos", {
+        n: list5.length
+      });
       head.appendChild(h("div.franchise-sub", {
-        text: t("{n} títulos", {
-          n: list5.length
-        }) + "  ·  " + t("Assistidos: {done} de {n}", {
+        text: countLabel + "  ·  " + t("Assistidos: {done} de {n}", {
           done: done,
-          n: list5.length
+          n: filtered.length
         }) + (order2 === "chrono" ? "  ·  " + t("Ordem da história") : "  ·  " + t("Ordem de lançamento"))
       }));
       clear(filters);
-      var next = nextUp(list5);
+      var next = filtered.find(function (it) {
+        return !itemWatched(it);
+      }) || null;
       if (next) filters.appendChild(h("div.chip.primary-chip", {
         focusable: true,
         onSelect: function onSelect() {
@@ -28821,6 +29603,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         return menu(title, options.map(function (o) {
           return {
             label: o[1],
+            sub: o[2] || "",
             value: o[0],
             checked: o[0] === cur
           };
@@ -28831,34 +29614,29 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           }
         });
       };
-      if (f.id === "mcu") {
-        var SAGAS = [["all", t("Todos")], ["mcu_core", t("Marvel Studios")], ["xmen", "X-Men"], ["spiderman", "Spider-Man"]];
-        btn("saga", t("Saga") + ": " + SAGAS.find(function (x) {
-          return x[0] === sagaFilter;
-        })[1] + " ▾", function () {
-          return choose("saga", t("Saga"), SAGAS, sagaFilter, function (v) {
-            return sagaFilter = v;
+      if (flts && curFlt) {
+        var opts = flts.map(function (x) {
+          var n = list5.filter(function (it) {
+            return matchSub(it, x);
+          }).length;
+          return [x.id, t(x.label), t("{n} títulos", {
+            n: n
+          })];
+        });
+        btn("saga", t("Filtro") + ": " + t(curFlt.label) + " ▾", function () {
+          return choose("saga", t("Filtro"), opts, curFlt.id, function (v) {
+            sagaFilter = v;
+            mediaFilter = "all";
           });
-        }, sagaFilter !== "all");
+        }, curFlt.id !== flts[0].id);
       }
-      if (f.id === "starwars") {
-        var SW_FILTERS = [["all", t("Todos (filmes, séries e animações)")], ["sw_live", t("Live-action (sem animações)")], ["sw_movies", t("Só filmes")], ["sw_series", t("Só séries live-action")], ["sw_anim", t("Só animações")]];
-        var swCur = SW_FILTERS.find(function (x) {
-          return x[0] === sagaFilter;
-        }) || SW_FILTERS[0];
-        btn("saga", t("Filtro") + ": " + swCur[1] + " ▾", function () {
-          return choose("saga", t("Filtro"), SW_FILTERS, sagaFilter, function (v) {
-            return sagaFilter = v;
-          });
-        }, sagaFilter !== "all");
-      }
-      var hasMovies = f.items.some(function (it) {
+      var hasMovies = subMatched.some(function (it) {
         return !isSeriesItem(it);
       });
-      var hasSeries = f.items.some(function (it) {
+      var hasSeries = subMatched.some(function (it) {
         return isSeriesItem(it);
       });
-      if (hasMovies && hasSeries && f.id !== "starwars") {
+      if (hasMovies && hasSeries && !(curFlt && curFlt.kind)) {
         var KINDS4 = [["all", t("Todos")], ["movies", t("Só filmes")], ["series", t("Só séries")]];
         btn("type", t("Mostrar") + ": " + KINDS4.find(function (x) {
           return x[0] === mediaFilter;
@@ -28905,20 +29683,15 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         });
       });
       clear(grid);
-      var count = 0;
-      list5.forEach(function (it, i) {
-        if (!matchSaga(it)) return;
-        if (mediaFilter === "movies" && isSeriesItem(it)) return;
-        if (mediaFilter === "series" && !isSeriesItem(it)) return;
+      filtered.forEach(function (it, idx) {
         var seen = itemWatched(it);
         if (hideWatched && seen) return;
-        count++;
         grid.appendChild(card({
           name: it[1],
           poster: POSTER(it[0])
         }, {
-          title: i + 1 + ". " + it[1] + (isSeriesItem(it) ? " · " + t("série") : "") + " (" + it[2] + ")",
-          badge: seen ? "✓ " + (i + 1) : String(i + 1),
+          title: idx + 1 + ". " + it[1] + (isSeriesItem(it) ? " · " + t("série") : "") + " (" + it[2] + ")",
+          badge: seen ? "✓ " + (idx + 1) : String(idx + 1),
           progress: seen ? 0 : itemProgress(it),
           onSelect: function onSelect() {
             return open2(it);
@@ -32406,7 +33179,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var REPO = "moahmmed597/7M-Samsung";
   var REPO_URL = "https://github.com/" + REPO;
   var VERSION = "1.2.0";
-  var BUILD = "2026-12-17T11:12:54.619Z";
+  var BUILD = "2026-12-17T14:07:36.818Z";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
   var PURGE = "https://purge.jsdelivr.net/gh/" + REPO + "/";
   var FILES = ["package.json", "dist/index.html", "dist/loader.js", "dist/app.js", "dist/app.css", "dist/remote-service.js", "dist/build.json"];

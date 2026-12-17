@@ -844,6 +844,11 @@ body.no-motion *, body.no-motion *:before, body.no-motion *:after { -webkit-anim
 .coll-new .ct-plus { position: absolute; left: 0; right: 0; top: 46px; text-align: center; font-size: 64px; font-weight: 300; color: rgba(255,255,255,0.8); }
 [dir="rtl"] .coll-tile .ct-star { right: auto; left: 14px; }
 body .row-track .card.coll-tile { width: 420px !important; margin-right: 26px !important; }
+.coll-cats { padding: 8px 96px 10px; }
+.coll-grid { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; padding: 14px 96px 60px; }
+.coll-grid .card.coll-tile { width: 410px !important; margin: 0 24px 26px 0 !important; }
+.coll-grid .coll-tile .ct-art { width: 410px; height: 230px; }
+[dir="rtl"] .coll-grid .card.coll-tile { margin: 0 0 26px 24px !important; }
 
 /* Comics publishers: the series art fills the tile, the logo big in the middle */
 .anime-tile.publisher .poster-wrap { background: #141a2b; }

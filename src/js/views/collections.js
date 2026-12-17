@@ -321,13 +321,17 @@ export function CollectionsView() {
   const scroller = h('div.scroll-y', { 'data-scroll-y': '' });
   const bar = topbar('collections', router.goTab);
   const head = h('div.coll-head');
+  const catBar = h('div.filters.coll-cats', { 'data-group': '' });
   const results = h('div');
   const rows = h('div.rows');
   scroller.appendChild(bar);
   scroller.appendChild(head);
+  scroller.appendChild(catBar);
   scroller.appendChild(results);
   scroller.appendChild(rows);
   el.appendChild(scroller);
+
+  let activeCat = 'all';
 
   function addRow(title, count, tiles) {
     if (!tiles.length) return;
@@ -353,9 +357,36 @@ export function CollectionsView() {
     );
   }
 
+  function drawCatBar(keepKey) {
+    clear(catBar);
+    const makeChip = (id, label) => {
+      const c = h('div.chip', {
+        focusable: true,
+        cls: activeCat === id ? 'active' : '',
+        text: label,
+        onSelect: () => {
+          if (activeCat === id) return;
+          activeCat = id;
+          clear(results);
+          render(id);
+        },
+      });
+      c.__key = id;
+      catBar.appendChild(c);
+    };
+    makeChip('all', t('Todos') + ' (' + FRANCHISES.length + ')');
+    CATS.forEach((c) => {
+      const n = FRANCHISES.filter((f) => catOf(f) === c.id).length;
+      if (n) makeChip(c.id, t(c.label) + ' (' + n + ')');
+    });
+    if (keepKey) {
+      const target = Array.prototype.find.call(catBar.children, (x) => x.__key === keepKey);
+      if (target) nav.focus(target, { noScroll: true });
+    }
+  }
+
   function searchPrompt() {
-    if (!extras.hasTmdb()) return toast(t('Com uma chave TMDB em Ajustes, dá para buscar qualquer outra coleção de filmes.'), 6000);
-    promptText(t('Buscar coleção'), '', t('Ex.: Shrek, Rambo, Saw'), (q) => search(q));
+    promptText(t('Buscar coleção'), '', t('Ex.: Blade, 007, Star Wars, Hunger Games'), (q) => search(q));
   }
 
   let token = 0;
@@ -364,34 +395,85 @@ export function CollectionsView() {
     clear(results);
     if (query.length < 2) return;
     const my = ++token;
-    results.appendChild(spinnerLine(t('Buscando "{q}"...', { q: query })));
+    const ql = query.toLowerCase();
+    const qn = normalize(query);
+    // 1) Instant search across all built-in collections (names, Arabic names, and titles inside each saga).
+    const local = FRANCHISES.map(withLive).filter((f) => {
+      if (String(f.name || '').toLowerCase().indexOf(ql) >= 0) return true;
+      if (String(f.ar || '').toLowerCase().indexOf(ql) >= 0) return true;
+      if (qn && normalize(f.name).indexOf(qn) >= 0) return true;
+      if (qn && String(f.id || '').toLowerCase().indexOf(qn) >= 0) return true;
+      return f.items.some((it) => String(it[1] || '').toLowerCase().indexOf(ql) >= 0);
+    });
+    if (local.length) {
+      const track = h('div.row-track.coll-track', { 'data-scroll-x': '', 'data-group': '' }, local.map((f) => franchiseTile(f)));
+      results.appendChild(
+        h('div.row', { 'data-anchor': '30' }, [
+          h('div.row-title', null, [t('Coleções integradas'), h('small', { text: t('Resultados para "{q}"', { q: query }) })]),
+          track,
+        ])
+      );
+      loadVisibleImages(el, 400);
+      const first = track.querySelector('.card');
+      if (first) nav.focus(first);
+    }
+    // 2) Also search TMDB collections when a key is configured.
+    if (!extras.hasTmdb()) {
+      if (!local.length) results.appendChild(h('div.hint', { text: t('Nenhuma coleção encontrada.') }));
+      return;
+    }
+    const spin = spinnerLine(t('Buscando "{q}"...', { q: query }));
+    results.appendChild(spin);
     extras
       .searchCollections(query)
       .then((list) => {
         if (my !== token) return;
-        clear(results);
-        if (!list.length) return results.appendChild(h('div.hint', { text: t('Nenhuma coleção encontrada.') }));
+        if (spin.parentNode) spin.parentNode.removeChild(spin);
+        const filtered = (list || []).filter((c) => !local.some((f) => normalize(f.name) === normalize(c.name)));
+        if (!filtered.length) {
+          if (!local.length) results.appendChild(h('div.hint', { text: t('Nenhuma coleção encontrada.') }));
+          return;
+        }
         const track = h('div.row-track', { 'data-scroll-x': '', 'data-group': '' });
-        list.forEach((c) => track.appendChild(card({ name: c.name, poster: c.poster }, { onSelect: () => openTmdbCollection(c.id) })));
-        results.appendChild(h('div.row', { 'data-anchor': '30' }, [h('div.row-title', { text: t('Resultados para "{q}"', { q: query }) }), track]));
+        filtered.forEach((c) => track.appendChild(card({ name: c.name, poster: c.poster }, { onSelect: () => openTmdbCollection(c.id) })));
+        results.appendChild(
+          h('div.row', { 'data-anchor': '30' }, [
+            h('div.row-title', { text: local.length ? t('Mais resultados no TMDB') : t('Resultados para "{q}"', { q: query }) }),
+            track,
+          ])
+        );
         loadVisibleImages(el, 400);
-        const first = track.querySelector('.card');
-        if (first) nav.focus(first);
+        if (!local.length) {
+          const first = track.querySelector('.card');
+          if (first) nav.focus(first);
+        }
       })
       .catch(() => {
         if (my !== token) return;
-        clear(results);
-        results.appendChild(h('div.hint', { text: t('Não foi possível buscar agora.') }));
+        if (spin.parentNode) spin.parentNode.removeChild(spin);
+        if (!local.length) results.appendChild(h('div.hint', { text: t('Não foi possível buscar agora.') }));
       });
   }
 
-  const sig = () => JSON.stringify([FRANCHISES.map(watchedCount), favs(), myCollections().map((c) => [c.id, c.name, c.items.length])]);
+  const sig = () => JSON.stringify([activeCat, FRANCHISES.map(watchedCount), favs(), myCollections().map((c) => [c.id, c.name, c.items.length])]);
   let lastSig = '';
-  function render() {
+  function render(keepCatFocus) {
     lastSig = sig();
+    drawCatBar(keepCatFocus);
     clear(rows);
-    // Sagas you are in the middle of: the next film is one tap away.
     const ALL = FRANCHISES.map(withLive);
+    if (activeCat !== 'all') {
+      const cat = CATS.find((c) => c.id === activeCat);
+      const list = ALL.filter((f) => catOf(f) === activeCat);
+      if (cat) {
+        rows.appendChild(h('div.row-title', { style: { padding: '8px 96px 0' } }, [t(cat.label), h('small', { text: t('{n} coleções', { n: list.length }) })]));
+      }
+      const grid = h('div.coll-grid', null, list.map((f) => franchiseTile(f)));
+      rows.appendChild(grid);
+      loadVisibleImages(el, 400);
+      return;
+    }
+    // Sagas you are in the middle of: the next film is one tap away.
     const going = ALL.map((f) => ({ f: f, done: watchedCount(f) }))
       .filter((x) => x.done > 0 && x.done < x.f.items.length)
       .sort((a, b) => b.done / b.f.items.length - a.done / a.f.items.length)
@@ -454,51 +536,35 @@ function FranchiseView(f) {
   let order = orderOf(f);
   let hideWatched = false;
   let mediaFilter = 'all'; // 'all' | 'movies' | 'series'
-  let sagaFilter = 'all'; // for mcu: 'all' | 'mcu_core' | 'xmen' | 'spiderman'
+  let sagaFilter = 'all';
 
-  const XMEN_IDS = new Set([
-    'tt0120903', 'tt0290334', 'tt0376994', 'tt0458525', 'tt1270798', 'tt1430132',
-    'tt1877832', 'tt1431045', 'tt3385516', 'tt3315342', 'tt5463162', 'tt6565702',
-    'tt4682266', 'tt6263850'
-  ]);
-  const SPIDEY_LEGACY_IDS = new Set([
-    'tt0145487', 'tt0316654', 'tt0413300', 'tt0948470', 'tt1872181'
-  ]);
-  const SPIDEY_ALL_IDS = new Set([
-    'tt0145487', 'tt0316654', 'tt0413300', 'tt0948470', 'tt1872181',
-    'tt2250912', 'tt6320628', 'tt10872600'
-  ]);
-  const SW_ANIM_IDS = new Set([
-    'tt1185834', 'tt0458290', 'tt2930604', 'tt8336340',
-    'tt12708542', 'tt13622982', 'tt20723374', 'tt32019314'
-  ]);
+  function subFilters() {
+    return Array.isArray(f.filters) && f.filters.length > 1 ? f.filters : null;
+  }
 
-  function matchSaga(it) {
+  function activeSubFilter() {
+    const list = subFilters();
+    if (!list) return null;
+    return list.find((x) => x.id === sagaFilter) || list[0];
+  }
+
+  function matchSub(it, flt) {
+    if (!flt) return true;
     const id = it[0];
-    if (sagaFilter === 'all') return true;
-    if (f.id === 'mcu') {
-      if (sagaFilter === 'xmen') return XMEN_IDS.has(id);
-      if (sagaFilter === 'spiderman') return SPIDEY_ALL_IDS.has(id);
-      if (sagaFilter === 'mcu_core') return (!XMEN_IDS.has(id) || id === 'tt6263850') && !SPIDEY_LEGACY_IDS.has(id);
-    }
-    if (f.id === 'starwars') {
-      if (sagaFilter === 'sw_live') return !SW_ANIM_IDS.has(id);
-      if (sagaFilter === 'sw_movies') return !SW_ANIM_IDS.has(id) && !isSeriesItem(it);
-      if (sagaFilter === 'sw_series') return !SW_ANIM_IDS.has(id) && isSeriesItem(it);
-      if (sagaFilter === 'sw_anim') return SW_ANIM_IDS.has(id);
-    }
+    if (flt.ids && flt.ids.indexOf(id) < 0) return false;
+    if (flt.excludeIds && flt.excludeIds.indexOf(id) >= 0) return false;
+    if (flt.kind === 'movie' && isSeriesItem(it)) return false;
+    if (flt.kind === 'series' && !isSeriesItem(it)) return false;
     return true;
   }
 
-  function nextUp(list) {
-    return (
-      list.find((it) => {
-        if (!matchSaga(it)) return false;
-        if (mediaFilter === 'movies' && isSeriesItem(it)) return false;
-        if (mediaFilter === 'series' && !isSeriesItem(it)) return false;
-        return !itemWatched(it);
-      }) || null
-    );
+  function matchAll(it, flt) {
+    if (!matchSub(it, flt)) return false;
+    if (!flt || !flt.kind) {
+      if (mediaFilter === 'movies' && isSeriesItem(it)) return false;
+      if (mediaFilter === 'series' && !isSeriesItem(it)) return false;
+    }
+    return true;
   }
 
   function open(it) {
@@ -507,9 +573,13 @@ function FranchiseView(f) {
 
   function render(keepFocus) {
     const list = ordered(f, order);
-    const done = list.filter(itemWatched).length;
+    const flts = subFilters();
+    const curFlt = activeSubFilter();
+    const subMatched = list.filter((it) => matchSub(it, curFlt));
+    const filtered = list.filter((it) => matchAll(it, curFlt));
+    const done = filtered.filter(itemWatched).length;
     clear(head);
-    const art = (f.items.find((it) => /^tt\d+/.test(it[0])) || [])[0];
+    const art = ((filtered[0] && /^tt\d+/.test(filtered[0][0]) ? filtered[0] : list.find((it) => /^tt\d+/.test(it[0]))) || [])[0];
     if (art) {
       const im = h('img.fh-art', { alt: '' });
       im.onerror = () => im.parentNode && im.parentNode.removeChild(im);
@@ -518,19 +588,23 @@ function FranchiseView(f) {
       head.appendChild(h('div.fh-shade'));
     }
     head.appendChild(h('h1', { text: displayName(f) }));
+    const countLabel =
+      filtered.length !== list.length
+        ? t('{shown} de {total} títulos', { shown: filtered.length, total: list.length })
+        : t('{n} títulos', { n: list.length });
     head.appendChild(
       h('div.franchise-sub', {
         text:
-          t('{n} títulos', { n: list.length }) +
+          countLabel +
           '  ·  ' +
-          t('Assistidos: {done} de {n}', { done: done, n: list.length }) +
+          t('Assistidos: {done} de {n}', { done: done, n: filtered.length }) +
           (order === 'chrono' ? '  ·  ' + t('Ordem da história') : '  ·  ' + t('Ordem de lançamento')),
       })
     );
 
     clear(filters);
     // One tidy row: "Next" first, then each choice as one button that opens its menu.
-    const next = nextUp(list);
+    const next = filtered.find((it) => !itemWatched(it)) || null;
     if (next) filters.appendChild(h('div.chip.primary-chip', { focusable: true, onSelect: () => open(next) }, '▶ ' + t('Próximo: {title}', { title: next[1] })));
     const btn = (key, label, onSelect, active) => {
       const c = h('div.chip', { focusable: true, cls: active ? 'active' : '', text: label, onSelect: onSelect });
@@ -538,30 +612,35 @@ function FranchiseView(f) {
       filters.appendChild(c);
     };
     const choose = (key, title, options, cur, set) =>
-      menu(title, options.map((o) => ({ label: o[1], value: o[0], checked: o[0] === cur })), {
-        onPick: (v) => {
-          set(v);
-          render(key);
-        },
+      menu(
+        title,
+        options.map((o) => ({ label: o[1], sub: o[2] || '', value: o[0], checked: o[0] === cur })),
+        {
+          onPick: (v) => {
+            set(v);
+            render(key);
+          },
+        }
+      );
+    if (flts && curFlt) {
+      const opts = flts.map((x) => {
+        const n = list.filter((it) => matchSub(it, x)).length;
+        return [x.id, t(x.label), t('{n} títulos', { n: n })];
       });
-    if (f.id === 'mcu') {
-      const SAGAS = [['all', t('Todos')], ['mcu_core', t('Marvel Studios')], ['xmen', 'X-Men'], ['spiderman', 'Spider-Man']];
-      btn('saga', t('Saga') + ': ' + SAGAS.find((x) => x[0] === sagaFilter)[1] + ' ▾', () => choose('saga', t('Saga'), SAGAS, sagaFilter, (v) => (sagaFilter = v)), sagaFilter !== 'all');
+      btn(
+        'saga',
+        t('Filtro') + ': ' + t(curFlt.label) + ' ▾',
+        () =>
+          choose('saga', t('Filtro'), opts, curFlt.id, (v) => {
+            sagaFilter = v;
+            mediaFilter = 'all';
+          }),
+        curFlt.id !== flts[0].id
+      );
     }
-    if (f.id === 'starwars') {
-      const SW_FILTERS = [
-        ['all', t('Todos (filmes, séries e animações)')],
-        ['sw_live', t('Live-action (sem animações)')],
-        ['sw_movies', t('Só filmes')],
-        ['sw_series', t('Só séries live-action')],
-        ['sw_anim', t('Só animações')],
-      ];
-      const swCur = SW_FILTERS.find((x) => x[0] === sagaFilter) || SW_FILTERS[0];
-      btn('saga', t('Filtro') + ': ' + swCur[1] + ' ▾', () => choose('saga', t('Filtro'), SW_FILTERS, sagaFilter, (v) => (sagaFilter = v)), sagaFilter !== 'all');
-    }
-    const hasMovies = f.items.some((it) => !isSeriesItem(it));
-    const hasSeries = f.items.some((it) => isSeriesItem(it));
-    if (hasMovies && hasSeries && f.id !== 'starwars') {
+    const hasMovies = subMatched.some((it) => !isSeriesItem(it));
+    const hasSeries = subMatched.some((it) => isSeriesItem(it));
+    if (hasMovies && hasSeries && !(curFlt && curFlt.kind)) {
       const KINDS = [['all', t('Todos')], ['movies', t('Só filmes')], ['series', t('Só séries')]];
       btn('type', t('Mostrar') + ': ' + KINDS.find((x) => x[0] === mediaFilter)[1] + ' ▾', () => choose('type', t('Mostrar'), KINDS, mediaFilter, (v) => (mediaFilter = v)), mediaFilter !== 'all');
     }
@@ -590,20 +669,15 @@ function FranchiseView(f) {
       );
 
     clear(grid);
-    let count = 0;
-    list.forEach((it, i) => {
-      if (!matchSaga(it)) return;
-      if (mediaFilter === 'movies' && isSeriesItem(it)) return;
-      if (mediaFilter === 'series' && !isSeriesItem(it)) return;
+    filtered.forEach((it, idx) => {
       const seen = itemWatched(it);
       if (hideWatched && seen) return;
-      count++;
       grid.appendChild(
         card(
           { name: it[1], poster: POSTER(it[0]) },
           {
-            title: i + 1 + '. ' + it[1] + (isSeriesItem(it) ? ' · ' + t('série') : '') + ' (' + it[2] + ')',
-            badge: seen ? '✓ ' + (i + 1) : String(i + 1),
+            title: idx + 1 + '. ' + it[1] + (isSeriesItem(it) ? ' · ' + t('série') : '') + ' (' + it[2] + ')',
+            badge: seen ? '✓ ' + (idx + 1) : String(idx + 1),
             progress: seen ? 0 : itemProgress(it),
             onSelect: () => open(it),
           }
