@@ -3,6 +3,7 @@ import { h, clear, loadVisibleImages } from '../lib/dom.js';
 import * as nav from '../lib/nav.js';
 import { KEY } from '../lib/nav.js';
 import { luna, hasLuna, closeHeavyBackgroundApps } from '../lib/luna.js';
+import { timingMenu, styleMenu, releaseInfo, delayLabel } from '../lib/subtitleTools.js';
 import * as subs from '../lib/subs.js';
 import * as substyle from '../lib/substyle.js';
 import * as store from '../lib/store.js';
@@ -107,7 +108,7 @@ function PlayerView(opts) {
 
   // Samsung: AVPlay (switches audio tracks); elsewhere or if turned off: the page's <video>.
   const useAV = settings.playerEngine !== 'html5' && avvideo.available();
-  const videoEl = useAV ? avvideo.create() : h('video', { preload: 'auto' });
+  const videoEl = useAV ? avvideo.create({ live: isLive }) : h('video', { preload: 'auto' });
   const videoNode = useAV ? videoEl.node : videoEl;
   if (useAV) document.documentElement.classList.add('av-playing');
   const subsEl = h('div.subs');
@@ -179,6 +180,7 @@ function PlayerView(opts) {
   const el = h('div.view.player', null, [videoNode, nightEl, subsEl, statsEl, overlay, clockEl, skipBox, undoSkipBox, upNextBox, postBox, spinner, msgEl, ageEl]);
 
   const renderer = subs.Renderer(subsEl);
+  renderer.stripSDH(settings.subtitleStripSDH);
   substyle.apply(subsEl, settings);
 
   // ---------- Picture size ----------
@@ -267,9 +269,10 @@ function PlayerView(opts) {
   }
   function pollCache() {
     if (!alive || !cacheSid) return;
+    const session = cacheSid;
     getJSON('http://127.0.0.1:' + phone.PORT + '/api/cache-status?id=' + encodeURIComponent(cacheSid), { timeout: 4000, quiet: true })
       .then((r) => {
-        if (!alive || !cacheSid || !r) return;
+        if (!alive || cacheSid !== session || !r) return;
         cacheInfo = r;
         if (controlsOn && !cleanLock) updateTimes();
       })
@@ -280,11 +283,14 @@ function PlayerView(opts) {
     cacheTimer = setInterval(pollCache, 1500);
     setTimeout(pollCache, 800);
   }
-  function makePlayUrl(rawUrl) {
+  function makePlayUrl(rawUrl, retryDirect = false) {
     stopCache();
-    const mb = cacheLimitMB();
+    const limit = cacheLimitMB();
+    // Automatic: direct AVPlay first. Only use a local cache after a failed open.
+    if (limit === -1 && videoEl.isAVPlay && !retryDirect) return rawUrl;
+    const mb = limit === -1 ? 512 : limit;
     const useUsb = store.settings().cacheUseUsb === false ? '0' : '1';
-    if (!viaServer && !isLive && !cacheFallbackDone && mb > 0 && phone.serviceVersion() >= 10 && /^https?:\/\//i.test(rawUrl) && !/\.m3u8(\?|$)/i.test(rawUrl)) {
+    if (!viaServer && !isLive && !cacheFallbackDone && mb > 0 && phone.serviceVersion() >= 10 && /^https?:\/\//i.test(rawUrl) && !/\.(m3u8|mpd)([?#]|$)/i.test(rawUrl)) {
       cacheSid = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
       startCachePoll();
       const extM = /\.(mkv|mp4|mov|avi|ts|m4v|webm)(?:[?#]|$)/i.exec(rawUrl);
@@ -295,6 +301,7 @@ function PlayerView(opts) {
   }
   function cacheMenu() {
     const OPTS = [
+      { id: -1, label: t('Automático · direto primeiro') },
       { id: 0, label: t('Desligado') },
       { id: 256, label: '256 MB' },
       { id: 512, label: '512 MB' },
@@ -314,7 +321,7 @@ function PlayerView(opts) {
       {
         onPick: (v) => {
           store.saveSettings({ streamCacheMB: v });
-          toast(v ? t('Pré-carregamento: {n} MB (vale no próximo vídeo)', { n: v }) : t('Pré-carregamento desligado'), 3500);
+          toast(v === -1 ? t('Automático · direto primeiro') : v ? t('Pré-carregamento: {n} MB (vale no próximo vídeo)', { n: v }) : t('Pré-carregamento desligado'), 3500);
         },
       }
     );
@@ -410,7 +417,10 @@ function PlayerView(opts) {
   }
 
   // ---------- Carregamento ----------
+  let playbackRequest = 0;
   function start() {
+    const request = ++playbackRequest;
+    stopCache();
     playSpeed = 1;
     filmCardShown = false;
     hideUndoSkip();
@@ -421,6 +431,12 @@ function PlayerView(opts) {
     tracksPromise = null;
     addonSubs = null;
     renderer.clear();
+    renderer.setOffset(0);
+    currentCues = null;
+    syncRequest++;
+    stalls = 0;
+    waitingSince = 0;
+    waitingMs = 0;
     currentSub = { kind: 'off' };
     segments = [];
     segmentsLoaded = false;
@@ -431,7 +447,7 @@ function PlayerView(opts) {
     server
       .toPlayable(stream, seriesInfo())
       .then((res) => {
-        if (!alive) return;
+        if (!alive || request !== playbackRequest) return;
         destroyPreview();
         copyBroken = false;
         cacheFallbackDone = false;
@@ -449,7 +465,7 @@ function PlayerView(opts) {
         // Faixas embutidas só quando o usuário abre o menu: o ffprobe do servidor lê o arquivo
         // e, num torrent, rouba prioridade do trecho que está tocando.
       })
-      .catch((e) => fail(e.message));
+      .catch((e) => alive && request === playbackRequest && fail(e.message));
   }
 
   let tracksPromise = null;
@@ -475,6 +491,7 @@ function PlayerView(opts) {
 
   function loadSubtitles() {
     const forVideo = video;
+    const forStream = stream;
     addonSubs = null;
     if (stream && Array.isArray(stream.subtitles)) {
       const stSubs = stream.subtitles.map((s, idx) => ({
@@ -482,23 +499,27 @@ function PlayerView(opts) {
         url: s.url,
         lang: s.lang || s.language || 'und',
         addon: s.addon || t('Transmissão'),
-        label: s.label || s.title || '',
+        label: s.label || s.title || s.name || s.filename || '',
+        matchPercentage: s.matchPercentage,
       }));
       addonSubs = (addonSubs || []).concat(stSubs);
     }
+    const hints = (stream && stream.behaviorHints) || {};
+    const extra = { filename: hints.filename, videoSize: hints.videoSize, videoHash: hints.videoHash };
     addons
-      .fetchSubtitles(meta.type, video.id, {}, (list) => {
-        if (!alive || forVideo !== video) return;
+      .fetchSubtitles(meta.type, video.id, extra, (list) => {
+        if (!alive || forVideo !== video || forStream !== stream) return;
         addonSubs = (addonSubs || []).concat(list);
         autoPick();
       })
       .catch(() => {
+        if (!alive || forVideo !== video || forStream !== stream) return;
         if (!addonSubs) addonSubs = [];
       });
     // SubDL (Settings → Subtitles), when the user has a key.
     if (subdl.key())
       subdl.search(meta.type, video.id, meta, video).then((list) => {
-        if (!alive || forVideo !== video || !list.length) return;
+        if (!alive || forVideo !== video || forStream !== stream || !list.length) return;
         addonSubs = (addonSubs || []).concat(list);
         autoPick();
       });
@@ -568,7 +589,8 @@ function PlayerView(opts) {
     if (autoDone.sub || !(settings.subtitlesAuto || mem.sub) || !prefSubs.length) return;
     if (addonSubs) {
       for (let p = 0; p < prefSubs.length; p++) {
-        const s = addonSubs.find((x) => lang2(x.lang) === lang2(prefSubs[p]));
+        const s = addonSubs.filter(x => lang2(x.lang) === lang2(prefSubs[p]))
+          .sort((a, b) => releaseInfo(b).score - releaseInfo(a).score)[0];
         if (s) {
           autoDone.sub = true;
           selectAddonSub(s, true);
@@ -647,8 +669,23 @@ function PlayerView(opts) {
     if (!cleanLock) showControls();
     saveProgress();
   });
-  videoEl.addEventListener('waiting', () => showSpinner(true));
+  let stalls = 0;
+  let waitingSince = 0;
+  let waitingMs = 0;
+  function finishWait() {
+    if (waitingSince) waitingMs += Date.now() - waitingSince;
+    waitingSince = 0;
+  }
+  videoEl.addEventListener('playing', finishWait);
+  videoEl.addEventListener('waiting', () => {
+    showSpinner(true);
+    if (hasPlayed && !waitingSince && wantPlaying && seekTarget === null) {
+      stalls++;
+      waitingSince = Date.now();
+    }
+  });
   videoEl.addEventListener('canplay', () => {
+    finishWait();
     showSpinner(false);
     message('');
   });
@@ -741,6 +778,8 @@ function PlayerView(opts) {
     const hh = st.height || videoEl.videoHeight;
     add(t('Player'), videoEl.isAVPlay ? 'Samsung AVPlay' : 'HTML5');
     add(t('Resolução'), w && hh ? w + '×' + hh + (hh >= 2000 ? ' (4K)' : hh >= 1000 ? ' (1080p)' : hh >= 700 ? ' (720p)' : '') : '');
+    const waited = waitingMs + (waitingSince ? Date.now() - waitingSince : 0);
+    add(t('Rebufferizações'), stalls + ' · ' + (waited / 1000).toFixed(1) + ' s');
     add(t('Codec'), st.codec);
     add('FPS', st.fps ? Math.round(st.fps * 100) / 100 : '');
     add(t('Taxa do vídeo'), fmtRate(st.bitrate));
@@ -1000,7 +1039,8 @@ function PlayerView(opts) {
   // ---------- Subtitle sync shortcut ----------
   // Channel up/down (or yellow/blue, or the phone remote) move add-on subtitles by SUB_STEP
   // seconds while playing; the value is remembered per episode/film.
-  const SUB_STEP = 0.25;
+  const SUB_STEP = 0.1;
+  let syncRequest = 0;
   const SUB_DELAYS = 'subDelays';
   // The old automatic sync could save wrong delays: they are cleared once more.
   if (!store.get('subDelaysFixed2', false)) {
@@ -1009,28 +1049,33 @@ function PlayerView(opts) {
   }
 
   function savedDelay() {
-    return (store.get(SUB_DELAYS, {}) || {})[video.id] || 0;
+    const saved = store.get(SUB_DELAYS, {}) || {};
+    return saved[currentSub.delayKey || video.id] || 0;
   }
 
   function rememberDelay(v) {
     const all = store.get(SUB_DELAYS, {}) || {};
-    delete all[video.id];
-    if (v) all[video.id] = v;
+    const key = currentSub.delayKey || video.id;
+    delete all[key];
+    if (v) all[key] = v;
     const keys = Object.keys(all);
     if (keys.length > 200) delete all[keys[0]]; // oldest first (insertion order)
     store.set(SUB_DELAYS, all);
   }
 
   function setSubDelay(v) {
-    v = Math.round(Math.max(-30, Math.min(30, v)) * 100) / 100;
+    v = Math.round(Math.max(-180, Math.min(180, v)) * 1000) / 1000;
+    syncRequest++;
+    autoSyncedId = '';
     renderer.setOffset(v);
+    renderer.update(videoEl.currentTime);
     rememberDelay(v);
     return v;
   }
 
   function nudgeSubs(dir) {
     if (currentSub.kind === 'off') return toast(t('Ligue uma legenda primeiro.'));
-    if (currentSub.kind === 'embedded') return toast(t('O ajuste funciona com legendas de addons (OpenSubtitles etc.).'), 4000);
+    if ((currentSub.kind !== 'addon' && !currentSub.extracted) || !renderer.active()) return toast(t('O ajuste funciona com legendas de addons (OpenSubtitles etc.).'), 4000);
     const v = setSubDelay(renderer.offset() + dir * SUB_STEP);
     toast(t('Atraso da legenda: {n}s', { n: (v > 0 ? '+' : '') + v.toFixed(2) }) + '  ·  ' + (v < 0 ? t('Legenda aparece antes') : v > 0 ? t('Legenda aparece depois') : t('Sem ajuste')), 1800);
   }
@@ -1038,6 +1083,17 @@ function PlayerView(opts) {
     const err = videoEl.error;
     log.warn('Erro de vídeo', err && err.code, err && err.message, mediaUrl);
     if (!alive) return;
+    if (videoEl.isAVPlay && !hasPlayed && !cacheSid && mediaUrl && !cacheFallbackDone && cacheLimitMB() === -1) {
+      const retryUrl = makePlayUrl(mediaUrl, true);
+      if (cacheSid) {
+        cacheFallbackDone = true;
+        if (!pendingStart && lastResumeMs > 0) pendingStart = lastResumeMs;
+        playSrc = retryUrl;
+        videoEl.autoplay = true;
+        videoEl.src = retryUrl;
+        return;
+      }
+    }
     // Local disk cache proxy failed before playback started: fall back transparently to direct URL.
     if (cacheSid && !hasPlayed && !cacheFallbackDone && mediaUrl) {
       cacheFallbackDone = true;
@@ -1057,6 +1113,7 @@ function PlayerView(opts) {
       return;
     }
     // Smart Choice: before giving up, try its next-best source.
+    if (!hasPlayed && cacheSid) stopCache();
     if (!hasPlayed && opts.fallbacks && opts.fallbacks.length) {
       stream = opts.fallbacks.shift();
       toast(t('Essa fonte não tocou. Tentando outra...'));
@@ -1379,12 +1436,12 @@ function PlayerView(opts) {
   let wantPlaying = false;
   let pendingRestoreAudio = null;
   let unstickTimer = null;
-  function resumePlay() {
+  function resumePlay(replaying = false) {
     const wasPausedMs = pausedAt ? Date.now() - pausedAt : 0;
     pausedAt = 0;
     wantPlaying = true;
     const backSec = +store.settings().pauseRewindSec || 0;
-    if (backSec > 0 && wasPausedMs >= 4000 && !isLive && videoEl.currentTime > backSec) {
+    if (!replaying && backSec > 0 && wasPausedMs >= 4000 && !isLive && videoEl.currentTime > backSec) {
       try {
         videoEl.currentTime = Math.max(0, videoEl.currentTime - backSec);
       } catch (e) {}
@@ -1405,8 +1462,8 @@ function PlayerView(opts) {
       }, 3500);
     }
   }
-  function togglePlay() {
-    if (videoEl.paused) resumePlay();
+  function togglePlay(replaying = false) {
+    if (videoEl.paused) resumePlay(replaying === true);
     else {
       wantPlaying = false;
       videoEl.pause();
@@ -1420,7 +1477,7 @@ function PlayerView(opts) {
     const cMb = cacheLimitMB();
     const items = [
       { label: '⏩  ' + t('Velocidade de reprodução') + ': ' + playSpeed + 'x', value: 'speed' },
-      { label: '⚡  ' + t('Pré-carregamento 4K na TV') + ': ' + (cMb ? (cMb >= 1024 ? cMb / 1024 + ' GB' : cMb + ' MB') : t('Desligado')), value: 'cache' },
+      { label: '⚡  ' + t('Pré-carregamento 4K na TV') + ': ' + (cMb === -1 ? t('Automático · direto primeiro') : cMb ? (cMb >= 1024 ? cMb / 1024 + ' GB' : cMb + ' MB') : t('Desligado')), value: 'cache' },
       { label: '⛶  ' + t('Tela'), value: 'fit' },
       { label: '☰  ' + t('Capítulos'), value: 'chap' },
       { label: '☾  ' + t('Dormir') + (sleepOn ? '  ·  ' + t('Ligado') : ''), value: 'sleep' },
@@ -1483,7 +1540,7 @@ function PlayerView(opts) {
   let copyBroken = false;
   let copyWant = 0;
   function copyOn() {
-    return store.settings().seekPreviewCopy === true && !copyBroken && !!mediaUrl;
+    return !(videoEl.isAVPlay && cacheLimitMB() === -1) && store.settings().seekPreviewCopy === true && !copyBroken && !!mediaUrl;
   }
   function showCopy(sec, pct) {
     clearTimeout(copyFree);
@@ -1900,6 +1957,7 @@ function PlayerView(opts) {
     nativeSubsOff();
     const cs = { kind: 'embedded', index: index, extracted: true, sid: 'kai' + Math.random().toString(36).slice(2), segs: {}, cues: [], busy: false };
     currentSub = cs;
+    renderer.setOffset(savedDelay());
     ensureSegments();
   }
 
@@ -2023,12 +2081,29 @@ function PlayerView(opts) {
   let currentCues = null;
   function selectAddonSub(s, silent) {
     disableEmbeddedSubs();
-    currentSub = { kind: 'addon', id: s.id || s.url };
+    const selection = { kind: 'addon', id: s.url || s.id };
+    currentSub = selection;
+    renderer.clear();
+    currentCues = null;
+    syncedBefore = null;
+    autoSyncedId = '';
+    syncRequest++;
     renderer.setOffset(savedDelay());
     subs
       .load(s.url, server.subtitlesProxy(s.url))
       .then((cues) => {
-        if (!alive || currentSub.id !== (s.id || s.url)) return;
+        if (!alive || currentSub !== selection) return;
+        if (!cues.length) throw new Error('Empty subtitle');
+        // Identify the timing without retaining provider URLs or credentials.
+        const signature = [cues.length, cues[0].start, cues[Math.floor(cues.length / 2)].start, cues[cues.length - 1].start];
+        selection.delayKey = video.id + '|' + signature.join(',');
+        const saved = store.get(SUB_DELAYS, {}) || {};
+        if (saved[video.id] && !saved[selection.delayKey]) {
+          saved[selection.delayKey] = saved[video.id];
+          delete saved[video.id];
+          store.set(SUB_DELAYS, saved);
+        }
+        renderer.setOffset(savedDelay());
         currentCues = cues;
         renderer.set(cues);
         // Automatic sync (like Nuvio): lined up with the film's own subtitle timing; applied only when sure.
@@ -2036,7 +2111,11 @@ function PlayerView(opts) {
         if (settings.subAutoSync !== false && !savedDelay()) fileSync(true);
         if (!silent) toast(t('Legenda: {lang}', { lang: langName(s.lang) }));
       })
-      .catch(() => toast(t('Não foi possível baixar a legenda.')));
+      .catch(() => {
+        if (!alive || selection !== currentSub) return;
+        currentSub = { kind: 'off' };
+        toast(t('Não foi possível baixar a legenda.'));
+      });
   }
 
   // Menus de faixas: lê as faixas embutidas só agora, quando o usuário pede.
@@ -2068,7 +2147,7 @@ function PlayerView(opts) {
         const rawLb = [info && info.label, tr.label].filter(Boolean).join(' ');
         return {
           label: trackName(rawL, rawLb, i) + (i === 0 ? ' · ' + t('Original') : '') + (info && info.label ? ' · ' + info.label : tr.label ? ' · ' + tr.label : ''),
-          sub: [(info && info.codec) || tr.codec, tr.channels || (info && info.channels) ? t('{n} canais', { n: tr.channels || info.channels }) : ''].filter(Boolean).join(' · '),
+          sub: [(info && info.codec) || tr.codec, tr.channels || (info && info.channels) ? t('{n} canais', { n: tr.channels || info.channels }) : '', tr.sampleRate ? tr.sampleRate / 1000 + ' kHz' : ''].filter(Boolean).join(' · '),
           value: i,
           checked: tr.enabled,
           _lang: lang2(detectLang(rawL, rawLb)),
@@ -2108,9 +2187,14 @@ function PlayerView(opts) {
         shown = filtered.concat([{ label: '🌐 ' + t('Mostrar todas as faixas ({n})', { n: list.length }), value: '__all' }]);
       }
     }
+    if (videoEl.isAVPlay) {
+      shown = shown.concat([{ label: t('Amplificação PCM indisponível'), sub: t('O AVPlay controla o áudio nesta TV.'), value: '__pcm' }]);
+    }
     menu(t('Áudio'), shown, {
+      center: true,
       empty: server.isAvailable() || videoEl.isAVPlay ? t('Só uma faixa de áudio.') : t('Para listar as faixas, conecte o servidor do PC em Ajustes.'),
       onPick: (i) => {
+        if (i === '__pcm') return toast(t('O AVPlay controla o áudio nesta TV.'));
         if (i === '__all') return openAudioMenu(true);
         selectEmbeddedAudio(i);
         const av2 = videoEl.isAVPlay ? videoEl.audioTrackList() : [];
@@ -2191,40 +2275,78 @@ function PlayerView(opts) {
       });
     }
     const pref = preferredSubLangs();
-    const sorted = (addonSubs || []).slice().sort((a, b) => {
-      const ia = pref.findIndex((p) => lang2(p) === lang2(a.lang));
-      const ib = pref.findIndex((p) => lang2(p) === lang2(b.lang));
-      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
-    });
-    sorted.slice(0, 80).forEach((s) => {
-      const isCur = currentSub.kind === 'addon' && currentSub.id === (s.id || s.url);
-      if (!langAllowed(s.lang, isCur)) {
+    const groups = [];
+    (addonSubs || []).forEach(s => {
+      const active = currentSub.kind === 'addon' && currentSub.id === (s.url || s.id);
+      if (!langAllowed(s.lang, active)) {
         hiddenCount++;
         return;
       }
-      opts2.push({
-        label: langName(s.lang),
-        sub: s.addon || 'Addon',
-        value: { kind: 'addon', sub: s },
-        checked: isCur,
+      const lang = lang2(s.lang) || s.lang || 'und';
+      let group = groups.find(g => g.lang === lang);
+      if (!group) {
+        const rank = pref.findIndex(p => lang2(p) === lang);
+        group = { lang, rank: rank < 0 ? 99 : rank, items: [], active: false };
+        groups.push(group);
+      }
+      const info = releaseInfo(s);
+      const score = info.score >= 0 ? info.score + '%  ·  ' : '';
+      group.active = group.active || active;
+      group.items.push({
+        label: score + info.source,
+        sub: info.label || langName(s.lang),
+        score: info.score, checked: active, value: s,
       });
     });
+    groups.sort((a, b) => a.rank - b.rank || a.lang.localeCompare(b.lang));
+    const tracks = opts2.splice(1);
+    groups.forEach(group => {
+      const title = langName(group.items[0].value.lang) + '  (' + group.items.length + ')';
+      opts2.push({ label: title, checked: group.active, value: { kind: 'group', group, title } });
+    });
+    opts2.push(...tracks);
     if (hiddenCount > 0) {
       opts2.push({ label: '🌐 ' + t('Mostrar todos os idiomas (+{n})', { n: hiddenCount }), value: { kind: 'all' } });
     }
-    if (currentSub.kind === 'addon') {
+    if (currentSub.kind === 'addon' && currentCues) {
       opts2.push({ label: '🔄 ' + t('Sincronizar com o filme'), sub: autoSyncedId === currentSub.id ? t('Sincronizada automaticamente') : t('Usa o tempo da legenda que vem dentro do arquivo'), value: { kind: 'autosync' } });
       if (syncedBefore !== null) opts2.push({ label: '↩ ' + t('Desfazer sincronização'), sub: t('Volta ao atraso de antes'), value: { kind: 'undosync' } });
     }
-    opts2.push({ label: t('Atraso da legenda: {n}s', { n: renderer.offset().toFixed(1) }), sub: t('Ajustar sincronia'), value: { kind: 'delay' } });
-    opts2.push({ label: t('Tamanho: {n}%', { n: store.settings().subtitleSize || 100 }), value: { kind: 'size' } });
+    if ((currentSub.kind === 'addon' || currentSub.extracted) && renderer.active()) {
+      opts2.unshift({ label: t('Sincronizar por frase') + '  ·  ' + delayLabel(renderer.offset()), sub: t('Ajustar sincronia'), value: { kind: 'delay' } });
+    }
+    opts2.splice(1, 0, { label: t('Estilo da legenda'), sub: t('Tamanho: {n}%', { n: store.settings().subtitleSize || 100 }), value: { kind: 'size' } });
     menu(t('Legendas'), opts2, {
       empty: addonSubs === null ? t('Carregando legendas...') : t('Nenhuma legenda.'),
       onPick: (v) => {
+        if (v.kind === 'group') {
+          const items = v.group.items.sort((a, b) => b.score - a.score);
+          const pageSize = 40;
+          function showPage(start) {
+            const page = items.slice(start, start + pageSize);
+            if (start > 0) page.unshift({ label: t('Página anterior'), value: 'prev' });
+            if (start + pageSize < items.length) page.push({ label: t('Próximo'), value: 'next' });
+            const files = menu(v.title, page, {
+              center: true,
+              onPick(s) {
+                if (s === 'prev') return showPage(start - pageSize);
+                if (s === 'next') return showPage(start + pageSize);
+                autoDone.sub = true;
+                rememberTrack('sub', s.lang);
+                selectAddonSub(s);
+              },
+            });
+            files.el.classList.add('subtitle-files');
+            if (start && !page.some(item => item.checked)) nav.focus(files.el.querySelectorAll('.opt')[1]);
+            else nav.focusFirst(files.el);
+          }
+          const selected = Math.max(0, items.findIndex(item => item.checked));
+          showPage(Math.floor(selected / pageSize) * pageSize);
+          return;
+        }
         if (v.kind === 'all') return openSubsMenu(true);
-        if (v.kind === 'off' || v.kind === 'embedded' || v.kind === 'addon' || v.kind === 'avtext') autoDone.sub = true;
+        if (v.kind === 'off' || v.kind === 'embedded' || v.kind === 'avtext') autoDone.sub = true;
         if (v.kind === 'off') rememberTrack('sub', 'off');
-        else if (v.kind === 'addon') rememberTrack('sub', v.sub.lang);
         else if (v.kind === 'embedded') rememberTrack('sub', embedded.subs[v.index] && embedded.subs[v.index].lang);
         else if (v.kind === 'avtext') rememberTrack('sub', avText[v.index] && avText[v.index].language);
         if (v.kind === 'off') {
@@ -2233,22 +2355,14 @@ function PlayerView(opts) {
           currentSub = { kind: 'off' };
         } else if (v.kind === 'embedded') selectEmbeddedSub(v.index);
         else if (v.kind === 'avtext') selectAvText(v.index);
-        else if (v.kind === 'addon') selectAddonSub(v.sub);
-        else if (v.kind === 'delay') delayMenu();
-        else if (v.kind === 'autosync') fileSync(false);
+        else if (v.kind === 'delay') {
+          syncRequest++;
+          timingMenu(videoEl, renderer, setSubDelay, togglePlay);
+        } else if (v.kind === 'autosync') fileSync(false);
         else if (v.kind === 'undosync') undoSync();
         else if (v.kind === 'size') sizeMenu();
       },
     });
-  }
-
-  function delayMenu() {
-    const vals = [-5, -3, -2, -1, -0.5, -0.25, 0, 0.25, 0.5, 1, 2, 3, 5];
-    menu(
-      t('Atraso da legenda'),
-      vals.map((v) => ({ label: (v > 0 ? '+' : '') + v + 's', sub: v < 0 ? t('Legenda aparece antes') : v > 0 ? t('Legenda aparece depois') : t('Sem ajuste'), value: v, checked: renderer.offset() === v })),
-      { onPick: (v) => setSubDelay(v) }
-    );
   }
 
   // ---- Automatic subtitle sync (like Nuvio) ----
@@ -2290,13 +2404,14 @@ function PlayerView(opts) {
   // quiet: started by the app when a subtitle is loaded (a message only when it worked).
   function fileSync(quiet) {
     if (currentSub.kind !== 'addon' || !currentCues || !currentCues.length) return quiet ? null : toast(t('Ligue uma legenda de addon primeiro.'));
+    const request = ++syncRequest;
     const mine = currentSub.id;
     const cues = currentCues;
-    const lang = ((addonSubs || []).find((x) => (x.id || x.url) === mine) || {}).lang;
+    const lang = ((addonSubs || []).find((x) => (x.url || x.id) === mine) || {}).lang;
     if (!quiet) toast(t('Sincronizando com o filme...'), 3000);
     fileTimeline()
       .then((tl) => {
-        if (!alive || currentSub.id !== mine) return;
+        if (!alive || request !== syncRequest || currentSub.id !== mine) return;
         // The film's subtitle in the same language first (most alike), then the others.
         const tracks = tl.tracks.slice().sort((a, b) => (sameLang(b.lang, lang) ? 1 : 0) - (sameLang(a.lang, lang) ? 1 : 0) || (a.forced ? 1 : 0) - (b.forced ? 1 : 0));
         let best = null;
@@ -2307,7 +2422,7 @@ function PlayerView(opts) {
         });
         if (!best) return !quiet && toast(t('Não deu para sincronizar com segurança: a legenda não bate com a do filme. Tente outra legenda.'), 6000);
         syncedBefore = renderer.offset();
-        if (best.scale !== 1) renderer.set(rescale(cues, best.scale));
+        renderer.set(rescale(cues, best.scale));
         // Applied, not saved: it is worked out again each time (a delay you set by hand is saved).
         renderer.setOffset(Math.round(best.offset * 100) / 100);
         autoSyncedId = mine;
@@ -2330,19 +2445,12 @@ function PlayerView(opts) {
   }
 
   function sizeMenu() {
-    const vals = [70, 85, 100, 115, 130, 150];
-    const cur = store.settings().subtitleSize || 100;
-    menu(
-      t('Tamanho da legenda'),
-      vals.map((v) => ({ label: v + '%', value: v, checked: v === cur })),
-      {
-        onPick: (v) => {
-          const next = store.saveSettings({ subtitleSize: v });
-          substyle.apply(subsEl, next);
-          if (currentSub.kind === 'embedded') substyle.applyNative(mediaId(), next);
-        },
-      }
-    );
+    styleMenu(next => {
+      substyle.apply(subsEl, next);
+      renderer.stripSDH(next.subtitleStripSDH);
+      renderer.update(videoEl.currentTime);
+      if (currentSub.kind === 'embedded') substyle.applyNative(mediaId(), next);
+    });
   }
 
   function sourcesMenu() {
@@ -2580,7 +2688,7 @@ function PlayerView(opts) {
           if (!videoEl.paused) saveProgress();
         }, SAVE_MS);
         watchTimer = setInterval(watchdog, 2000);
-        frameTimer = setInterval(grabFrame, 2000);
+        if (!videoEl.isAVPlay && !isLive) frameTimer = setInterval(grabFrame, 2000);
         // Build de desenvolvimento: estado do buffer a cada 10s no log remoto.
         if (__KAI_DEVLOG__) statusTimer = setInterval(() => !videoEl.paused && diag('status'), 10000);
       }

@@ -1676,6 +1676,7 @@ export function SettingsView() {
         );
 
       const CACHE_OPTS = [
+        { id: -1, label: t('Automático · direto primeiro') },
         { id: 0, label: t('Desligado') },
         { id: 256, label: '256 MB' },
         { id: 512, label: '512 MB' },

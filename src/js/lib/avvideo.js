@@ -18,7 +18,7 @@ export function available() {
   }
 }
 
-export function create() {
+export function create(options = {}) {
   const AV = window.webapis.avplay;
   const node = h('object', { type: 'application/avplayer' });
   node.className = 'av-video';
@@ -174,6 +174,17 @@ export function create() {
     try {
       AV.open(url);
       opened = true;
+      if (!options.live && /^https?:/i.test(url)) {
+        // Some firmware versions reject individual hints. Keep the native defaults there.
+        const hint = (method, ...args) => {
+          try {
+            if (typeof AV[method] === 'function') AV[method](...args);
+          } catch (e) { /* optional */ }
+        };
+        hint('setBufferingParam', 'PLAYER_BUFFER_FOR_PLAY', 'PLAYER_BUFFER_SIZE_IN_SECOND', 5);
+        hint('setBufferingParam', 'PLAYER_BUFFER_FOR_RESUME', 'PLAYER_BUFFER_SIZE_IN_SECOND', 4);
+        hint('setTimeoutForBuffering', 10);
+      }
       setListener(gen);
       applyFit();
     } catch (e) {
@@ -295,6 +306,7 @@ export function create() {
         index: all[i].index,
         language: String(rawLang).trim(),
         label: String(rawLabel).trim(),
+        sampleRate: Number(extra.sample_rate || extra.sampleRate || extra.sampling_rate) || 0,
         channels: extra.channels ? Number(extra.channels) : 0,
         codec: String(rawCodec).trim(),
       });
@@ -483,7 +495,7 @@ export function create() {
     audioTrackList() {
       const list = trackInfo('AUDIO');
       const cur = pendingAudio !== null ? pendingAudio : currentIndex('AUDIO');
-      return list.map((tr, i) => ({ language: tr.language, label: tr.label || '', channels: tr.channels, codec: tr.codec, enabled: cur === null ? i === 0 : tr.index === cur }));
+      return list.map((tr, i) => ({ language: tr.language, label: tr.label || '', sampleRate: tr.sampleRate, channels: tr.channels, codec: tr.codec, enabled: cur === null ? i === 0 : tr.index === cur }));
     },
     // position = place in audioTrackList()
     selectAudio(position) {

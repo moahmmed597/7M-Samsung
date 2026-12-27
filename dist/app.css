@@ -1436,3 +1436,16 @@ body.ui-autohide-top.layout-topnav .sidebar.top-hidden {
   -webkit-transform: translateY(-110px); transform: translateY(-110px);
   opacity: 0;
 }
+
+/* Player tools stay clear of the captions while adjusting timing. */
+.sync-dialog { background: transparent; }
+.sync-dialog .modal-box { top: 70px; bottom: auto; right: 70px; width: 650px; background: rgba(15,22,36,.96); }
+.sync-dialog .opt.focused { background: #284d7e; }
+.sync-dialog .opt small { color: #d3deef; font-size: 20px; }
+.sync-slider { direction: ltr; text-align: center; font-size: 32px; }
+.sync-scale { position: relative; height: 20px; margin: 18px 10px; background: repeating-linear-gradient(to right,#8295ac 0,#8295ac 2px,transparent 2px,transparent 5%); border-bottom: 2px solid #8295ac; }
+.sync-scale:before { content: ''; position: absolute; left: 50%; bottom: 0; height: 30px; border-left: 3px solid white; }
+.sync-scale i { position: absolute; bottom: -6px; width: 10px; height: 36px; margin-left: -5px; border-radius: 6px; background: #68e5db; }
+.style-control { display: flex; justify-content: space-between; align-items: center; }
+.style-control span { color: #8bf4eb; white-space: pre; }
+.subtitle-files .opt small { direction: ltr; white-space: normal; word-break: break-all; max-height: 2.7em; line-height: 1.35; color: #d3deef; }

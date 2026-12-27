@@ -172,6 +172,11 @@ export function fetchSubtitles(type, id, extra, onAddon) {
   return Promise.all(
     sources.map((a) =>
       getJSON(url(a, 'subtitles', type, id, extra), { timeout: 15000 })
+        .catch(error => {
+          // Older providers may only implement the plain subtitle route.
+          if (!extra || (!extra.filename && !extra.videoSize && !extra.videoHash)) throw error;
+          return getJSON(url(a, 'subtitles', type, id), { timeout: 15000 });
+        })
         .then((r) => ((r && r.subtitles) || []).map((s) => Object.assign({ addon: a.manifest.name }, s)))
         .catch(() => [])
         .then((list) => {

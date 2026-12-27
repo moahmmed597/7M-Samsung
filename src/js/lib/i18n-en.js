@@ -1,5 +1,21 @@
 // Traduções para inglês. Chave = texto original em português.
 export const EN = {
+  'Página anterior': 'Previous page',
+  'Automático · direto primeiro': 'Auto · direct first',
+  'Rebufferizações': 'Rebuffers and total wait',
+  'Repetir a última frase': 'Replay last line',
+  '← Adiantar · Atrasar → · OK para concluir': '← Earlier · Later → · OK to finish',
+  'Sincronizar por frase': 'Sync by dialogue',
+  'Pressione OK ao ouvir o início da frase': 'Press OK when the line starts',
+  'Zerar atraso': 'Reset delay',
+  'Nenhuma frase próxima. Tente outra posição.': 'No lines nearby. Try another position.',
+  'Escolha a frase ouvida em {time}': 'Choose the line heard at {time}',
+  'Ligada': 'On',
+  'Ocultar sons e música (SDH)': 'Hide sound cues (SDH)',
+  'Opacidade do texto': 'Text opacity',
+  'Estilo da legenda': 'Subtitle style',
+  'Amplificação PCM indisponível': 'PCM boost unavailable',
+  'O AVPlay controla o áudio nesta TV.': 'AVPlay handles audio on this TV.',
   // Navegação e geral
   'Início': 'Home',
   'Buscar': 'Search',

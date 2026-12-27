@@ -57,6 +57,7 @@ function find(list, id) {
 export function apply(el, s) {
   const font = find(FONTS, s.subtitleFont);
   const pos = find(POSITIONS, s.subtitlePosition);
+  el.style.opacity = String((s.subtitleOpacity || 100) / 100);
   el.style.fontFamily = font.css;
   el.style.fontSize = Math.round(BASE_PX * ((s.subtitleSize || 100) / 100)) + 'px';
   el.style.fontWeight = s.subtitleBold === false ? '500' : '700';

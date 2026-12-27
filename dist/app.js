@@ -1,5 +1,9 @@
 var _templateObject, _templateObject2;
 function _taggedTemplateLiteral(e, t) { return t || (t = e.slice(0)), Object.freeze(Object.defineProperties(e, { raw: { value: Object.freeze(t) } })); }
+function _toConsumableArray(r) { return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
+function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
+function _arrayWithoutHoles(r) { if (Array.isArray(r)) return _arrayLikeToArray(r); }
 function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
 function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
 function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r; if ("undefined" != typeof Symbol && void 0 !== (r = t[Symbol.toPrimitive])) { var i = r.call(t, e || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === e ? String : Number)(t); }
@@ -4898,6 +4902,22 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
 
   // src/js/lib/i18n-en.js
   var EN = {
+    "Página anterior": "Previous page",
+    "Automático · direto primeiro": "Auto · direct first",
+    "Rebufferizações": "Rebuffers and total wait",
+    "Repetir a última frase": "Replay last line",
+    "← Adiantar · Atrasar → · OK para concluir": "← Earlier · Later → · OK to finish",
+    "Sincronizar por frase": "Sync by dialogue",
+    "Pressione OK ao ouvir o início da frase": "Press OK when the line starts",
+    "Zerar atraso": "Reset delay",
+    "Nenhuma frase próxima. Tente outra posição.": "No lines nearby. Try another position.",
+    "Escolha a frase ouvida em {time}": "Choose the line heard at {time}",
+    "Ligada": "On",
+    "Ocultar sons e música (SDH)": "Hide sound cues (SDH)",
+    "Opacidade do texto": "Text opacity",
+    "Estilo da legenda": "Subtitle style",
+    "Amplificação PCM indisponível": "PCM boost unavailable",
+    "O AVPlay controla o áudio nesta TV.": "AVPlay handles audio on this TV.",
     // Navegação e geral
     "Início": "Home",
     "Buscar": "Search",
@@ -6559,6 +6579,22 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
 
   // src/js/lib/i18n-ar.js
   var AR = {
+    "Página anterior": "الصفحة السابقة",
+    "Automático · direto primeiro": "تلقائي · تشغيل مباشر أولاً",
+    "Rebufferizações": "مرات إعادة التخزين ومدتها",
+    "Repetir a última frase": "إعادة آخر جملة",
+    "← Adiantar · Atrasar → · OK para concluir": "يسار للتقديم · يمين للتأخير · OK للحفظ",
+    "Sincronizar por frase": "مزامنة بالجملة",
+    "Pressione OK ao ouvir o início da frase": "اضغط OK أول ما تسمع الجملة",
+    "Zerar atraso": "تصفير التوقيت",
+    "Nenhuma frase próxima. Tente outra posição.": "ما فيه جمل قريبة. جرّب وقت ثاني.",
+    "Escolha a frase ouvida em {time}": "اختر الجملة اللي سمعتها عند {time}",
+    "Ligada": "تشغيل",
+    "Ocultar sons e música (SDH)": "إخفاء وصف الأصوات (SDH)",
+    "Opacidade do texto": "عتامة النص",
+    "Estilo da legenda": "تنسيق الترجمة",
+    "Amplificação PCM indisponível": "تضخيم PCM غير متاح",
+    "O AVPlay controla o áudio nesta TV.": "مشغّل سامسونج يتحكم بالصوت مباشرة.",
     // Navegação e geral
     "Início": "الرئيسية",
     "Buscar": "بحث",
@@ -8926,8 +8962,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     simklClientId: "",
     playerEngine: "auto",
     // 'auto' = Samsung AVPlay when present (audio track switching) | 'html5'
-    streamCacheMB: 512,
-    // 0 = off | 256..8192 (local TV / USB disk ring-buffer for 4K pause-to-buffer)
+    streamCacheMB: -1,
+    // -1 = automatic | 0 = off | 256..8192 (local TV / USB disk ring-buffer for 4K pause-to-buffer)
     cacheUseUsb: true,
     // automatically use an attached writable USB stick for 4K cache when available
     lastSpeedMbps: 0,
@@ -8950,6 +8986,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     animeAudioLangs: ["jpn", "ja"],
     // anime default: Japanese audio
     subtitleSize: 100,
+    subtitleStripSDH: false,
+    subtitleOpacity: 100,
     subtitleFont: "nata",
     subtitleStyle: "kai",
     subtitleColor: "#ffffff",
@@ -13595,6 +13633,11 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     return Promise.all(sources3.map(function (a) {
       return getJSON(url(a, "subtitles", type, id, extra), {
         timeout: 15e3
+      }).catch(function (error) {
+        if (!extra || !extra.filename && !extra.videoSize && !extra.videoHash) throw error;
+        return getJSON(url(a, "subtitles", type, id), {
+          timeout: 15e3
+        });
       }).then(function (r) {
         return (r && r.subtitles || []).map(function (s) {
           return Object.assign({
@@ -13723,6 +13766,329 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     return cinemeta(src === "cinemeta-featured" ? "imdbRating" : "top");
   }
 
+  // src/js/lib/substyle.js
+  var FONTS2 = [{
+    id: "nata",
+    label: "Nata Sans (padrão Kai)",
+    css: "'Nata Sans', 'Montserrat', sans-serif"
+  }, {
+    id: "montserrat",
+    label: "Montserrat",
+    css: "'Montserrat', sans-serif"
+  }, {
+    id: "samsung-ar",
+    label: "Samsung Arabic (خط سامسونج رسمي)",
+    css: "'SamsungOneArabic', 'SamsungOne', 'Noto Sans Arabic', 'Cairo', sans-serif"
+  }, {
+    id: "almarai",
+    label: "المراعي السينمائي (Almarai)",
+    css: "'Almarai', 'SamsungOneArabic', 'Segoe UI', sans-serif"
+  }, {
+    id: "tajawal",
+    label: "تجوال الحديث (Tajawal)",
+    css: "'Tajawal', 'SamsungOneArabic', 'Cairo', sans-serif"
+  }, {
+    id: "messiri",
+    label: "المسيري الكوفي (El Messiri)",
+    css: "'El Messiri', 'SamsungOneArabic', sans-serif"
+  }, {
+    id: "arabic",
+    label: "خط عربي واضح (Noto / Cairo)",
+    css: "'Noto Sans Arabic', 'Cairo', 'Segoe UI', Tahoma, sans-serif"
+  }, {
+    id: "tv",
+    label: "Fonte da TV (Samsung/LG)",
+    css: "'SamsungOne', 'LG Display', 'Museo Sans', sans-serif"
+  }, {
+    id: "classic",
+    label: "Clássica (Arial)",
+    css: "Arial, Helvetica, sans-serif"
+  }];
+  var STYLES = [{
+    id: "kai",
+    label: "Contorno fino + sombra (Kai)"
+  }, {
+    id: "outline",
+    label: "Contorno grosso"
+  }, {
+    id: "shadow",
+    label: "Só sombra"
+  }, {
+    id: "box",
+    label: "Caixa de fundo"
+  }, {
+    id: "strongbox",
+    label: "خلفية داكنة واضحة (OLED HDR)"
+  }];
+  var COLORS2 = [{
+    id: "#ffffff",
+    label: "Branco",
+    webos: "white"
+  }, {
+    id: "#ffe14d",
+    label: "Amarelo",
+    webos: "yellow"
+  }, {
+    id: "#dcdcdc",
+    label: "Cinza claro",
+    webos: "white"
+  }, {
+    id: "#8ff0ff",
+    label: "Ciano",
+    webos: "blue"
+  }];
+  var POSITIONS = [{
+    id: "low",
+    label: "Baixa",
+    bottom: 56,
+    webos: -3
+  }, {
+    id: "mid",
+    label: "Média",
+    bottom: 120,
+    webos: 0
+  }, {
+    id: "high",
+    label: "Alta",
+    bottom: 200,
+    webos: 2
+  }];
+  var SIZES2 = [70, 85, 100, 115, 130, 150];
+  var BASE_PX = 64;
+  var SHADOWS = {
+    kai: "-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 2px 2px 3px rgba(0,0,0,0.9)",
+    outline: "-3px -3px 0 #000, 0 -3px 0 #000, 3px -3px 0 #000, 3px 0 0 #000, 3px 3px 0 #000, 0 3px 0 #000, -3px 3px 0 #000, -3px 0 0 #000, 0 0 8px rgba(0,0,0,0.8)",
+    shadow: "3px 3px 6px rgba(0,0,0,0.95), 0 0 10px rgba(0,0,0,0.6)",
+    box: "none",
+    strongbox: "none"
+  };
+  function find(list5, id) {
+    return list5.find(function (x) {
+      return x.id === id;
+    }) || list5[0];
+  }
+  function apply3(el, s) {
+    var font = find(FONTS2, s.subtitleFont);
+    var pos = find(POSITIONS, s.subtitlePosition);
+    el.style.opacity = String((s.subtitleOpacity || 100) / 100);
+    el.style.fontFamily = font.css;
+    el.style.fontSize = Math.round(BASE_PX * ((s.subtitleSize || 100) / 100)) + "px";
+    el.style.fontWeight = s.subtitleBold === false ? "500" : "700";
+    el.style.color = s.subtitleColor || "#ffffff";
+    el.style.textShadow = SHADOWS[s.subtitleStyle] || SHADOWS.kai;
+    el.style.bottom = pos.bottom + "px";
+    el.classList.toggle("box", s.subtitleStyle === "box" || s.subtitleStyle === "strongbox");
+    el.classList.toggle("strong-box", s.subtitleStyle === "strongbox");
+  }
+  function applyNative(mediaId, s) {
+    if (!hasLuna() || !mediaId) return;
+    var size = s.subtitleSize || 100;
+    var fontSize = size <= 85 ? 0 : size <= 100 ? 1 : size <= 125 ? 2 : size <= 150 ? 3 : 4;
+    var color = find(COLORS2, s.subtitleColor).webos;
+    var box2 = s.subtitleStyle === "box";
+    var calls = {
+      setSubtitleCharacterColor: {
+        charColor: color
+      },
+      setSubtitleFontSize: {
+        fontSize: fontSize
+      },
+      setSubtitlePosition: {
+        position: find(POSITIONS, s.subtitlePosition).webos
+      },
+      setSubtitleBackgroundColor: {
+        bgColor: "black"
+      },
+      setSubtitleBackgroundOpacity: {
+        bgOpacity: box2 ? 190 : 0
+      },
+      setSubtitleCharacterOpacity: {
+        charOpacity: 255
+      }
+    };
+    Object.keys(calls).forEach(function (m) {
+      luna("luna://com.webos.media", m, Object.assign({
+        mediaId: mediaId
+      }, calls[m])).catch(function () {});
+    });
+  }
+  function labels(s) {
+    return {
+      font: find(FONTS2, s.subtitleFont).label,
+      style: find(STYLES, s.subtitleStyle).label,
+      color: find(COLORS2, s.subtitleColor).label,
+      position: find(POSITIONS, s.subtitlePosition).label
+    };
+  }
+
+  // src/js/lib/subtitleTools.js
+  function releaseInfo(s) {
+    var idLabel = /^\[\d{1,3}%\]/.test(s.id) ? s.id : "";
+    var label = String(s.label || s.title || s.name || s.filename || s.release_name || s.release || idLabel);
+    var source = String(s.addon || "Addon");
+    var match = (label + " " + source).match(/\[\s*(\d{1,3})\s*%\s*\]/);
+    var score = match ? Number(match[1]) : parseFloat(s.matchPercentage);
+    return {
+      score: score >= 0 && score <= 100 ? score : -1,
+      source: source.replace(/\[\s*\d+%\s*\]/, "").trim(),
+      label: label.replace(/\[\s*\d+%\s*\]/, "").trim()
+    };
+  }
+  function delayLabel(value) {
+    return (value > 0 ? "+" : "") + value.toFixed(3) + " s";
+  }
+  function timingMenu(video, renderer, setDelay, toggle2) {
+    var readout = h("b", {
+      dir: "ltr"
+    });
+    var marker = h("i");
+    var slider = h("div.sync-slider", null, [readout, h("div.sync-scale", null, marker)]);
+    var rows2 = [{
+      label: slider,
+      value: "done",
+      sub: t("← Adiantar · Atrasar → · OK para concluir")
+    }, {
+      label: t("Sincronizar por frase"),
+      sub: t("Pressione OK ao ouvir o início da frase"),
+      value: "line"
+    }, {
+      label: t("Zerar atraso"),
+      value: "reset"
+    }, {
+      label: t("Repetir a última frase"),
+      value: "replay"
+    }];
+    var track = renderer.timeline();
+    var dialog = menu(t("Atraso da legenda"), rows2, {
+      onKey: function onKey(e) {
+        var k = e.keyCode;
+        if (k === KEY.PLAYPAUSE || k === KEY.PLAY || k === KEY.PAUSE) {
+          if (k === KEY.PLAYPAUSE || k === KEY.PLAY === video.paused) toggle2();
+          return true;
+        }
+        if (k !== KEY.LEFT && k !== KEY.RIGHT) return false;
+        focus(slider.parentNode);
+        var step = e.repeat ? 1 : 0.1;
+        setDelay(renderer.offset() + (k === KEY.LEFT ? -step : step));
+        paint();
+        return true;
+      },
+      onPick: function onPick(action) {
+        if (action === "reset") setDelay(0);
+        if (action === "replay") {
+          var time = video.currentTime - renderer.offset();
+          for (var i = track.length - 1; i >= 0; i--) {
+            if (track[i].start <= time) {
+              video.currentTime = Math.max(0, track[i].start + renderer.offset() - 0.5);
+              if (video.paused) toggle2(true);
+              return;
+            }
+          }
+          return toast(t("Nenhuma frase próxima. Tente outra posição."));
+        }
+        if (action !== "line") return;
+        var now = video.currentTime;
+        var target = Math.max(0, now - (video.paused ? 0 : 0.3));
+        var nearby = track.filter(function (c) {
+          return c.text && Math.abs(c.start - target) <= 180;
+        });
+        if (!nearby.length) return toast(t("Nenhuma frase próxima. Tente outra posição."));
+        var focus2 = 0;
+        var distance = function distance(c) {
+          return Math.abs(c.start + renderer.offset() - target);
+        };
+        nearby.forEach(function (c, i) {
+          if (distance(c) < distance(nearby[focus2])) focus2 = i;
+        });
+        var start4 = Math.max(0, Math.min(focus2 - 45, nearby.length - 90));
+        var choices = nearby.slice(start4, start4 + 90).map(function (cue, i) {
+          return {
+            label: h("span", {
+              dir: "auto",
+              html: cue.text.replace(/\n/g, " ")
+            }),
+            sub: fmtTime(cue.start) + "   ·   " + delayLabel(target - cue.start),
+            value: cue.start,
+            checked: start4 + i === focus2
+          };
+        });
+        menu(t("Escolha a frase ouvida em {time}", {
+          time: fmtTime(now)
+        }), choices, {
+          center: true,
+          onPick: function onPick(sec) {
+            if (renderer.timeline() !== track) return;
+            toast(t("Atraso da legenda: {n}s", {
+              n: setDelay(target - sec).toFixed(3)
+            }));
+          }
+        });
+      }
+    });
+    dialog.el.classList.add("sync-dialog");
+    function paint() {
+      var value = renderer.offset();
+      readout.textContent = delayLabel(value);
+      var position = Math.log(1 + Math.abs(value)) / Math.log(181);
+      marker.style.left = 50 + Math.sign(value) * position * 50 + "%";
+    }
+    paint();
+  }
+  function styleMenu(apply5) {
+    var offOn = [t("Desligada"), t("Ligada")];
+    var controls = [["subtitleSize", t("Tamanho da legenda"), [70, 85, 100, 115, 130, 150], function (v) {
+      return v + "%";
+    }], ["subtitleStripSDH", t("Ocultar sons e música (SDH)"), [false, true], function (v) {
+      return offOn[+v];
+    }], ["subtitleBold", t("Negrito"), [false, true], function (v) {
+      return offOn[+v];
+    }], ["subtitleColor", t("Cor do texto"), COLORS2.map(function (c) {
+      return c.id;
+    }), function (v) {
+      return v;
+    }], ["subtitleOpacity", t("Opacidade do texto"), [30, 40, 50, 60, 70, 80, 90, 100], function (v) {
+      return v + "%";
+    }]];
+    var settings2 = settings();
+    var labels2 = controls.map(function () {
+      return h("span", {
+        dir: "ltr"
+      });
+    });
+    function draw(i) {
+      var _controls$i = _slicedToArray(controls[i], 4),
+        key5 = _controls$i[0],
+        format = _controls$i[3];
+      labels2[i].textContent = "−   " + format(settings2[key5]) + "   +";
+    }
+    function adjust(i, dir) {
+      var _controls$i2 = _slicedToArray(controls[i], 3),
+        key5 = _controls$i2[0],
+        values = _controls$i2[2];
+      var pos = Math.max(0, Math.min(values.length - 1, values.indexOf(settings2[key5]) + dir));
+      settings2 = saveSettings(_defineProperty({}, key5, values[pos]));
+      apply5(settings2);
+      draw(i);
+    }
+    var rows2 = controls.map(function (control, i) {
+      draw(i);
+      return {
+        label: h("div.style-control", null, [control[1], labels2[i]])
+      };
+    });
+    var panel = menu(t("Estilo da legenda"), rows2, {
+      onKey: function onKey(e) {
+        if (e.keyCode !== KEY.LEFT && e.keyCode !== KEY.RIGHT) return false;
+        var i = labels2.findIndex(function (label) {
+          return current2().contains(label);
+        });
+        if (i >= 0) adjust(i, e.keyCode === KEY.LEFT ? -1 : 1);
+        return true;
+      }
+    });
+    panel.el.classList.add("sync-dialog");
+  }
+
   // src/js/lib/subs.js
   function toSec(ts) {
     if (!ts) return NaN;
@@ -13845,6 +14211,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   function Renderer(el) {
     var cues = [];
     var _offset = 0;
+    var _stripSDH = false;
     var lastHtml = "";
     var idx = 0;
     function find3(t2) {
@@ -13878,6 +14245,12 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         });
         idx = 0;
       },
+      timeline: function timeline() {
+        return cues;
+      },
+      stripSDH: function stripSDH(enabled4) {
+        return _stripSDH = enabled4;
+      },
       active: function active() {
         return cues.length > 0;
       },
@@ -13890,164 +14263,13 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       update: function update(t2) {
         if (!cues.length) return;
         var html = find3(t2 - _offset);
+        if (_stripSDH) {
+          html = html.replace(/\[[^\]\n]+\]|【[^】\n]+】/g, "").replace(/^\s*(?:\([^()\n]+\)|[♪♫].*|[A-Z][A-Z ]{1,24}:)\s*/gm, "").trim();
+        }
         if (html === lastHtml) return;
         lastHtml = html;
         el.innerHTML = html ? '<span dir="auto">' + html + "</span>" : "";
       }
-    };
-  }
-
-  // src/js/lib/substyle.js
-  var FONTS2 = [{
-    id: "nata",
-    label: "Nata Sans (padrão Kai)",
-    css: "'Nata Sans', 'Montserrat', sans-serif"
-  }, {
-    id: "montserrat",
-    label: "Montserrat",
-    css: "'Montserrat', sans-serif"
-  }, {
-    id: "samsung-ar",
-    label: "Samsung Arabic (خط سامسونج رسمي)",
-    css: "'SamsungOneArabic', 'SamsungOne', 'Noto Sans Arabic', 'Cairo', sans-serif"
-  }, {
-    id: "almarai",
-    label: "المراعي السينمائي (Almarai)",
-    css: "'Almarai', 'SamsungOneArabic', 'Segoe UI', sans-serif"
-  }, {
-    id: "tajawal",
-    label: "تجوال الحديث (Tajawal)",
-    css: "'Tajawal', 'SamsungOneArabic', 'Cairo', sans-serif"
-  }, {
-    id: "messiri",
-    label: "المسيري الكوفي (El Messiri)",
-    css: "'El Messiri', 'SamsungOneArabic', sans-serif"
-  }, {
-    id: "arabic",
-    label: "خط عربي واضح (Noto / Cairo)",
-    css: "'Noto Sans Arabic', 'Cairo', 'Segoe UI', Tahoma, sans-serif"
-  }, {
-    id: "tv",
-    label: "Fonte da TV (Samsung/LG)",
-    css: "'SamsungOne', 'LG Display', 'Museo Sans', sans-serif"
-  }, {
-    id: "classic",
-    label: "Clássica (Arial)",
-    css: "Arial, Helvetica, sans-serif"
-  }];
-  var STYLES = [{
-    id: "kai",
-    label: "Contorno fino + sombra (Kai)"
-  }, {
-    id: "outline",
-    label: "Contorno grosso"
-  }, {
-    id: "shadow",
-    label: "Só sombra"
-  }, {
-    id: "box",
-    label: "Caixa de fundo"
-  }, {
-    id: "strongbox",
-    label: "خلفية داكنة واضحة (OLED HDR)"
-  }];
-  var COLORS2 = [{
-    id: "#ffffff",
-    label: "Branco",
-    webos: "white"
-  }, {
-    id: "#ffe14d",
-    label: "Amarelo",
-    webos: "yellow"
-  }, {
-    id: "#dcdcdc",
-    label: "Cinza claro",
-    webos: "white"
-  }, {
-    id: "#8ff0ff",
-    label: "Ciano",
-    webos: "blue"
-  }];
-  var POSITIONS = [{
-    id: "low",
-    label: "Baixa",
-    bottom: 56,
-    webos: -3
-  }, {
-    id: "mid",
-    label: "Média",
-    bottom: 120,
-    webos: 0
-  }, {
-    id: "high",
-    label: "Alta",
-    bottom: 200,
-    webos: 2
-  }];
-  var SIZES2 = [70, 85, 100, 115, 130, 150];
-  var BASE_PX = 64;
-  var SHADOWS = {
-    kai: "-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 2px 2px 3px rgba(0,0,0,0.9)",
-    outline: "-3px -3px 0 #000, 0 -3px 0 #000, 3px -3px 0 #000, 3px 0 0 #000, 3px 3px 0 #000, 0 3px 0 #000, -3px 3px 0 #000, -3px 0 0 #000, 0 0 8px rgba(0,0,0,0.8)",
-    shadow: "3px 3px 6px rgba(0,0,0,0.95), 0 0 10px rgba(0,0,0,0.6)",
-    box: "none",
-    strongbox: "none"
-  };
-  function find(list5, id) {
-    return list5.find(function (x) {
-      return x.id === id;
-    }) || list5[0];
-  }
-  function apply3(el, s) {
-    var font = find(FONTS2, s.subtitleFont);
-    var pos = find(POSITIONS, s.subtitlePosition);
-    el.style.fontFamily = font.css;
-    el.style.fontSize = Math.round(BASE_PX * ((s.subtitleSize || 100) / 100)) + "px";
-    el.style.fontWeight = s.subtitleBold === false ? "500" : "700";
-    el.style.color = s.subtitleColor || "#ffffff";
-    el.style.textShadow = SHADOWS[s.subtitleStyle] || SHADOWS.kai;
-    el.style.bottom = pos.bottom + "px";
-    el.classList.toggle("box", s.subtitleStyle === "box" || s.subtitleStyle === "strongbox");
-    el.classList.toggle("strong-box", s.subtitleStyle === "strongbox");
-  }
-  function applyNative(mediaId, s) {
-    if (!hasLuna() || !mediaId) return;
-    var size = s.subtitleSize || 100;
-    var fontSize = size <= 85 ? 0 : size <= 100 ? 1 : size <= 125 ? 2 : size <= 150 ? 3 : 4;
-    var color = find(COLORS2, s.subtitleColor).webos;
-    var box2 = s.subtitleStyle === "box";
-    var calls = {
-      setSubtitleCharacterColor: {
-        charColor: color
-      },
-      setSubtitleFontSize: {
-        fontSize: fontSize
-      },
-      setSubtitlePosition: {
-        position: find(POSITIONS, s.subtitlePosition).webos
-      },
-      setSubtitleBackgroundColor: {
-        bgColor: "black"
-      },
-      setSubtitleBackgroundOpacity: {
-        bgOpacity: box2 ? 190 : 0
-      },
-      setSubtitleCharacterOpacity: {
-        charOpacity: 255
-      }
-    };
-    Object.keys(calls).forEach(function (m) {
-      luna("luna://com.webos.media", m, Object.assign({
-        mediaId: mediaId
-      }, calls[m])).catch(function () {});
-    });
-  }
-  function labels(s) {
-    return {
-      font: find(FONTS2, s.subtitleFont).label,
-      style: find(STYLES, s.subtitleStyle).label,
-      color: find(COLORS2, s.subtitleColor).label,
-      position: find(POSITIONS, s.subtitlePosition).label
     };
   }
 
@@ -14593,6 +14815,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     }
   }
   function create() {
+    var options = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : {};
     var AV = window.webapis.avplay;
     var node = h("object", {
       type: "application/avplayer"
@@ -14747,6 +14970,19 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       try {
         AV.open(url2);
         opened = true;
+        if (!options.live && /^https?:/i.test(url2)) {
+          var hint = function hint(method) {
+            try {
+              for (var _len = arguments.length, args = new Array(_len > 1 ? _len - 1 : 0), _key = 1; _key < _len; _key++) {
+                args[_key - 1] = arguments[_key];
+              }
+              if (typeof AV[method] === "function") AV[method].apply(AV, args);
+            } catch (e) {}
+          };
+          hint("setBufferingParam", "PLAYER_BUFFER_FOR_PLAY", "PLAYER_BUFFER_SIZE_IN_SECOND", 5);
+          hint("setBufferingParam", "PLAYER_BUFFER_FOR_RESUME", "PLAYER_BUFFER_SIZE_IN_SECOND", 4);
+          hint("setTimeoutForBuffering", 10);
+        }
         setListener(gen);
         applyFit();
       } catch (e) {
@@ -14865,6 +15101,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           index: all3[i].index,
           language: String(rawLang).trim(),
           label: String(rawLabel).trim(),
+          sampleRate: Number(extra.sample_rate || extra.sampleRate || extra.sampling_rate) || 0,
           channels: extra.channels ? Number(extra.channels) : 0,
           codec: String(rawCodec).trim()
         });
@@ -15042,6 +15279,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           return {
             language: tr.language,
             label: tr.label || "",
+            sampleRate: tr.sampleRate,
             channels: tr.channels,
             codec: tr.codec,
             enabled: cur === null ? i === 0 : tr.index === cur
@@ -16564,7 +16802,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     var settings2 = settings();
     var isLive = !!opts.live || /^live:/.test(String(meta && meta.id || ""));
     var useAV = settings2.playerEngine !== "html5" && available();
-    var videoEl = useAV ? create() : h("video", {
+    var videoEl = useAV ? create({
+      live: isLive
+    }) : h("video", {
       preload: "auto"
     });
     var videoNode = useAV ? videoEl.node : videoEl;
@@ -16740,6 +16980,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     statsEl.style.display = "none";
     var el = h("div.view.player", null, [videoNode, nightEl, subsEl, statsEl, overlay2, clockEl, skipBox, undoSkipBox, upNextBox, postBox, spinner, msgEl, ageEl]);
     var renderer = Renderer(subsEl);
+    renderer.stripSDH(settings2.subtitleStripSDH);
     apply3(subsEl, settings2);
     var FITS = [{
       id: "original",
@@ -16857,11 +17098,12 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     }
     function pollCache() {
       if (!alive || !cacheSid) return;
+      var session2 = cacheSid;
       getJSON("http://127.0.0.1:" + PORT + "/api/cache-status?id=" + encodeURIComponent(cacheSid), {
         timeout: 4e3,
         quiet: true
       }).then(function (r) {
-        if (!alive || !cacheSid || !r) return;
+        if (!alive || cacheSid !== session2 || !r) return;
         cacheInfo = r;
         if (controlsOn && !cleanLock) updateTimes();
       }).catch(function () {});
@@ -16872,10 +17114,13 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       setTimeout(pollCache, 800);
     }
     function makePlayUrl(rawUrl) {
+      var retryDirect = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : false;
       stopCache();
-      var mb = cacheLimitMB();
+      var limit = cacheLimitMB();
+      if (limit === -1 && videoEl.isAVPlay && !retryDirect) return rawUrl;
+      var mb = limit === -1 ? 512 : limit;
       var useUsb = settings().cacheUseUsb === false ? "0" : "1";
-      if (!viaServer && !isLive && !cacheFallbackDone && mb > 0 && serviceVersion() >= 10 && /^https?:\/\//i.test(rawUrl) && !/\.m3u8(\?|$)/i.test(rawUrl)) {
+      if (!viaServer && !isLive && !cacheFallbackDone && mb > 0 && serviceVersion() >= 10 && /^https?:\/\//i.test(rawUrl) && !/\.(m3u8|mpd)([?#]|$)/i.test(rawUrl)) {
         cacheSid = "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
         startCachePoll();
         var extM = /\.(mkv|mp4|mov|avi|ts|m4v|webm)(?:[?#]|$)/i.exec(rawUrl);
@@ -16886,6 +17131,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     }
     function cacheMenu() {
       var OPTS = [{
+        id: -1,
+        label: t("Automático · direto primeiro")
+      }, {
         id: 0,
         label: t("Desligado")
       }, {
@@ -16931,7 +17179,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           saveSettings({
             streamCacheMB: v
           });
-          toast(v ? t("Pré-carregamento: {n} MB (vale no próximo vídeo)", {
+          toast(v === -1 ? t("Automático · direto primeiro") : v ? t("Pré-carregamento: {n} MB (vale no próximo vídeo)", {
             n: v
           }) : t("Pré-carregamento desligado"), 3500);
         }
@@ -17040,7 +17288,10 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       while (i + 1 < vids.length && hideFillers() && isFiller(meta.id, vids[i + 1].id)) i++;
       return i + 1 < vids.length ? vids[i + 1] : null;
     }
+    var playbackRequest = 0;
     function start4() {
+      var request3 = ++playbackRequest;
+      stopCache();
       playSpeed = 1;
       filmCardShown = false;
       hideUndoSkip();
@@ -17051,6 +17302,12 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       tracksPromise = null;
       addonSubs = null;
       renderer.clear();
+      renderer.setOffset(0);
+      currentCues = null;
+      syncRequest++;
+      stalls = 0;
+      waitingSince = 0;
+      waitingMs = 0;
       currentSub = {
         kind: "off"
       };
@@ -17061,7 +17318,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       nativeOffDone = false;
       hideSkip();
       toPlayable(stream, seriesInfo()).then(function (res) {
-        if (!alive) return;
+        if (!alive || request3 !== playbackRequest) return;
         destroyPreview();
         copyBroken = false;
         cacheFallbackDone = false;
@@ -17075,7 +17332,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         freeBackgroundMemory();
         loadSubtitles();
       }).catch(function (e) {
-        return fail(e.message);
+        return alive && request3 === playbackRequest && fail(e.message);
       });
     }
     var tracksPromise = null;
@@ -17097,6 +17354,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     }
     function loadSubtitles() {
       var forVideo = video;
+      var forStream = stream;
       addonSubs = null;
       if (stream && Array.isArray(stream.subtitles)) {
         var stSubs = stream.subtitles.map(function (s, idx) {
@@ -17105,20 +17363,28 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
             url: s.url,
             lang: s.lang || s.language || "und",
             addon: s.addon || t("Transmissão"),
-            label: s.label || s.title || ""
+            label: s.label || s.title || s.name || s.filename || "",
+            matchPercentage: s.matchPercentage
           };
         });
         addonSubs = (addonSubs || []).concat(stSubs);
       }
-      fetchSubtitles(meta.type, video.id, {}, function (list5) {
-        if (!alive || forVideo !== video) return;
+      var hints = stream && stream.behaviorHints || {};
+      var extra = {
+        filename: hints.filename,
+        videoSize: hints.videoSize,
+        videoHash: hints.videoHash
+      };
+      fetchSubtitles(meta.type, video.id, extra, function (list5) {
+        if (!alive || forVideo !== video || forStream !== stream) return;
         addonSubs = (addonSubs || []).concat(list5);
         autoPick();
       }).catch(function () {
+        if (!alive || forVideo !== video || forStream !== stream) return;
         if (!addonSubs) addonSubs = [];
       });
       if (key()) search(meta.type, video.id, meta, video).then(function (list5) {
-        if (!alive || forVideo !== video || !list5.length) return;
+        if (!alive || forVideo !== video || forStream !== stream || !list5.length) return;
         addonSubs = (addonSubs || []).concat(list5);
         autoPick();
       });
@@ -17208,9 +17474,11 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       if (autoDone.sub || !(settings2.subtitlesAuto || mem2.sub) || !prefSubs.length) return;
       if (addonSubs) {
         var _loop5 = function _loop5(p) {
-            var s = addonSubs.find(function (x) {
+            var s = addonSubs.filter(function (x) {
               return lang2(x.lang) === lang2(prefSubs[p]);
-            });
+            }).sort(function (a, b) {
+              return releaseInfo(b).score - releaseInfo(a).score;
+            })[0];
             if (s) {
               autoDone.sub = true;
               selectAddonSub(s, true);
@@ -17302,10 +17570,23 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       if (!cleanLock) showControls();
       saveProgress2();
     });
+    var stalls = 0;
+    var waitingSince = 0;
+    var waitingMs = 0;
+    function finishWait() {
+      if (waitingSince) waitingMs += Date.now() - waitingSince;
+      waitingSince = 0;
+    }
+    videoEl.addEventListener("playing", finishWait);
     videoEl.addEventListener("waiting", function () {
-      return showSpinner(true);
+      showSpinner(true);
+      if (hasPlayed && !waitingSince && wantPlaying && seekTarget === null) {
+        stalls++;
+        waitingSince = Date.now();
+      }
     });
     videoEl.addEventListener("canplay", function () {
+      finishWait();
       showSpinner(false);
       message("");
     });
@@ -17405,6 +17686,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       var hh = st.height || videoEl.videoHeight;
       add2(t("Player"), videoEl.isAVPlay ? "Samsung AVPlay" : "HTML5");
       add2(t("Resolução"), w && hh ? w + "×" + hh + (hh >= 2e3 ? " (4K)" : hh >= 1e3 ? " (1080p)" : hh >= 700 ? " (720p)" : "") : "");
+      var waited = waitingMs + (waitingSince ? Date.now() - waitingSince : 0);
+      add2(t("Rebufferizações"), stalls + " · " + (waited / 1e3).toFixed(1) + " s");
       add2(t("Codec"), st.codec);
       add2("FPS", st.fps ? Math.round(st.fps * 100) / 100 : "");
       add2(t("Taxa do vídeo"), fmtRate(st.bitrate));
@@ -17705,32 +17988,38 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       upNextCancelled = false;
       playNext();
     }
-    var SUB_STEP = 0.25;
+    var SUB_STEP = 0.1;
+    var syncRequest = 0;
     var SUB_DELAYS = "subDelays";
     if (!get("subDelaysFixed2", false)) {
       set(SUB_DELAYS, {});
       set("subDelaysFixed2", true);
     }
     function savedDelay() {
-      return (get(SUB_DELAYS, {}) || {})[video.id] || 0;
+      var saved = get(SUB_DELAYS, {}) || {};
+      return saved[currentSub.delayKey || video.id] || 0;
     }
     function rememberDelay(v) {
       var all3 = get(SUB_DELAYS, {}) || {};
-      delete all3[video.id];
-      if (v) all3[video.id] = v;
+      var key5 = currentSub.delayKey || video.id;
+      delete all3[key5];
+      if (v) all3[key5] = v;
       var keys2 = Object.keys(all3);
       if (keys2.length > 200) delete all3[keys2[0]];
       set(SUB_DELAYS, all3);
     }
     function setSubDelay(v) {
-      v = Math.round(Math.max(-30, Math.min(30, v)) * 100) / 100;
+      v = Math.round(Math.max(-180, Math.min(180, v)) * 1e3) / 1e3;
+      syncRequest++;
+      autoSyncedId = "";
       renderer.setOffset(v);
+      renderer.update(videoEl.currentTime);
       rememberDelay(v);
       return v;
     }
     function nudgeSubs(dir) {
       if (currentSub.kind === "off") return toast(t("Ligue uma legenda primeiro."));
-      if (currentSub.kind === "embedded") return toast(t("O ajuste funciona com legendas de addons (OpenSubtitles etc.)."), 4e3);
+      if (currentSub.kind !== "addon" && !currentSub.extracted || !renderer.active()) return toast(t("O ajuste funciona com legendas de addons (OpenSubtitles etc.)."), 4e3);
       var v = setSubDelay(renderer.offset() + dir * SUB_STEP);
       toast(t("Atraso da legenda: {n}s", {
         n: (v > 0 ? "+" : "") + v.toFixed(2)
@@ -17740,6 +18029,17 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       var err = videoEl.error;
       log.warn("Erro de vídeo", err && err.code, err && err.message, mediaUrl);
       if (!alive) return;
+      if (videoEl.isAVPlay && !hasPlayed && !cacheSid && mediaUrl && !cacheFallbackDone && cacheLimitMB() === -1) {
+        var retryUrl = makePlayUrl(mediaUrl, true);
+        if (cacheSid) {
+          cacheFallbackDone = true;
+          if (!pendingStart && lastResumeMs > 0) pendingStart = lastResumeMs;
+          playSrc = retryUrl;
+          videoEl.autoplay = true;
+          videoEl.src = retryUrl;
+          return;
+        }
+      }
       if (cacheSid && !hasPlayed && !cacheFallbackDone && mediaUrl) {
         cacheFallbackDone = true;
         if (!pendingStart && lastResumeMs > 0) pendingStart = lastResumeMs;
@@ -17762,6 +18062,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         }));
         return;
       }
+      if (!hasPlayed && cacheSid) stopCache();
       if (!hasPlayed && opts.fallbacks && opts.fallbacks.length) {
         stream = opts.fallbacks.shift();
         toast(t("Essa fonte não tocou. Tentando outra..."));
@@ -18079,11 +18380,12 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     var pendingRestoreAudio = null;
     var unstickTimer = null;
     function resumePlay() {
+      var replaying = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : false;
       var wasPausedMs = pausedAt ? Date.now() - pausedAt : 0;
       pausedAt = 0;
       wantPlaying = true;
       var backSec = +settings().pauseRewindSec || 0;
-      if (backSec > 0 && wasPausedMs >= 4e3 && !isLive && videoEl.currentTime > backSec) {
+      if (!replaying && backSec > 0 && wasPausedMs >= 4e3 && !isLive && videoEl.currentTime > backSec) {
         try {
           videoEl.currentTime = Math.max(0, videoEl.currentTime - backSec);
         } catch (e) {}
@@ -18102,7 +18404,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       }
     }
     function togglePlay() {
-      if (videoEl.paused) resumePlay();else {
+      var replaying = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : false;
+      if (videoEl.paused) resumePlay(replaying === true);else {
         wantPlaying = false;
         videoEl.pause();
       }
@@ -18116,7 +18419,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         label: "⏩  " + t("Velocidade de reprodução") + ": " + playSpeed + "x",
         value: "speed"
       }, {
-        label: "⚡  " + t("Pré-carregamento 4K na TV") + ": " + (cMb ? cMb >= 1024 ? cMb / 1024 + " GB" : cMb + " MB" : t("Desligado")),
+        label: "⚡  " + t("Pré-carregamento 4K na TV") + ": " + (cMb === -1 ? t("Automático · direto primeiro") : cMb ? cMb >= 1024 ? cMb / 1024 + " GB" : cMb + " MB" : t("Desligado")),
         value: "cache"
       }, {
         label: "⛶  " + t("Tela"),
@@ -18182,7 +18485,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     var copyBroken = false;
     var copyWant = 0;
     function copyOn() {
-      return settings().seekPreviewCopy === true && !copyBroken && !!mediaUrl;
+      return !(videoEl.isAVPlay && cacheLimitMB() === -1) && settings().seekPreviewCopy === true && !copyBroken && !!mediaUrl;
     }
     function showCopy(sec, pct) {
       clearTimeout(copyFree);
@@ -18579,6 +18882,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         busy: false
       };
       currentSub = cs;
+      renderer.setOffset(savedDelay());
       ensureSegments();
     }
     function ensureSegments() {
@@ -18716,13 +19020,29 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     var currentCues = null;
     function selectAddonSub(s, silent) {
       disableEmbeddedSubs();
-      currentSub = {
+      var selection = {
         kind: "addon",
-        id: s.id || s.url
+        id: s.url || s.id
       };
+      currentSub = selection;
+      renderer.clear();
+      currentCues = null;
+      syncedBefore = null;
+      autoSyncedId = "";
+      syncRequest++;
       renderer.setOffset(savedDelay());
       load3(s.url, subtitlesProxy(s.url)).then(function (cues) {
-        if (!alive || currentSub.id !== (s.id || s.url)) return;
+        if (!alive || currentSub !== selection) return;
+        if (!cues.length) throw new Error("Empty subtitle");
+        var signature = [cues.length, cues[0].start, cues[Math.floor(cues.length / 2)].start, cues[cues.length - 1].start];
+        selection.delayKey = video.id + "|" + signature.join(",");
+        var saved = get(SUB_DELAYS, {}) || {};
+        if (saved[video.id] && !saved[selection.delayKey]) {
+          saved[selection.delayKey] = saved[video.id];
+          delete saved[video.id];
+          set(SUB_DELAYS, saved);
+        }
+        renderer.setOffset(savedDelay());
         currentCues = cues;
         renderer.set(cues);
         if (settings2.subAutoSync !== false && !savedDelay()) fileSync(true);
@@ -18730,7 +19050,11 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           lang: langName(s.lang)
         }));
       }).catch(function () {
-        return toast(t("Não foi possível baixar a legenda."));
+        if (!alive || selection !== currentSub) return;
+        currentSub = {
+          kind: "off"
+        };
+        toast(t("Não foi possível baixar a legenda."));
       });
     }
     function withTracks(open2) {
@@ -18762,7 +19086,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
             label: trackName(rawL, rawLb, i) + (i === 0 ? " · " + t("Original") : "") + (info3 && info3.label ? " · " + info3.label : tr.label ? " · " + tr.label : ""),
             sub: [info3 && info3.codec || tr.codec, tr.channels || info3 && info3.channels ? t("{n} canais", {
               n: tr.channels || info3.channels
-            }) : ""].filter(Boolean).join(" · "),
+            }) : "", tr.sampleRate ? tr.sampleRate / 1e3 + " kHz" : ""].filter(Boolean).join(" · "),
             value: i,
             checked: tr.enabled,
             _lang: lang2(detectLang(rawL, rawLb))
@@ -18811,9 +19135,18 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           }]);
         }
       }
+      if (videoEl.isAVPlay) {
+        shown = shown.concat([{
+          label: t("Amplificação PCM indisponível"),
+          sub: t("O AVPlay controla o áudio nesta TV."),
+          value: "__pcm"
+        }]);
+      }
       menu(t("Áudio"), shown, {
+        center: true,
         empty: isAvailable() || videoEl.isAVPlay ? t("Só uma faixa de áudio.") : t("Para listar as faixas, conecte o servidor do PC em Ajustes."),
         onPick: function onPick(i) {
+          if (i === "__pcm") return toast(t("O AVPlay controla o áudio nesta TV."));
           if (i === "__all") return openAudioMenu(true);
           selectEmbeddedAudio(i);
           var av2 = videoEl.isAVPlay ? videoEl.audioTrackList() : [];
@@ -18909,31 +19242,57 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         });
       }
       var pref = preferredSubLangs();
-      var sorted = (addonSubs || []).slice().sort(function (a, b) {
-        var ia = pref.findIndex(function (p) {
-          return lang2(p) === lang2(a.lang);
-        });
-        var ib = pref.findIndex(function (p) {
-          return lang2(p) === lang2(b.lang);
-        });
-        return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
-      });
-      sorted.slice(0, 80).forEach(function (s) {
-        var isCur = currentSub.kind === "addon" && currentSub.id === (s.id || s.url);
-        if (!langAllowed(s.lang, isCur)) {
+      var groups = [];
+      (addonSubs || []).forEach(function (s) {
+        var active3 = currentSub.kind === "addon" && currentSub.id === (s.url || s.id);
+        if (!langAllowed(s.lang, active3)) {
           hiddenCount++;
           return;
         }
-        opts2.push({
-          label: langName(s.lang),
-          sub: s.addon || "Addon",
-          value: {
-            kind: "addon",
-            sub: s
-          },
-          checked: isCur
+        var lang3 = lang2(s.lang) || s.lang || "und";
+        var group = groups.find(function (g) {
+          return g.lang === lang3;
+        });
+        if (!group) {
+          var rank3 = pref.findIndex(function (p) {
+            return lang2(p) === lang3;
+          });
+          group = {
+            lang: lang3,
+            rank: rank3 < 0 ? 99 : rank3,
+            items: [],
+            active: false
+          };
+          groups.push(group);
+        }
+        var info3 = releaseInfo(s);
+        var score = info3.score >= 0 ? info3.score + "%  ·  " : "";
+        group.active = group.active || active3;
+        group.items.push({
+          label: score + info3.source,
+          sub: info3.label || langName(s.lang),
+          score: info3.score,
+          checked: active3,
+          value: s
         });
       });
+      groups.sort(function (a, b) {
+        return a.rank - b.rank || a.lang.localeCompare(b.lang);
+      });
+      var tracks2 = opts2.splice(1);
+      groups.forEach(function (group) {
+        var title = langName(group.items[0].value.lang) + "  (" + group.items.length + ")";
+        opts2.push({
+          label: title,
+          checked: group.active,
+          value: {
+            kind: "group",
+            group: group,
+            title: title
+          }
+        });
+      });
+      opts2.push.apply(opts2, _toConsumableArray(tracks2));
       if (hiddenCount > 0) {
         opts2.push({
           label: "🌐 " + t("Mostrar todos os idiomas (+{n})", {
@@ -18944,7 +19303,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           }
         });
       }
-      if (currentSub.kind === "addon") {
+      if (currentSub.kind === "addon" && currentCues) {
         opts2.push({
           label: "🔄 " + t("Sincronizar com o filme"),
           sub: autoSyncedId === currentSub.id ? t("Sincronizada automaticamente") : t("Usa o tempo da legenda que vem dentro do arquivo"),
@@ -18960,17 +19319,18 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           }
         });
       }
-      opts2.push({
-        label: t("Atraso da legenda: {n}s", {
-          n: renderer.offset().toFixed(1)
-        }),
-        sub: t("Ajustar sincronia"),
-        value: {
-          kind: "delay"
-        }
-      });
-      opts2.push({
-        label: t("Tamanho: {n}%", {
+      if ((currentSub.kind === "addon" || currentSub.extracted) && renderer.active()) {
+        opts2.unshift({
+          label: t("Sincronizar por frase") + "  ·  " + delayLabel(renderer.offset()),
+          sub: t("Ajustar sincronia"),
+          value: {
+            kind: "delay"
+          }
+        });
+      }
+      opts2.splice(1, 0, {
+        label: t("Estilo da legenda"),
+        sub: t("Tamanho: {n}%", {
           n: settings().subtitleSize || 100
         }),
         value: {
@@ -18980,31 +19340,55 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       menu(t("Legendas"), opts2, {
         empty: addonSubs === null ? t("Carregando legendas...") : t("Nenhuma legenda."),
         onPick: function onPick(v) {
+          if (v.kind === "group") {
+            var _showPage = function showPage(start5) {
+              var page3 = items3.slice(start5, start5 + pageSize);
+              if (start5 > 0) page3.unshift({
+                label: t("Página anterior"),
+                value: "prev"
+              });
+              if (start5 + pageSize < items3.length) page3.push({
+                label: t("Próximo"),
+                value: "next"
+              });
+              var files2 = menu(v.title, page3, {
+                center: true,
+                onPick: function onPick(s) {
+                  if (s === "prev") return _showPage(start5 - pageSize);
+                  if (s === "next") return _showPage(start5 + pageSize);
+                  autoDone.sub = true;
+                  rememberTrack("sub", s.lang);
+                  selectAddonSub(s);
+                }
+              });
+              files2.el.classList.add("subtitle-files");
+              if (start5 && !page3.some(function (item2) {
+                return item2.checked;
+              })) focus(files2.el.querySelectorAll(".opt")[1]);else focusFirst(files2.el);
+            };
+            var items3 = v.group.items.sort(function (a, b) {
+              return b.score - a.score;
+            });
+            var pageSize = 40;
+            var selected = Math.max(0, items3.findIndex(function (item2) {
+              return item2.checked;
+            }));
+            _showPage(Math.floor(selected / pageSize) * pageSize);
+            return;
+          }
           if (v.kind === "all") return openSubsMenu(true);
-          if (v.kind === "off" || v.kind === "embedded" || v.kind === "addon" || v.kind === "avtext") autoDone.sub = true;
-          if (v.kind === "off") rememberTrack("sub", "off");else if (v.kind === "addon") rememberTrack("sub", v.sub.lang);else if (v.kind === "embedded") rememberTrack("sub", embedded.subs[v.index] && embedded.subs[v.index].lang);else if (v.kind === "avtext") rememberTrack("sub", avText[v.index] && avText[v.index].language);
+          if (v.kind === "off" || v.kind === "embedded" || v.kind === "avtext") autoDone.sub = true;
+          if (v.kind === "off") rememberTrack("sub", "off");else if (v.kind === "embedded") rememberTrack("sub", embedded.subs[v.index] && embedded.subs[v.index].lang);else if (v.kind === "avtext") rememberTrack("sub", avText[v.index] && avText[v.index].language);
           if (v.kind === "off") {
             disableEmbeddedSubs();
             renderer.clear();
             currentSub = {
               kind: "off"
             };
-          } else if (v.kind === "embedded") selectEmbeddedSub(v.index);else if (v.kind === "avtext") selectAvText(v.index);else if (v.kind === "addon") selectAddonSub(v.sub);else if (v.kind === "delay") delayMenu();else if (v.kind === "autosync") fileSync(false);else if (v.kind === "undosync") undoSync();else if (v.kind === "size") sizeMenu();
-        }
-      });
-    }
-    function delayMenu() {
-      var vals = [-5, -3, -2, -1, -0.5, -0.25, 0, 0.25, 0.5, 1, 2, 3, 5];
-      menu(t("Atraso da legenda"), vals.map(function (v) {
-        return {
-          label: (v > 0 ? "+" : "") + v + "s",
-          sub: v < 0 ? t("Legenda aparece antes") : v > 0 ? t("Legenda aparece depois") : t("Sem ajuste"),
-          value: v,
-          checked: renderer.offset() === v
-        };
-      }), {
-        onPick: function onPick(v) {
-          return setSubDelay(v);
+          } else if (v.kind === "embedded") selectEmbeddedSub(v.index);else if (v.kind === "avtext") selectAvText(v.index);else if (v.kind === "delay") {
+            syncRequest++;
+            timingMenu(videoEl, renderer, setSubDelay, togglePlay);
+          } else if (v.kind === "autosync") fileSync(false);else if (v.kind === "undosync") undoSync();else if (v.kind === "size") sizeMenu();
         }
       });
     }
@@ -19066,14 +19450,15 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     }
     function fileSync(quiet) {
       if (currentSub.kind !== "addon" || !currentCues || !currentCues.length) return quiet ? null : toast(t("Ligue uma legenda de addon primeiro."));
+      var request3 = ++syncRequest;
       var mine = currentSub.id;
       var cues = currentCues;
       var lang3 = ((addonSubs || []).find(function (x) {
-        return (x.id || x.url) === mine;
+        return (x.url || x.id) === mine;
       }) || {}).lang;
       if (!quiet) toast(t("Sincronizando com o filme..."), 3e3);
       fileTimeline().then(function (tl) {
-        if (!alive || currentSub.id !== mine) return;
+        if (!alive || request3 !== syncRequest || currentSub.id !== mine) return;
         var tracks2 = tl.tracks.slice().sort(function (a, b) {
           return (sameLang(b.lang, lang3) ? 1 : 0) - (sameLang(a.lang, lang3) ? 1 : 0) || (a.forced ? 1 : 0) - (b.forced ? 1 : 0);
         });
@@ -19085,7 +19470,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         });
         if (!best2) return !quiet && toast(t("Não deu para sincronizar com segurança: a legenda não bate com a do filme. Tente outra legenda."), 6e3);
         syncedBefore = renderer.offset();
-        if (best2.scale !== 1) renderer.set(rescale(cues, best2.scale));
+        renderer.set(rescale(cues, best2.scale));
         renderer.setOffset(Math.round(best2.offset * 100) / 100);
         autoSyncedId = mine;
         var v = renderer.offset();
@@ -19100,22 +19485,11 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       });
     }
     function sizeMenu() {
-      var vals = [70, 85, 100, 115, 130, 150];
-      var cur = settings().subtitleSize || 100;
-      menu(t("Tamanho da legenda"), vals.map(function (v) {
-        return {
-          label: v + "%",
-          value: v,
-          checked: v === cur
-        };
-      }), {
-        onPick: function onPick(v) {
-          var next = saveSettings({
-            subtitleSize: v
-          });
-          apply3(subsEl, next);
-          if (currentSub.kind === "embedded") applyNative(mediaId(), next);
-        }
+      styleMenu(function (next) {
+        apply3(subsEl, next);
+        renderer.stripSDH(next.subtitleStripSDH);
+        renderer.update(videoEl.currentTime);
+        if (currentSub.kind === "embedded") applyNative(mediaId(), next);
       });
     }
     function sourcesMenu() {
@@ -19351,7 +19725,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
             if (!videoEl.paused) saveProgress2();
           }, SAVE_MS);
           watchTimer = setInterval(watchdog, 2e3);
-          frameTimer = setInterval(grabFrame, 2e3);
+          if (!videoEl.isAVPlay && !isLive) frameTimer = setInterval(grabFrame, 2e3);
           if ("") statusTimer = setInterval(function () {
             return !videoEl.paused && diag("status");
           }, 1e4);
@@ -34059,7 +34433,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var REPO = "moahmmed597/7M-Samsung";
   var REPO_URL = "https://github.com/" + REPO;
   var VERSION = "1.2.0";
-  var BUILD = "2026-12-17T15:19:19.060Z";
+  var BUILD = "2026-12-27T08:58:12.655Z";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
   var PURGE = "https://purge.jsdelivr.net/gh/" + REPO + "/";
   var FILES = ["package.json", "dist/index.html", "dist/loader.js", "dist/app.js", "dist/app.css", "dist/remote-service.js", "dist/build.json"];
@@ -36599,6 +36973,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           text: t("O player da Samsung (AVPlay) não carregou nesta TV, então o app usa o do navegador e não consegue trocar o áudio. Feche o app e abra de novo pelo TizenBrew; se continuar, avise.")
         }));
         var CACHE_OPTS = [{
+          id: -1,
+          label: t("Automático · direto primeiro")
+        }, {
           id: 0,
           label: t("Desligado")
         }, {

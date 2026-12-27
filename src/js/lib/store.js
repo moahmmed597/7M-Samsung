@@ -142,7 +142,7 @@ const DEFAULT_SETTINGS = {
   traktClientSecret: '',
   simklClientId: '',
   playerEngine: 'auto', // 'auto' = Samsung AVPlay when present (audio track switching) | 'html5'
-  streamCacheMB: 512, // 0 = off | 256..8192 (local TV / USB disk ring-buffer for 4K pause-to-buffer)
+  streamCacheMB: -1, // -1 = automatic | 0 = off | 256..8192 (local TV / USB disk ring-buffer for 4K pause-to-buffer)
   cacheUseUsb: true, // automatically use an attached writable USB stick for 4K cache when available
   lastSpeedMbps: 0, // last measured download speed from Settings -> Test internet
   askProfile: true, // "Quem está assistindo?" ao abrir
@@ -157,6 +157,8 @@ const DEFAULT_SETTINGS = {
   audioLangs: [], // vazio = mantém o áudio padrão do arquivo (original do filme/série)
   animeAudioLangs: ['jpn', 'ja'], // anime default: Japanese audio
   subtitleSize: 100,
+  subtitleStripSDH: false,
+  subtitleOpacity: 100,
   subtitleFont: 'nata',
   subtitleStyle: 'kai',
   subtitleColor: '#ffffff',

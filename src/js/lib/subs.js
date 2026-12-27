@@ -143,6 +143,7 @@ export function load(url, fallbackUrl) {
 export function Renderer(el) {
   let cues = [];
   let offset = 0;
+  let stripSDH = false;
   let lastHtml = '';
   let idx = 0;
 
@@ -176,12 +177,19 @@ export function Renderer(el) {
       cues.sort((a, b) => a.start - b.start);
       idx = 0;
     },
+    timeline: () => cues,
+    stripSDH: enabled => (stripSDH = enabled),
     active: () => cues.length > 0,
     setOffset: (sec) => (offset = sec),
     offset: () => offset,
     update: (t) => {
       if (!cues.length) return;
-      const html = find(t - offset);
+      let html = find(t - offset);
+      if (stripSDH) {
+        html = html.replace(/\[[^\]\n]+\]|【[^】\n]+】/g, '')
+          .replace(/^\s*(?:\([^()\n]+\)|[♪♫].*|[A-Z][A-Z ]{1,24}:)\s*/gm, '')
+          .trim();
+      }
       if (html === lastHtml) return;
       lastHtml = html;
       el.innerHTML = html ? '<span dir="auto">' + html + '</span>' : '';

@@ -1,5 +1,21 @@
 // Arabic translations: same keys as i18n-en.js (Portuguese base text), Arabic values.
 export const AR = {
+  'Página anterior': 'الصفحة السابقة',
+  'Automático · direto primeiro': 'تلقائي · تشغيل مباشر أولاً',
+  'Rebufferizações': 'مرات إعادة التخزين ومدتها',
+  'Repetir a última frase': 'إعادة آخر جملة',
+  '← Adiantar · Atrasar → · OK para concluir': 'يسار للتقديم · يمين للتأخير · OK للحفظ',
+  'Sincronizar por frase': 'مزامنة بالجملة',
+  'Pressione OK ao ouvir o início da frase': 'اضغط OK أول ما تسمع الجملة',
+  'Zerar atraso': 'تصفير التوقيت',
+  'Nenhuma frase próxima. Tente outra posição.': 'ما فيه جمل قريبة. جرّب وقت ثاني.',
+  'Escolha a frase ouvida em {time}': 'اختر الجملة اللي سمعتها عند {time}',
+  'Ligada': 'تشغيل',
+  'Ocultar sons e música (SDH)': 'إخفاء وصف الأصوات (SDH)',
+  'Opacidade do texto': 'عتامة النص',
+  'Estilo da legenda': 'تنسيق الترجمة',
+  'Amplificação PCM indisponível': 'تضخيم PCM غير متاح',
+  'O AVPlay controla o áudio nesta TV.': 'مشغّل سامسونج يتحكم بالصوت مباشرة.',
   // Navegação e geral
   'Início': 'الرئيسية',
   'Buscar': 'بحث',
